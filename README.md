@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.4.2). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.5.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -303,3 +303,21 @@ Getestet nur im Browser und Simulator, nicht an der echten Fräse.
 
 ## Neu in 4.4.2
 - Neuer NOT-HALT-Knopf (rot mit gelbem Ring, «EMERGENCY STOP / NOT-AUS») nach neuem Entwurf. Ausgelöst: dunkler, roter Rahmen und Pulsieren.
+
+## Neu in 4.5.0
+- HTTPS mit Let's Encrypt: eingebauter TLS-Server (zusätzlich zu HTTP), Skript `tools/https-setup.sh`, Einstellungen > HTTPS. Das Zertifikat wird von der Station stündlich auf Änderungen geprüft und nach einer Erneuerung ohne Neustart neu geladen. Der Anmelde-Cookie ist über HTTPS «Secure».
+
+## HTTPS (Let's Encrypt)
+Let's Encrypt stellt nur Zertifikate für **Domainnamen** aus, nicht für IP-Adressen wie 10.0.55.243. Du brauchst also einen Namen (z. B. `cnc.deine-domain.ch`).
+
+**Variante A: Pi aus dem Internet erreichbar (einfach, erneuert sich selbst)**
+1. Bei deinem DNS-Anbieter: `cnc.deine-domain.ch` auf deine Internetadresse zeigen lassen.
+2. Im Router: Port 80 auf den Pi weiterleiten (und bei Bedarf 8443 bzw. 443, um von aussen zuzugreifen).
+3. Auf dem Pi: `sudo ./tools/https-setup.sh cnc.deine-domain.ch deine@mail.ch`
+   (mit `--port 443`, wenn die Adresse ohne Portnummer funktionieren soll).
+4. Fertig: `https://cnc.deine-domain.ch:8443`. Erneuert wird automatisch (certbot-Timer; Test: `sudo certbot renew --dry-run`).
+
+**Variante B: Pi nur im Heimnetz (DNS-Bestätigung)**
+Der Name zeigt im Heimnetz auf die interne Adresse des Pi (Router-DNS oder `hosts`-Datei). Zum Bestätigen legt certbot einen TXT-Eintrag fest: `sudo ./tools/https-setup.sh cnc.deine-domain.ch deine@mail.ch --dns`. Die Erneuerung ist dann von Hand (Befehl wiederholen, ca. alle 80 Tage), oder du nutzt ein certbot-DNS-Plugin deines Anbieters.
+
+In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern und die Umleitung von HTTP einstellen. Das Umleiten gilt nur, wenn die Seite über den eingetragenen Domainnamen aufgerufen wird; über die IP-Adresse bleibt HTTP erreichbar (dort würde das Zertifikat nicht passen). Startet HTTPS nicht (z. B. Zertifikat fehlt), läuft die Station weiter mit HTTP.

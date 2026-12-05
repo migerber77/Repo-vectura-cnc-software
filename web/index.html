@@ -619,6 +619,19 @@
       <ul id="updBackups" class="files"></ul>
       <div class="small muted">Vor jedem Update wird die alte Version gesichert (die letzten 5). Konfiguration, Benutzer, Aufträge und Schriften bleiben unverändert. Das Update wird zuerst geprüft; bei einem Fehler bleibt alles wie es war. Neue Systempakete (apt) holt nur ein erneutes <code>install.sh</code>.</div>
     </div>
+    <div class="card admin" id="httpsCard">
+      <h3>HTTPS (Let's Encrypt)</h3>
+      <div id="httpsState" class="small"></div>
+      <div class="small muted">Das Zertifikat holst du einmal auf dem Pi mit <code>sudo ./tools/https-setup.sh deine.domain.ch deine@mail.ch</code>. Erneuert wird es danach automatisch, die Station lädt es von selbst neu. Anleitung im README (Abschnitt HTTPS).</div>
+      <div class="formgrid mt">
+        <label class="chk"><input id="htOn" type="checkbox"> HTTPS einschalten</label>
+        <label>Domainname <input id="htDomain" type="text" placeholder="cnc.beispiel.ch"></label>
+        <label>HTTPS-Port <input id="htPort" type="number" value="8443" min="1" max="65535"></label>
+        <label class="chk"><input id="htRedir" type="checkbox" checked> HTTP auf HTTPS umleiten (nur über den Domainnamen)</label>
+      </div>
+      <div class="row"><button id="htSave" class="b-ok">Speichern (Station startet neu)</button></div>
+      <div id="htMsg" class="msg hidden"></div>
+    </div>
     <div class="card wide admin">
       <h3>GRBL-Einstellungen ($$)</h3>
       <div class="row"><button id="settingsReload">Neu laden</button></div>

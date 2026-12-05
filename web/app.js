@@ -160,7 +160,7 @@ function showTab(name) {
   if (name === 'job') { jobPrev.dirty = true; jobPrev.schedule(); refreshFiles(); }
   if (name === 'cam') { camPrev.dirty = true; camPrev.schedule(); }
   if (name === 'console') { const l = $('#log'); l.scrollTop = l.scrollHeight; }
-  if (name === 'settings') { renderSettings(); loadCamStatus(); loadUpdate(); }
+  if (name === 'settings') { renderSettings(); loadCamStatus(); loadUpdate(); loadHttps(); }
   if (name === 'users') { loadUsers(); loadAudit(); }
   $$('#dnav [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   curTab = name; camUpdate();
@@ -900,3 +900,24 @@ buildCamForms();
 window.CNC = { api, toast, showTab, loadJob, refreshFiles, fmtTime, store, load, send, getCfg: () => cfg, getFonts: () => fonts, getMe: () => me, getJob: () => job, getStatus: () => status, getConn: () => conn, applyToCam: v => { Object.assign(camVals, v); store('cnc-cam', camVals); buildCamForms(); } };
 boot();
 })();
+
+// ---------------------------------------------------------------- HTTPS
+function htMsg(t, err) { const m = $('#htMsg'); m.textContent = t; m.classList.toggle('err', !!err); m.classList.toggle('hidden', !t); }
+async function loadHttps() {
+  if (!me || me.role !== 'admin') return;
+  try {
+    const r = await api('GET', 'https/info');
+    $('#htOn').checked = r.enabled; $('#htDomain').value = r.domain || ''; $('#htPort').value = r.port; $('#htRedir').checked = r.redirect;
+    let t = r.active ? 'HTTPS ist aktiv auf Port ' + r.port + '.' : (r.enabled ? 'HTTPS ist eingeschaltet, startete aber nicht (Zertifikat prüfen).' : 'HTTPS ist aus.');
+    t += r.cert_found ? ' Zertifikat gefunden' + (r.expires ? ', gültig bis ' + r.expires : '') + '.' : ' Noch kein Zertifikat vorhanden.';
+    if (location.protocol === 'https:') t += ' Diese Seite ist verschlüsselt.';
+    $('#httpsState').textContent = t;
+  } catch (e) { /* ignorieren */ }
+}
+$('#htSave').onclick = async () => {
+  if (!confirm('HTTPS-Einstellungen speichern? Die Station startet neu.')) return;
+  try {
+    await api('POST', 'https/save', { enabled: $('#htOn').checked, domain: $('#htDomain').value.trim(), port: +$('#htPort').value, redirect: $('#htRedir').checked });
+    htMsg('Gespeichert. Die Station startet neu …'); waitRestart();
+  } catch (e) { htMsg(e.message, true); }
+};

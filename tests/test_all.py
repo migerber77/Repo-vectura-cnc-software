@@ -137,6 +137,46 @@ def text_style_tests():
     check("Text: Fett ohne Warnung bei DejaVu", not ws)
 
 
+def https_tests():
+    import ssl, subprocess, tempfile, time, urllib.request, http.client
+    print("HTTPS")
+    from pathlib import Path
+    APP = Path(ROOT)
+    d = Path(tempfile.mkdtemp(prefix="tlstest-"))
+    r = subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", str(d / "k.pem"),
+                        "-out", str(d / "c.pem"), "-days", "2", "-subj", "/CN=cnc.test"], capture_output=True)
+    if r.returncode != 0:
+        print("  (openssl fehlt, HTTPS-Test übersprungen)")
+        return
+    cfg = {"host": "127.0.0.1", "port": 18081, "data_dir": str(d / "data"), "serial": {"port": "none", "auto_connect": False},
+           "https": {"enabled": True, "port": 18444, "domain": "cnc.test", "redirect": True,
+                     "cert": str(d / "c.pem"), "key": str(d / "k.pem")}}
+    (d / "config.json").write_text(json.dumps(cfg))
+    pr = subprocess.Popen([sys.executable, str(APP / "server.py"), str(d / "config.json")], stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT)
+    try:
+        time.sleep(2.0)
+        ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+        c = http.client.HTTPSConnection("127.0.0.1", 18444, context=ctx, timeout=5)
+        c.request("GET", "/"); check(c.getresponse().status == 200, "HTTPS liefert die Startseite")
+        c = http.client.HTTPSConnection("127.0.0.1", 18444, context=ctx, timeout=5)
+        c.request("POST", "/api/auth/setup", json.dumps({"user": "admin", "password": "Test12345!xyz"}), {"Content-Type": "application/json"})
+        resp = c.getresponse(); ck = resp.getheader("Set-Cookie") or ""
+        check("Secure" in ck, "Cookie über HTTPS ist «Secure»")
+        c = http.client.HTTPConnection("127.0.0.1", 18081, timeout=5)
+        c.request("GET", "/", headers={"Host": "127.0.0.1:18081"}); check(c.getresponse().status == 200, "HTTP über IP wird nicht umgeleitet")
+        c = http.client.HTTPConnection("127.0.0.1", 18081, timeout=5)
+        c.request("GET", "/x?a=1", headers={"Host": "cnc.test:18081"}); rr = c.getresponse()
+        check(rr.status == 301 and rr.getheader("Location") == "https://cnc.test:18444/x?a=1", "HTTP über Domain geht auf HTTPS")
+    finally:
+        pr.terminate()
+        try:
+            pr.wait(5)
+        except Exception:
+            pr.kill()
+        shutil.rmtree(d, ignore_errors=True)
+
+
 def clear_tests():
     import shapes, math, re
     prm = dict(tool="mill", tool_dia=3, depth=2, pass_depth=1, feed=600, plunge=150, safe_z=3, spindle=1000, stepover=40)
@@ -1183,6 +1223,7 @@ if __name__ == "__main__":
     shapes_tests()
     text_style_tests()
     clear_tests()
+    https_tests()
     relief_tests()
     cam_extras_tests()
     fixtures_tests()

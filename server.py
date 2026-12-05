@@ -10,12 +10,14 @@ Benutzer verwalten ohne Browser (z. B. Passwort vergessen):
 """
 import asyncio
 import base64
+import contextvars
 import copy
 import getpass
 import hashlib
 import json
 import os
 import re
+import ssl
 import struct
 import sys
 import time
@@ -43,6 +45,8 @@ DEFAULT_CONFIG = {
     "data_dir": "data",
     "camera_url": "",
     "update_url": "",
+    "https": {"enabled": False, "port": 8443, "domain": "", "redirect": True,
+              "cert": "data/tls/fullchain.pem", "key": "data/tls/privkey.pem"},
     "camera": {"enabled": True, "device": "auto", "size": "640x480", "fps": 15, "format": "auto", "command": ""},
     "machine": {
         "name": "TTC3018 Pro",
@@ -331,8 +335,13 @@ def jresp(obj, status=200, headers=None):
     return http_response(status, json.dumps(obj, ensure_ascii=False), "application/json; charset=utf-8", headers)
 
 
+IS_TLS = contextvars.ContextVar("is_tls", default=False)
+
+
 def cookie(token, max_age=None):
     c = f"{auth.COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict"
+    if IS_TLS.get():
+        c += "; Secure"
     if max_age is not None:
         c += f"; Max-Age={max_age}"
     return {"Set-Cookie": c}
@@ -376,6 +385,13 @@ async def handle(app, reader, writer):
         url = urlsplit(target)
         path = url.path
         user = app.users.from_headers(headers)
+        tls = writer.get_extra_info("ssl_object") is not None or headers.get("x-forwarded-proto", "") == "https"
+        IS_TLS.set(tls)
+        red = https_redirect(app, tls, headers, target)
+        if red:
+            writer.write(http_response(301, "Weiter zu HTTPS", headers={"Location": red}))
+            await writer.drain()
+            return
 
         if headers.get("upgrade", "").lower() == "websocket" and path == "/ws":
             origin = headers.get("origin")
@@ -604,6 +620,36 @@ async def api(app, method, p, body, user, ip):
         app.audit.log(user["name"], "Software-Update %s -> %s (%s, %d Dateien)" % (res["old"], res["new"], sub, res["files"]))
         loop.call_later(0.7, restart_now, app)
         return jresp(dict(res, restarting=True))
+
+    if p.startswith("https/"):
+        need(user, "admin")
+        hc = app.config.get("https", {})
+        cert, key = tls_paths(app)
+        if p == "https/info":
+            return jresp({"enabled": bool(hc.get("enabled")), "active": bool(getattr(app, "tls_active", False)),
+                          "port": int(hc.get("port", 8443)), "domain": hc.get("domain", ""),
+                          "redirect": bool(hc.get("redirect", True)), "cert_found": cert.is_file() and key.is_file(),
+                          "expires": cert_expiry(app), "cert_path": str(cert)})
+        if p == "https/save" and method == "POST":
+            req = jbody(body)
+            dom = str(req.get("domain", "")).strip().lower()
+            if dom and not re.match(r"^[a-z0-9]([a-z0-9.\-]*[a-z0-9])?$", dom):
+                raise HttpError(400, "Ungültiger Domainname")
+            try:
+                port = int(fnum(req.get("port", 8443), 1, 65535))
+            except (ValueError, TypeError):
+                raise HttpError(400, "Ungültiger Port")
+            if port == int(app.config.get("port", 8080)):
+                raise HttpError(400, "Der HTTPS-Port muss sich vom HTTP-Port unterscheiden")
+            if req.get("enabled") and not (cert.is_file() and key.is_file()):
+                raise HttpError(400, "Zertifikat nicht gefunden (%s). Zuerst tools/https-setup.sh ausführen." % cert)
+            app.config["https"] = dict(hc, enabled=bool(req.get("enabled")), port=port, domain=dom,
+                                       redirect=bool(req.get("redirect", True)))
+            app.save_config()
+            app.audit.log(user["name"], "HTTPS-Einstellungen gespeichert (%s)" % ("an" if req.get("enabled") else "aus"))
+            loop.call_later(0.7, restart_now, app)
+            return jresp({"ok": True, "restarting": True})
+        raise HttpError(404, "Unbekannte API")
 
     # --------------------------------------------------------------- Rest
     need(user, "viewer")
@@ -1299,12 +1345,90 @@ async def autoconnect(app):
                 print("Autoverbindung:", e, file=sys.stderr)
 
 
+def tls_paths(app):
+    h = app.config.get("https", {})
+    def p(v):
+        v = Path(str(v))
+        return v if v.is_absolute() else APP_DIR / v
+    return p(h.get("cert", "data/tls/fullchain.pem")), p(h.get("key", "data/tls/privkey.pem"))
+
+
+def make_ssl_context(app):
+    cert, key = tls_paths(app)
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    ctx.load_cert_chain(str(cert), str(key))
+    return ctx
+
+
+def https_redirect(app, tls, headers, target):
+    """HTTP -> HTTPS, aber nur wenn der Aufruf über den eingetragenen Domainnamen kam
+    (über die IP-Adresse würde das Zertifikat nicht passen)."""
+    h = app.config.get("https", {})
+    if tls or not (h.get("enabled") and h.get("redirect") and h.get("domain") and getattr(app, "tls_active", False)):
+        return None
+    host = headers.get("host", "").split(":")[0].lower()
+    if host != str(h["domain"]).lower():
+        return None
+    port = int(h.get("port", 443))
+    return "https://%s%s%s" % (host, "" if port == 443 else ":%d" % port, target)
+
+
+def cert_expiry(app):
+    """Ablaufdatum des Zertifikats (ISO-Text) oder None. Braucht das Programm openssl."""
+    import subprocess
+    cert, _ = tls_paths(app)
+    if not cert.is_file():
+        return None
+    try:
+        r = subprocess.run(["openssl", "x509", "-enddate", "-noout", "-in", str(cert)],
+                           capture_output=True, text=True, timeout=5)
+        t = r.stdout.strip().split("=", 1)[1]
+        import datetime
+        d = datetime.datetime.strptime(t.replace("  ", " "), "%b %d %H:%M:%S %Y %Z")
+        return d.strftime("%Y-%m-%d")
+    except Exception:
+        return None
+
+
+async def cert_reloader(app, ctx):
+    """Lädt das Zertifikat täglich neu: nach einer Erneuerung durch Let's Encrypt ist kein Neustart nötig."""
+    last = None
+    while True:
+        await asyncio.sleep(3600)
+        try:
+            cert, key = tls_paths(app)
+            m = (cert.stat().st_mtime, key.stat().st_mtime)
+            if m != last:
+                if last is not None:
+                    ctx.load_cert_chain(str(cert), str(key))
+                    print("HTTPS-Zertifikat neu geladen.", flush=True)
+                last = m
+        except Exception as e:
+            print("Zertifikat konnte nicht neu geladen werden:", e, file=sys.stderr, flush=True)
+
+
 async def main(config_path):
     app = App(config_path)
     app.loop = asyncio.get_running_loop()
     app.grbl = grbl.Grbl(app.loop, app.emit)
     server = await asyncio.start_server(lambda r, w: handle(app, r, w), app.config["host"], app.config["port"],
                                         limit=1 << 20)
+    app.tls_active = False
+    hc = app.config.get("https", {})
+    if hc.get("enabled"):
+        try:
+            ctx = make_ssl_context(app)
+            tserver = await asyncio.start_server(lambda r, w: handle(app, r, w), app.config["host"],
+                                                 int(hc.get("port", 8443)), limit=1 << 20, ssl=ctx)
+            app.tls_active = True
+            app.tls_server = tserver
+            asyncio.create_task(tserver.serve_forever())
+            asyncio.create_task(cert_reloader(app, ctx))
+            print("HTTPS aktiv auf Port %d%s" % (int(hc.get("port", 8443)),
+                  " (%s)" % hc["domain"] if hc.get("domain") else ""), flush=True)
+        except Exception as e:
+            print("HTTPS konnte nicht gestartet werden (%s). Es läuft nur HTTP." % e, file=sys.stderr, flush=True)
     asyncio.create_task(autoconnect(app))
     print("Vectura CNC Software läuft auf http://%s:%d  (Daten: %s)" % (
         app.config["host"] if app.config["host"] != "0.0.0.0" else "<IP des Pi>", app.config["port"], app.data_dir),

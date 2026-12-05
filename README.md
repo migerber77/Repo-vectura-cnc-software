@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.7.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.8.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -342,3 +342,9 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
   - **Ausrichten** an einer Referenzform oder am Tisch (links, Mitte, rechts, oben, Mitte senkrecht, unten).
   - **Boolesche Operationen** mit einer Referenzform: Vereinigen, Abziehen, Schnittmenge. Entsteht ein Loch, kommt es als Innenkontur dazu.
   - **Kontur versetzen** (aussen/innen) als neue Form und **Ecken runden oder fasen** bei beliebigen Polygonen und Rechtecken.
+
+## Neu in 4.8.0
+- **Objektfang:** beim Zeichnen rastet der Cursor auf Ecken, Kantenmitten, Mittelpunkten und Kreis-Quadranten ein (gelbes Quadrat mit Namen). Ein/Aus mit «Objektfang» in der Werkzeugleiste.
+- **Messen:** neues Werkzeug «Messen». Zwei Punkte antippen, angezeigt werden Abstand, ΔX, ΔY und Winkel.
+- **Masse:** Häkchen «Masse» zeigt Breite, Höhe und Position der gewählten Form an.
+- **DXF-Export:** «Als DXF exportieren» (Millimeter; Konturen als Polylinien, Kreise und Bohrungen als Kreise, Schrift als Umrisse, Ebenen nach Bearbeitung).

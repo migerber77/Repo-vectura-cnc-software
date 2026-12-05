@@ -177,6 +177,12 @@ def https_tests():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def dxf_tests():
+    print("DXF / Objektfang (nur Code vorhanden)")
+    js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'draw.js'), encoding='utf-8').read()
+    check('function dxfText' in js and 'snapCands' in js and "data-tool" not in js[:0], "DXF-Export und Objektfang vorhanden")
+
+
 def geom_tests():
     import geom, math
     print("Geometrie (Boolesche Operationen, Versatz, Ecken)")
@@ -1242,6 +1248,7 @@ if __name__ == "__main__":
     text_style_tests()
     clear_tests()
     geom_tests()
+    dxf_tests()
     https_tests()
     relief_tests()
     cam_extras_tests()

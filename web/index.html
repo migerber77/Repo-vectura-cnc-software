@@ -250,6 +250,7 @@
       <button class="sg" data-tool="polygon"><svg class="ti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 6-3 11H7L4 9z"/></svg> Polygon</button>
       <button class="sg" data-tool="polyline"><svg class="ti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-9 5 7 4-6 4 5"/></svg> Linienzug</button>
       <button class="sg" data-tool="drill"><svg class="ti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="2 3"/></svg> Bohrung</button>
+      <button class="sg" data-tool="measure"><svg class="ti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17L17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Messen</span></button>
       <button class="sg" data-tool="area" title="Fläche markieren, die ausgefräst wird"><svg class="ti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 10l6-5M4 15l11-10M7 19l12-11M13 19l7-6" stroke-width="1.2"/></svg> Fläche ausfräsen</button>
       <button class="sg" data-tool="areapoly" title="Freie Fläche (Polygon) ausfräsen"><svg class="ti" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 6-3 11H7L4 9z"/><path d="M8 12l5-5M9 16l8-8" stroke-width="1.2"/></svg> Fläche frei</button>
       <button class="sg" id="dAreaAll" title="Ganze Tischfläche planfräsen">Ganzer Tisch</button>
@@ -389,6 +390,7 @@
       <button id="dDup">Duplizieren</button><button id="dDel" class="b-danger">Löschen</button>
       <span class="sep"></span>
       <button id="dZoomOut">&minus;</button><button id="dZoomIn">+</button><button id="dFit">Alles zeigen</button><button id="dCenter" title="Zeichnung mittig auf den Frästisch schieben">Auf Tisch zentrieren</button>
+      <label class="inl"><input type="checkbox" id="dOsnap" checked> Objektfang</label><label class="inl"><input type="checkbox" id="dDims"> Masse</label>
       <label class="inl">Raster <select id="dSnap"><option value="0">aus</option><option value="0.1">0.1</option><option value="0.5">0.5</option><option value="1">1</option><option value="5">5</option><option value="10">10</option></select> mm</label>
       <button id="dFinish" class="b-ok hidden">Fertig</button>
     </div>
@@ -504,7 +506,7 @@
       <ul id="dDrawings" class="files"></ul>
       <label class="upload mt">SVG, DXF oder PDF importieren<input id="dSvgIn" type="file" accept=".svg,.dxf,.pdf,image/svg+xml,application/pdf"></label>
       <div class="row"><label>Breite beim Import mm (0 = Original)<input id="dSvgW" type="number" value="0" min="0"></label></div>
-      <div class="row"><button id="dSvgOut">Als SVG exportieren</button><button id="dClear" class="b-danger">Alles löschen</button></div>
+      <div class="row"><button id="dSvgOut">Als SVG exportieren</button><button id="dDxfOut">Als DXF exportieren</button><button id="dClear" class="b-danger">Alles löschen</button></div>
     </div>
   </div>
 </section>

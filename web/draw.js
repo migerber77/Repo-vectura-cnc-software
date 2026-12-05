@@ -32,6 +32,7 @@ const OPCOL = { solid: '#4fd1c5', on: '#7cc0ff', outside: '#ffb454', inside: '#5
 const TOOLHINT = {
   area: 'Fläche ausfräsen: Rechteck aufziehen. Es wird komplett ausgeräumt, die Fräsbahn rechnet die Software gleich aus.',
   areapoly: 'Freie Fläche ausfräsen: Eckpunkte antippen, Doppeltippen oder Enter schliesst die Fläche. Sie wird komplett ausgeräumt.',
+  measure: 'Messen: zwei Punkte antippen (rastet auf Ecken, Mitten und Kanten ein). Ein dritter Tipp startet neu.',
   select: 'Form antippen = auswählen und ziehen. Leere Fläche ziehen = verschieben, zwei Finger / Mausrad = zoomen.',
   hand: 'Ziehen = Ansicht verschieben, zwei Finger / Mausrad = zoomen.',
   rect: 'Ziehen: Rechteck aufziehen.', circle: 'Ziehen: von der Mitte nach aussen (Kreis).', ellipse: 'Ziehen: Rahmen der Ellipse aufziehen.',
@@ -333,10 +334,41 @@ function redraw() {
     handlesOf(s).forEach(h => { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3b9eff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(X(h.x) - 5, Y(h.y) - 5, 10, 10); ctx.fill(); ctx.stroke(); });
     if (s.type === 'text') { const b = textBox(s); ctx.strokeStyle = '#3b9eff55'; ctx.strokeRect(...RC(b[0], b[1], b[2] - b[0], b[3] - b[1])); }
   }
+  // Bemassung der gewählten Form und Messstrecke
+  const dimLine = (x1, y1, x2, y2, txt, off, vert) => {
+    ctx.save(); ctx.strokeStyle = '#ffd166'; ctx.fillStyle = '#ffd166'; ctx.lineWidth = 1; ctx.font = '11px sans-serif'; ctx.setLineDash([]);
+    const ox = vert ? off : 0, oy = vert ? 0 : off;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 + ox, y1 + oy); ctx.moveTo(x2, y2); ctx.lineTo(x2 + ox, y2 + oy);
+    ctx.moveTo(x1 + ox, y1 + oy); ctx.lineTo(x2 + ox, y2 + oy); ctx.stroke();
+    [[x1 + ox, y1 + oy], [x2 + ox, y2 + oy]].forEach(([px, py]) => { ctx.beginPath(); ctx.moveTo(px - (vert ? 0 : 0), py - (vert ? 4 : 4)); ctx.lineTo(px + (vert ? 0 : 0), py + 4); ctx.moveTo(px - 4, py); ctx.lineTo(px + 4, py); ctx.stroke(); });
+    ctx.textAlign = 'center'; const mx = (x1 + x2) / 2 + ox + (vert ? 14 : 0), my = (y1 + y2) / 2 + oy + (vert ? 4 : -4);
+    ctx.fillStyle = '#0d1014'; const w = ctx.measureText(txt).width + 6; ctx.fillRect(mx - w / 2, my - 11, w, 14); ctx.fillStyle = '#ffd166'; ctx.fillText(txt, mx, my); ctx.restore();
+  };
+  if (D.dims && s && s.type !== 'drill') {
+    const b = bbox(s), w = b[2] - b[0], hh = b[3] - b[1];
+    if (w > 1e-6) dimLine(X(b[0]), Y(b[1]), X(b[2]), Y(b[1]), (s.type === 'ellipse' && Math.abs(w - hh) < 0.01 ? 'Ø ' : '') + r3(w) + ' mm', 20, false);
+    if (hh > 1e-6 && !(s.type === 'ellipse' && Math.abs(w - hh) < 0.01)) dimLine(X(b[2]), Y(b[1]), X(b[2]), Y(b[3]), r3(hh) + ' mm', 22, true);
+    ctx.save(); ctx.fillStyle = '#ffd166'; ctx.font = '10px sans-serif'; ctx.fillText('X ' + r3(b[0]) + '  Y ' + r3(b[1]), X(b[0]), Y(b[3]) - 6); ctx.restore();
+  }
+  if (D.tool === 'measure' && D.meas) {
+    const a = D.meas.a, bb = D.meas.b || D.hover;
+    if (bb) {
+      const dx = bb[0] - a[0], dy = bb[1] - a[1], dist = Math.hypot(dx, dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+      ctx.save(); ctx.strokeStyle = '#ffd166'; ctx.fillStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(bb[0]), Y(bb[1])); ctx.stroke(); ctx.setLineDash([]);
+      [a, bb].forEach(q => { ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 4, 0, 7); ctx.fill(); });
+      const txt = r3(dist) + ' mm   ΔX ' + r3(dx) + '   ΔY ' + r3(dy) + '   ' + r3(ang) + '°';
+      ctx.font = '12px sans-serif'; const w = ctx.measureText(txt).width + 10, mx = (X(a[0]) + X(bb[0])) / 2, my = (Y(a[1]) + Y(bb[1])) / 2 - 12;
+      ctx.fillStyle = '#0d1014'; ctx.fillRect(mx - w / 2, my - 12, w, 17); ctx.fillStyle = '#ffd166'; ctx.textAlign = 'center'; ctx.fillText(txt, mx, my + 1);
+      ctx.restore();
+      $('#dHint').textContent = 'Messung: ' + txt;
+    }
+  }
   // Fadenkreuz-Anzeige
   if (D.hover && D.tool !== 'select' && D.tool !== 'hand') {
     ctx.strokeStyle = '#ffffff44'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(D.hover[0]) - 8, Y(D.hover[1])); ctx.lineTo(X(D.hover[0]) + 8, Y(D.hover[1]));
     ctx.moveTo(X(D.hover[0]), Y(D.hover[1]) - 8); ctx.lineTo(X(D.hover[0]), Y(D.hover[1]) + 8); ctx.stroke();
+    if (D.hoverKind) { const hx = X(D.hover[0]), hy = Y(D.hover[1]); ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.strokeRect(hx - 5, hy - 5, 10, 10); ctx.fillStyle = '#ffd166'; ctx.font = '11px sans-serif'; ctx.fillText(D.hoverKind, hx + 9, hy - 8); }
     $('#dCoord').textContent = 'X ' + r3(D.hover[0]).toFixed(2) + '  Y ' + r3(D.hover[1]).toFixed(2);
   }
 }
@@ -1294,7 +1326,7 @@ function setTool(t) {
   const real = t === 'area' ? 'rect' : (t === 'areapoly' ? 'polygon' : t);   // «Fläche» = Rechteck/Polygon mit Bearbeitung «Tasche»
   D.area = t === 'area' || t === 'areapoly';
   if (D.poly && real !== D.tool) D.poly = null;
-  D.tool = real; D.temp = null;
+  D.tool = real; D.temp = null; if (real !== 'measure') D.meas = null;
   if (V3.on && real !== 'select' && real !== 'hand') exit3d();
   $$('#tab-draw [data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   $('#dHint').textContent = TOOLHINT[t] || '';
@@ -1327,17 +1359,41 @@ $('#dTxAdd').onclick = () => {
   D.area = false; addShape(s); D.shapes[D.sel].op = $('#dTxOp').value; changed();
 };
 
+D.osnap = C.load('cnc-draw-osnap', true) !== false; D.dims = false; D.meas = null;
+function snapCands(s) {
+  const out = [];
+  if (s.type === 'drill') return [[s.x, s.y, 'Mitte']];
+  if (s.type === 'text') return [[s.x, s.y, 'Start']];
+  const g = polyOf(s); if (!g) return out;
+  const pts = g.pts;
+  if (s.type === 'ellipse') {
+    out.push([s.cx, s.cy, 'Mitte']);
+    const a = (s.rot || 0) * Math.PI / 180;
+    [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([u, v]) => { const x = s.rx * u, y = s.ry * v; out.push([s.cx + x * Math.cos(a) - y * Math.sin(a), s.cy + x * Math.sin(a) + y * Math.cos(a), 'Quadrant']); });
+    return out;
+  }
+  const corner = s.type === 'rect' && s.r ? [] : (s.type === 'rect' ? pts.slice(0, 4) : pts);
+  corner.forEach(q => out.push([q[0], q[1], 'Ecke']));
+  if (s.type === 'rect' && s.r) pts.forEach((q, i) => { if (i % 9 === 0 || i % 9 === 8) out.push([q[0], q[1], 'Ecke']); });
+  const n = pts.length;
+  if (s.type === 'rect' || s.type === 'polygon' || s.type === 'line' || s.type === 'polyline') {
+    const base = s.type === 'rect' && s.r ? pts : (s.type === 'rect' ? pts.slice(0, 4) : pts), m = base.length;
+    for (let i = 0; i < (g.closed ? m : m - 1); i++) { const a = base[i], b = base[(i + 1) % m]; out.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 'Kantenmitte']); }
+  }
+  if (g.closed) { const b = bbox(s); out.push([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, 'Mitte']); }
+  return out;
+}
 function snapPt(p, skip) {
-  const tol = 9 / D.view.s;
-  let best = null, bd = tol;
-  D.shapes.forEach((s, i) => {
-    if (i === skip) return;
-    let pts = [];
-    if (s.type === 'drill' || s.type === 'text') pts = [[s.x, s.y]];
-    else { pts = polyOf(s).pts.slice(); if (s.type === 'ellipse') pts.push([s.cx, s.cy]); if (s.type === 'rect' && !s.r) pts = pts.slice(0, 4); }
-    pts.forEach(q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < bd) { bd = d; best = q; } });
-  });
-  if (best) return [best[0], best[1]];
+  const tol = 10 / D.view.s;
+  let best = null, bd = tol; D.hoverKind = '';
+  if (D.osnap) {
+    const rank = { Ecke: 0, Mitte: 0.2, Start: 0, Quadrant: 0.3, Kantenmitte: 0.45 };
+    D.shapes.forEach((s, i) => {
+      if (i === skip || s.hidden) return;
+      snapCands(s).forEach(q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) + (rank[q[2]] || 0) / D.view.s; if (d < bd) { bd = d; best = q; } });
+    });
+  }
+  if (best) { D.hoverKind = best[2]; return [best[0], best[1]]; }
   if (D.snap > 0) return [Math.round(p[0] / D.snap) * D.snap, Math.round(p[1] / D.snap) * D.snap];
   return p;
 }
@@ -1378,6 +1434,7 @@ cv.addEventListener('pointerdown', ev => {
     redraw(); return;
   }
   const p = snapPt(raw, -1);
+  if (t === 'measure') { if (!D.meas || D.meas.b) D.meas = { a: [p[0], p[1]], b: null }; else D.meas.b = [p[0], p[1]]; redraw(); return; }
   if (t === 'drill') { addShape({ type: 'drill', x: r3(p[0]), y: r3(p[1]) }); return; }
   if (t === 'text') { addShape({ type: 'text', x: r3(p[0]), y: r3(p[1]), text: 'Text', height: 10, font: 'DejaVuSans', align: 'left', letter_spacing: 0 }); setTimeout(() => { const e = $('#dProps textarea'); if (e) { e.focus(); e.select(); } }, 50); return; }
   if (t === 'polygon' || t === 'polyline') {
@@ -1636,6 +1693,39 @@ $('#dSvgOut').onclick = () => {
   });
   const svg = '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + m.x + 'mm" height="' + m.y + 'mm" viewBox="0 0 ' + m.x + ' ' + m.y + '">\n' + body + '\n</svg>\n';
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })); a.download = ($('#dName').value || 'zeichnung') + '.svg'; a.click();
+};
+
+$('#dOsnap').checked = D.osnap; $('#dOsnap').onchange = () => { D.osnap = $('#dOsnap').checked; C.store('cnc-draw-osnap', D.osnap); };
+$('#dDims').onchange = () => { D.dims = $('#dDims').checked; redraw(); };
+// DXF-Export (ASCII, Millimeter): Konturen als Polylinien, Kreise und Bohrungen als Kreise, Schrift als Umrisse
+function dxfText() {
+  const lay = s => ({ on: 'KONTUR', outside: 'AUSSEN', inside: 'INNEN', pocket: 'TASCHE', clear: 'UMGEBUNG', helix: 'LOCH', drill: 'BOHRUNG', none: 'NICHT_FRAESEN' }[s.type === 'drill' ? 'drill' : (s.op || 'on')] || '0');
+  const out = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+  const poly = (pts, closed, layer) => {
+    if (pts.length < 2) return;
+    out.push('0', 'POLYLINE', '8', layer, '66', '1', '70', closed ? '1' : '0');
+    pts.forEach(p => out.push('0', 'VERTEX', '8', layer, '10', String(r3(p[0])), '20', String(r3(p[1])), '30', '0'));
+    out.push('0', 'SEQEND', '8', layer);
+  };
+  const circle = (cx, cy, r, layer) => out.push('0', 'CIRCLE', '8', layer, '10', String(r3(cx)), '20', String(r3(cy)), '30', '0', '40', String(r3(r)));
+  D.shapes.forEach(s => {
+    if (s.hidden) return; const L = lay(s);
+    if (s.type === 'drill') circle(s.x, s.y, (getSettings().tool_dia || 1) / 2, L);
+    else if (s.type === 'text') {
+      const tp = textPaths(s); if (!tp) return;
+      tp.paths.forEach((pts, i) => poly(pts.map(([x, y]) => [x + s.x, y + s.y]), tp.closed[i], L));
+    }
+    else if (s.type === 'ellipse' && Math.abs(s.rx - s.ry) < 1e-6) circle(s.cx, s.cy, s.rx, L);
+    else { const g = polyOf(s); if (g) poly(g.pts, g.closed, L); }
+  });
+  out.push('0', 'ENDSEC', '0', 'EOF');
+  return out.join('\n') + '\n';
+}
+C.dxf = dxfText;
+$('#dDxfOut').onclick = () => {
+  if (!D.shapes.length) return C.toast('Nichts zu exportieren', true);
+  if (D.shapes.some(s => s.type === 'text' && !textPaths(s))) { C.toast('Schrift wird geladen, bitte gleich nochmals', true); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([dxfText()], { type: 'application/dxf' })); a.download = ($('#dName').value || 'zeichnung') + '.dxf'; a.click();
 };
 
 // ------------------------------------------------------------------ 3D-Ansicht des Werkzeugwegs

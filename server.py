@@ -572,7 +572,7 @@ async def api(app, method, p, body, user, ip):
         need(user, "admin")
         sub = p[7:]
         if sub == "info":
-            return jresp({"version": updater.current_version(), "url": app.config.get("update_url", ""),
+            return jresp({"version": updater.current_version(), "url": app.config.get("update_url", ""), "default_url": DEFAULT_UPDATE_URL,
                           "backups": updater.list_backups(app.data_dir), "busy": bool(g.job and g.job.state in ("running", "paused"))})
         if method != "POST":
             raise HttpError(405, "Nicht erlaubt")
@@ -581,7 +581,7 @@ async def api(app, method, p, body, user, ip):
         if sub == "upload":
             data = body
         elif sub in ("url", "check"):
-            url = app.config.get("update_url", "")
+            url = update_url(app)
             if not re.match(r"^https?://", url):
                 raise HttpError(400, "Keine Update-Adresse eingetragen (https://…zip).")
             data = await loop.run_in_executor(None, download, url)
@@ -597,7 +597,7 @@ async def api(app, method, p, body, user, ip):
             if sub == "check":
                 new = updater.peek_version(data)
                 cur = updater.current_version()
-                return jresp({"current": cur, "available": new, "newer": new != cur})
+                return jresp({"current": cur, "available": new, "newer": ver_key(new) > ver_key(cur), "source": url})
             res = await loop.run_in_executor(None, updater.apply_zip, data, updater.APP_DIR, app.data_dir)
         except updater.UpdateError as e:
             raise HttpError(400, str(e))
@@ -1035,6 +1035,17 @@ async def handle_ws(app, reader, writer, headers, user):
     finally:
         app.clients.discard(c)
         c.close()
+
+
+DEFAULT_UPDATE_URL = "https://github.com/migerber77/Repo-vectura-cnc-software/archive/refs/heads/main.zip"
+
+
+def update_url(app):
+    return app.config.get("update_url", "").strip() or DEFAULT_UPDATE_URL
+
+
+def ver_key(v):
+    return tuple(int(x) if x.isdigit() else 0 for x in re.findall(r"\d+|[A-Za-z]+", str(v)))
 
 
 def download(url, limit=50 * 1024 * 1024):

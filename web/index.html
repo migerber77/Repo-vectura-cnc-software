@@ -611,8 +611,9 @@
       <h3>Software-Update</h3>
       <div class="small">Installierte Version: <b id="updVer">–</b></div>
       <label class="upload mt">Update-ZIP auswählen und einspielen<input id="updFile" type="file" accept=".zip"></label>
-      <label class="mt">Update-Adresse (ZIP-Link, optional) <input id="updUrl" type="text" placeholder="https://…/Vectura-CNC-Software.zip"></label>
-      <div class="row"><button id="updSaveUrl">Adresse speichern</button><button id="updCheck">Auf Update prüfen</button><button id="updFromUrl" class="b-ok">Von Adresse aktualisieren</button></div>
+      <div class="small muted mt">Quelle: GitHub (migerber77/Repo-vectura-cnc-software, Branch main). Der Pi braucht dafür Internet.</div>
+      <label class="mt">Eigene Update-Adresse (ZIP-Link, leer = GitHub) <input id="updUrl" type="text" placeholder="leer lassen für GitHub"></label>
+      <div class="row"><button id="updCheck">Auf Update prüfen</button><button id="updFromUrl" class="b-ok">Von GitHub aktualisieren</button><button id="updSaveUrl">Adresse speichern</button></div>
       <div id="updMsg" class="msg hidden"></div>
       <h3 class="mt">Sicherungen (Zurückrollen)</h3>
       <ul id="updBackups" class="files"></ul>

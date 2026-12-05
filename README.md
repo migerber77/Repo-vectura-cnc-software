@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.3.4). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.4.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -293,3 +293,7 @@ Getestet nur im Browser und Simulator, nicht an der echten Fräse.
 
 ## Neu in 4.3.4
 - «Über Vectura CNC Software»: Hersteller Gerber Backoffice Solutions mit Webseite und Firmen-E-Mail.
+
+## Neu in 4.4.0
+- Update direkt von GitHub: Einstellungen > Software-Update > «Auf Update prüfen» / «Von GitHub aktualisieren» (Quelle: github.com/migerber77/Repo-vectura-cnc-software, Branch main). Der Pi braucht Internet. Sicherung, Prüfung und Zurückrollen wie bisher; Konfiguration, Benutzer, Aufträge und Schriften bleiben erhalten. Eine eigene ZIP-Adresse ist weiterhin möglich.
+- Versionsvergleich: «neuer» nur, wenn die Version auf GitHub wirklich höher ist.

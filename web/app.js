@@ -422,11 +422,11 @@ $('#updCheck').onclick = async () => {
     await api('POST', 'config', { update_url: $('#updUrl').value.trim() });
     updMsg('Prüfe …');
     const r = await api('POST', 'update/check', {});
-    updMsg(r.newer ? 'Verfügbar: Version ' + r.available + ' (installiert: ' + r.current + ')' : 'Du hast bereits Version ' + r.current + '.');
+    updMsg(r.newer ? 'Neue Version verfügbar: ' + r.available + ' (installiert: ' + r.current + '). «Von GitHub aktualisieren» spielt sie ein.' : 'Du hast bereits die neuste Version (' + r.current + ').');
   } catch (e) { updMsg(e.message, true); }
 };
 $('#updFromUrl').onclick = async () => {
-  if (!confirm('Update von der gespeicherten Adresse laden und einspielen? Die Station startet danach neu.')) return;
+  if (!confirm('Update von GitHub (bzw. eigener Adresse) laden und einspielen? Die Station startet danach neu.')) return;
   try { await api('POST', 'config', { update_url: $('#updUrl').value.trim() }); } catch (e) { return updMsg(e.message, true); }
   doUpdate('update/url', {});
 };

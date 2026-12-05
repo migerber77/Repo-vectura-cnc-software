@@ -3,7 +3,7 @@
 'use strict';
 const C = window.CNC, $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TABN = { control: 'Steuerung', job: 'Auftrag', draw: 'Fräsen', cam: 'Import & CAM', console: 'Konsole', shop: 'Werkstatt', settings: 'Einstellungen' };
+const TABN = { control: 'Steuerung', job: 'Auftrag', draw: 'Fräsen & CAM', cam: 'Fräsen & CAM', console: 'Konsole', shop: 'Werkstatt', settings: 'Einstellungen' };
 let hist = [], aiOn = false, lastQ = '', inited = false;
 function md(t) {
   const lines = esc(t).split('\n'); let out = '', ul = false;

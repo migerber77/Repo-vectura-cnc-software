@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.5.1). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.5.2). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -325,3 +325,6 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 ## Neu in 4.5.1
 - «Import & CAM» ist jetzt Teil des Reiters «Fräsen»: oben umschalten zwischen «Zeichnen & Formen» und «Datei / Bild importieren (CAM)». Ein Reiter weniger im Menü.
 - Fehler behoben: Die HTTPS-Karte in den Einstellungen (4.5.0) wurde nicht geladen. Sie zeigt jetzt Status und Ablaufdatum an.
+
+## Neu in 4.5.2
+- Reiter heisst jetzt «Fräsen & CAM»; der alte Eintrag «Import & CAM» fehlte nur im oberen Menü, nicht im seitlichen Menü, und ist jetzt überall weg.

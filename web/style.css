@@ -331,3 +331,7 @@ img.logo{object-fit:contain}
 
 .brand .wm{height:22px;width:auto;vertical-align:middle;margin:0 6px 0 2px}
 @media (max-width:640px){.brand .wm{height:18px}}
+
+.estop img{width:100%;height:100%;display:block;border-radius:50%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.estop:active img{filter:brightness(.8)}
+.estop.on img{filter:brightness(.7) saturate(1.3);box-shadow:0 0 0 4px #e5171f}

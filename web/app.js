@@ -518,7 +518,6 @@ function renderEstop() {
   const b = $('#estop');
   b.classList.toggle('on', on);
   b.title = on ? 'NOT-HALT ausgelöst – tippen zum Quittieren' : 'NOT-HALT: stoppt sofort';
-  b.querySelector('.e-lbl').textContent = on ? 'AUSGELÖST' : 'NOT-HALT';
   if (!on) $('#estopAsk').classList.add('hidden');
 }
 $('#estop').onclick = () => {

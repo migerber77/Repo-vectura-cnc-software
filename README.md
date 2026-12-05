@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.4.1). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.4.2). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -300,3 +300,6 @@ Getestet nur im Browser und Simulator, nicht an der echten Fräse.
 
 ## Neu in 4.4.1
 - Neues Schriftbild «VECTURA CNC Software» in einer Zeile im Kopfbereich (aus dem neuen Entwurf).
+
+## Neu in 4.4.2
+- Neuer NOT-HALT-Knopf (rot mit gelbem Ring, «EMERGENCY STOP / NOT-AUS») nach neuem Entwurf. Ausgelöst: dunkler, roter Rahmen und Pulsieren.

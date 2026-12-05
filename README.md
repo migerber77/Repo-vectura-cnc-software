@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.5.3). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.6.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -331,3 +331,6 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.5.3
 - 3D-Ansicht: Die mm-Beschriftung des Tisches (X und Y) steht jetzt am Tischrand in der 3D-Ansicht und dreht beim Drehen mit. Sie liegt immer an den Kanten, die dem Betrachter am nächsten sind.
+
+## Neu in 4.6.0
+- Neuer Bereich «Norm-Teile» im Reiter Fräsen & CAM (neben Formen, Schrift, 3D-Körper): Durchgangsloch (ISO 273 mittel), Gewinde-Kernloch, Zylindersenkung (DIN 974), Kegelsenkung 90° (Senkschraube), Lochkreis, Lochraster und Passfedernut (DIN 6885, Form A). Grösse wählen (M3 bis M12 bzw. Wellen-Ø 8 bis 50 mm), Tiefe eingeben, einfügen. Die Teile kommen in die Mitte der gewählten Form und bleiben mit ihr verbunden (verschieben, löschen). Die Werte sind Richtwerte; bitte vor dem Fräsen gegen die Normtabelle prüfen.

@@ -222,7 +222,7 @@
 <section id="tab-draw" class="tab">
   <div class="seg fmode" role="tablist" aria-label="Fräsen"><button data-go="draw" class="on">Zeichnen &amp; Formen</button><button data-go="cam" class="">Datei / Bild importieren</button></div>
   <div class="card wide drawcard">
-    <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
+    <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="norm">Norm-Teile</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
     <div class="ppanel" data-p="shapes">
       <div class="solidgrid"><div class="sgsep">Formen einfügen (Symbol anklicken, Mass eingeben)</div></div>
     <div id="dFoGrid" class="solidgrid fgrid"></div>
@@ -284,6 +284,34 @@
       <button id="dSoAdd" class="b-ok">3D-Form einfügen</button>
       <label class="pickBtn" style="cursor:pointer">Höhenbild …<input id="dHeightImg" type="file" accept="image/*" hidden></label>
     </div>
+    </div>
+    <div class="ppanel hidden" data-p="norm">
+      <div class="small muted">Normgerechte Löcher und Nuten, kommen in die Mitte der gewählten Form (sonst Tischmitte). Werte sind Richtwerte nach ISO 273, DIN 974 und DIN 6885, bitte vor dem Fräsen gegenprüfen.</div>
+      <div class="txrow">
+        <label>Norm-Teil <select id="dNoKind">
+          <option value="through">Durchgangsloch (ISO 273 mittel)</option>
+          <option value="core">Gewinde-Kernloch</option>
+          <option value="cbore">Zylindersenkung (DIN 974, Zylinderschraube)</option>
+          <option value="csk">Kegelsenkung 90° (Senkschraube)</option>
+          <option value="pcd">Lochkreis</option>
+          <option value="grid">Lochraster</option>
+          <option value="key">Passfedernut (DIN 6885)</option>
+        </select></label>
+        <label><span id="dNoSizeLbl">Schraube</span> <select id="dNoSize"></select></label>
+        <label>Tiefe mm <input id="dNoD" type="number" value="3" min="0.1" step="0.1"></label>
+      </div>
+      <div class="txrow" id="dNoExtra">
+        <label data-for="key">Länge mm <input id="dNoLen" type="number" value="20" min="2" step="1"></label>
+        <label data-for="pcd">Anzahl Löcher <input id="dNoN" type="number" value="6" min="2" max="64" step="1"></label>
+        <label data-for="pcd">Teilkreis-Ø mm <input id="dNoPCD" type="number" value="40" min="2" step="1"></label>
+        <label data-for="pcd">Startwinkel ° <input id="dNoA0" type="number" value="0" step="5"></label>
+        <label data-for="grid">Spalten <input id="dNoCols" type="number" value="2" min="1" max="30" step="1"></label>
+        <label data-for="grid">Zeilen <input id="dNoRows" type="number" value="2" min="1" max="30" step="1"></label>
+        <label data-for="grid">Abstand X mm <input id="dNoDx" type="number" value="20" min="1" step="1"></label>
+        <label data-for="grid">Abstand Y mm <input id="dNoDy" type="number" value="20" min="1" step="1"></label>
+      </div>
+      <div id="dNoInfo" class="small muted"></div>
+      <div class="dtools"><button id="dNoAdd" class="b-ok">Norm-Teil einfügen</button></div>
     </div>
     <div class="ppanel hidden" data-p="image">
     <details class="mt" id="dQr" open><summary>QR-Code</summary>

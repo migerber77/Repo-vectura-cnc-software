@@ -809,6 +809,80 @@ $('#dSoAdd').onclick = () => {
   const hostS = host; if (hostS) { if (!hostS.uid) hostS.uid = newUid(); s.parent = hostS.uid; }
   addShape(s); const t = D.shapes[D.sel]; t.depth = d; changed(); renderProps();
 };
+// ------------------------------------------------------------------ Norm-Teile (Löcher, Senkungen, Passfedernut)
+const NORM = {
+  M: ['M3', 'M4', 'M5', 'M6', 'M8', 'M10', 'M12'],
+  through: { M3: 3.4, M4: 4.5, M5: 5.5, M6: 6.6, M8: 9, M10: 11, M12: 13.5 },            // ISO 273 mittel
+  core: { M3: 2.5, M4: 3.3, M5: 4.2, M6: 5, M8: 6.8, M10: 8.5, M12: 10.2 },              // Kernloch metrisches Regelgewinde
+  cbore: { M3: [6.5, 3.4], M4: [8, 4.4], M5: [10, 5.4], M6: [11, 6.5], M8: [15, 8.6], M10: [18, 10.8], M12: [20, 12.8] },   // DIN 974-1 (Ø, Tiefe)
+  cskD: { M3: 6.9, M4: 9.2, M5: 11.5, M6: 13.9, M8: 18.2, M10: 22.6, M12: 27.1 },        // Kopf Ø Senkschraube + Spiel
+  shafts: [8, 10, 12, 14, 16, 18, 20, 22, 24, 25, 28, 30, 32, 35, 38, 40, 42, 45, 48, 50],
+  key: d => d <= 8 ? [2, 1.2] : d <= 10 ? [3, 1.8] : d <= 12 ? [4, 2.5] : d <= 17 ? [5, 3] : d <= 22 ? [6, 3.5] : d <= 30 ? [8, 4] : d <= 38 ? [10, 5] : d <= 44 ? [12, 5] : [14, 5.5]   // b × t1
+};
+function normParts() {
+  const kind = $('#dNoKind').value, sz = $('#dNoSize').value, dep = Math.max(0.1, +$('#dNoD').value || 3);
+  const hole = (d, depth, cx, cy) => ({ type: 'ellipse', cx: r3(cx), cy: r3(cy), rx: r3(d / 2), ry: r3(d / 2), op: 'helix', depth });
+  const out = [], info = [];
+  if (kind === 'through') { const d = NORM.through[sz]; out.push([0, 0, hole(d, dep, 0, 0)]); info.push('Loch Ø ' + d + ' mm für ' + sz); }
+  else if (kind === 'core') { const d = NORM.core[sz]; out.push([0, 0, hole(d, dep, 0, 0)]); info.push('Kernloch Ø ' + d + ' mm für ' + sz + ' (Gewinde von Hand schneiden)'); }
+  else if (kind === 'cbore') {
+    const [D, t] = NORM.cbore[sz], dh = NORM.through[sz];
+    out.push([0, 0, { type: 'ellipse', cx: 0, cy: 0, rx: D / 2, ry: D / 2, op: 'pocket', depth: t }]);
+    out.push([0, 0, hole(dh, Math.max(dep, t + 0.5), 0, 0)]);
+    info.push('Senkung Ø ' + D + ' × ' + t + ' mm tief, Durchgangsloch Ø ' + dh + ' mm (Tiefe «Tiefe mm», mind. ' + r3(t + 0.5) + ')');
+  } else if (kind === 'csk') {
+    const D = NORM.cskD[sz], dh = NORM.through[sz], t = r3((D - dh) / 2);
+    out.push([0, 0, { type: 'solid', kind: 'cone', cx: 0, cy: 0, w: D, h: D, depth: t }]);
+    out.push([0, 0, hole(dh, Math.max(dep, t + 0.5), 0, 0)]);
+    info.push('Kegelsenkung Ø ' + D + ' mm, ' + t + ' mm tief (90°), Durchgangsloch Ø ' + dh + ' mm');
+  } else if (kind === 'pcd') {
+    const n = Math.max(2, Math.min(64, Math.round(+$('#dNoN').value || 6))), R = Math.max(1, (+$('#dNoPCD').value || 40) / 2), a0 = (+$('#dNoA0').value || 0) * Math.PI / 180, d = NORM.through[sz];
+    for (let i = 0; i < n; i++) { const a = a0 + i * 2 * Math.PI / n; out.push([0, 0, hole(d, dep, R * Math.cos(a), R * Math.sin(a))]); }
+    info.push(n + ' Löcher Ø ' + d + ' mm auf Teilkreis Ø ' + r3(R * 2) + ' mm');
+  } else if (kind === 'grid') {
+    const c = Math.max(1, Math.round(+$('#dNoCols').value || 2)), r = Math.max(1, Math.round(+$('#dNoRows').value || 2)), dx = +$('#dNoDx').value || 20, dy = +$('#dNoDy').value || 20, d = NORM.through[sz];
+    for (let j = 0; j < r; j++) for (let i = 0; i < c; i++) out.push([0, 0, hole(d, dep, (i - (c - 1) / 2) * dx, (j - (r - 1) / 2) * dy)]);
+    info.push(c * r + ' Löcher Ø ' + d + ' mm im Raster ' + dx + ' × ' + dy + ' mm');
+  } else if (kind === 'key') {
+    const sd = +sz, [b, t1] = NORM.key(sd), L = Math.max(b, +$('#dNoLen').value || 20);
+    out.push([0, 0, { type: 'rect', x: -L / 2, y: -b / 2, w: L, h: b, r: b / 2, op: 'pocket', depth: t1 }]);
+    info.push('Passfedernut für Welle Ø ' + sd + ' mm: Breite ' + b + ', Tiefe ' + t1 + ', Länge ' + L + ' mm (Form A, runde Enden)');
+  }
+  return { parts: out, info: info.join('; '), kind };
+}
+function normSync() {
+  const kind = $('#dNoKind').value, sel = $('#dNoSize'), key = kind === 'key', old = sel.value;
+  const opts = key ? NORM.shafts.map(v => [String(v), 'Ø ' + v + ' mm']) : NORM.M.map(v => [v, v]);
+  if (sel.dataset.mode !== (key ? 'k' : 'm')) { sel.innerHTML = opts.map(o => '<option value="' + o[0] + '">' + o[1] + '</option>').join(''); sel.dataset.mode = key ? 'k' : 'm'; sel.value = key ? '20' : 'M6'; }
+  else if (old) sel.value = old;
+  $('#dNoSizeLbl').textContent = key ? 'Wellen-Ø' : (['pcd', 'grid'].includes(kind) ? 'Loch für' : 'Schraube');
+  $$('#dNoExtra [data-for]').forEach(l => l.classList.toggle('hidden', l.dataset.for !== kind));
+  $('#dNoExtra').classList.toggle('hidden', !['key', 'pcd', 'grid'].includes(kind));
+  const dd = { through: 3, core: 8, cbore: 6, csk: 6, pcd: 3, grid: 3, key: 0 };
+  if ($('#dNoD').dataset.kind !== kind) { $('#dNoD').dataset.kind = kind; if (kind !== 'key') $('#dNoD').value = dd[kind]; }
+  $('#dNoD').closest('label').classList.toggle('hidden', key);
+  $('#dNoInfo').textContent = normParts().info;
+}
+['dNoKind', 'dNoSize', 'dNoD', 'dNoLen', 'dNoN', 'dNoPCD', 'dNoA0', 'dNoCols', 'dNoRows', 'dNoDx', 'dNoDy'].forEach(id => $('#' + id).addEventListener('input', normSync));
+$('#dNoKind').addEventListener('change', normSync);
+$('#dNoAdd').onclick = () => {
+  const np = normParts(), m = mach(), host = hostOfSel(), hb = host ? bbox(host) : null;
+  const cx = hb ? (hb[0] + hb[2]) / 2 : m.x / 2, cy = hb ? (hb[1] + hb[3]) / 2 : m.y / 2;
+  if (host && !host.uid) host.uid = newUid();
+  pushUndo();
+  const first = D.shapes.length;
+  np.parts.forEach(([, , s]) => {
+    if (s.type === 'ellipse') { s.cx = r3(s.cx + cx); s.cy = r3(s.cy + cy); }
+    else if (s.type === 'rect') { s.x = r3(s.x + cx); s.y = r3(s.y + cy); }
+    else if (s.type === 'solid') { s.x = r3(cx - s.w / 2); s.y = r3(cy - s.h / 2); delete s.cx; delete s.cy; }
+    if (host) s.parent = host.uid;
+    D.shapes.push(s);
+  });
+  D.sel = D.shapes.length - 1; D.area = false; setTool('select'); changed(); renderProps();
+  C.toast(np.parts.length + ' Teil(e) eingefügt: ' + np.info.slice(0, 140));
+};
+normSync();
+
 // Bilder-Auswahl der 3D-Formen
 (() => {
   const grid = $('#dSolidGrid'); if (!grid) return;
@@ -1078,7 +1152,7 @@ function setTool(t) {
   updateButtons(); redraw();
 }
 $$('#tab-draw [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
-// Paletten-Reiter: Formen / Schrift / 3D-Körper / Bild & QR / Wenden
+// Paletten-Reiter: Formen / Schrift / 3D-Körper / Norm-Teile / Bild & QR / Wenden
 function showPalette(p) {
   $$('#dPalTabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   $$('#tab-draw .ppanel').forEach(e => e.classList.toggle('hidden', e.dataset.p !== p));

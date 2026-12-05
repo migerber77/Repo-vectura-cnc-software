@@ -222,7 +222,7 @@
 <section id="tab-draw" class="tab">
   <div class="seg fmode" role="tablist" aria-label="Fräsen"><button data-go="draw" class="on">Zeichnen &amp; Formen</button><button data-go="cam" class="">Datei / Bild importieren</button></div>
   <div class="card wide drawcard">
-    <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="norm">Norm-Teile</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
+    <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="norm">Norm-Teile</button><button data-p="edit">Bearbeiten</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
     <div class="ppanel" data-p="shapes">
       <div class="solidgrid"><div class="sgsep">Formen einfügen (Symbol anklicken, Mass eingeben)</div></div>
     <div id="dFoGrid" class="solidgrid fgrid"></div>
@@ -312,6 +312,43 @@
       </div>
       <div id="dNoInfo" class="small muted"></div>
       <div class="dtools"><button id="dNoAdd" class="b-ok">Norm-Teil einfügen</button></div>
+    </div>
+    <div class="ppanel hidden" data-p="edit">
+      <div class="small muted">Wirkt auf die angeklickte Form (mit ihren Löchern und Abfräsungen). Für Ausrichten, Spiegeln, Kreisen und Boolesche Operationen kannst du eine zweite Form als <b>Referenz</b> wählen.</div>
+      <div class="txrow"><label>Referenzform <select id="dEdRef"><option value="">– keine (Tischmitte) –</option></select></label></div>
+      <div class="txrow"><b class="small">Kopieren in Reihe</b>
+        <label>Spalten <input id="dEdNx" type="number" value="3" min="1" max="50" step="1"></label>
+        <label>Zeilen <input id="dEdNy" type="number" value="1" min="1" max="50" step="1"></label>
+        <label>Schritt X mm <input id="dEdDx" type="number" value="20" step="1"></label>
+        <label>Schritt Y mm <input id="dEdDy" type="number" value="20" step="1"></label>
+        <button id="dEdArr" class="b-ok">Reihe erzeugen</button></div>
+      <div class="txrow"><b class="small">Kopieren im Kreis</b>
+        <label>Anzahl (mit Original) <input id="dEdPn" type="number" value="6" min="2" max="100" step="1"></label>
+        <label>Gesamtwinkel ° <input id="dEdPa" type="number" value="360" step="5"></label>
+        <label>Mittelpunkt <select id="dEdPc"><option value="ref">Mitte der Referenzform</option><option value="table">Tischmitte</option><option value="xy">Koordinaten</option></select></label>
+        <label>X <input id="dEdPx" type="number" value="0" step="1"></label>
+        <label>Y <input id="dEdPy" type="number" value="0" step="1"></label>
+        <label class="chip"><input type="checkbox" id="dEdPr" checked>Mitdrehen</label>
+        <button id="dEdPol" class="b-ok">Kreis erzeugen</button></div>
+      <div class="txrow"><b class="small">Spiegeln</b>
+        <label>Achse <select id="dEdMa"><option value="v">Senkrecht (links ↔ rechts)</option><option value="h">Waagerecht (oben ↔ unten)</option></select></label>
+        <label>Lage <select id="dEdMp"><option value="edge">An der Kante der Auswahl (Kopie daneben)</option><option value="self">Mitte der Auswahl (an Ort drehen)</option><option value="ref">Mitte der Referenzform</option><option value="table">Tischmitte</option></select></label>
+        <label class="chip"><input type="checkbox" id="dEdMk" checked>Original behalten</label>
+        <button id="dEdMir" class="b-ok">Spiegeln</button></div>
+      <div class="txrow"><b class="small">Ausrichten</b>
+        <button data-al="l">Links</button><button data-al="cx">Mitte</button><button data-al="r">Rechts</button>
+        <button data-al="t">Oben</button><button data-al="cy">Mitte (senkr.)</button><button data-al="b">Unten</button>
+        <span class="small muted">an der Referenz, ohne Referenz am Tisch</span></div>
+      <div class="txrow"><b class="small">Boolesche Operationen</b>
+        <button id="dEdU">Vereinigen</button><button id="dEdD">Abziehen (Auswahl − Referenz)</button><button id="dEdI">Schnittmenge</button>
+        <label class="chip"><input type="checkbox" id="dEdDel" checked>Originale ersetzen</label></div>
+      <div class="txrow"><b class="small">Kontur versetzen</b>
+        <label>Abstand mm (+ aussen, − innen) <input id="dEdOf" type="number" value="2" step="0.5"></label>
+        <button id="dEdOff" class="b-ok">Versatz als neue Form</button></div>
+      <div class="txrow"><b class="small">Ecken</b>
+        <label>Radius / Länge mm <input id="dEdCr" type="number" value="3" min="0.1" step="0.5"></label>
+        <button id="dEdRound" class="b-ok">Ecken runden</button><button id="dEdCham">Ecken fasen</button></div>
+      <div id="dEdMsg" class="small muted"></div>
     </div>
     <div class="ppanel hidden" data-p="image">
     <details class="mt" id="dQr" open><summary>QR-Code</summary>

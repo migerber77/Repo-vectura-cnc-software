@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.6.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.7.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -334,3 +334,11 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.6.0
 - Neuer Bereich «Norm-Teile» im Reiter Fräsen & CAM (neben Formen, Schrift, 3D-Körper): Durchgangsloch (ISO 273 mittel), Gewinde-Kernloch, Zylindersenkung (DIN 974), Kegelsenkung 90° (Senkschraube), Lochkreis, Lochraster und Passfedernut (DIN 6885, Form A). Grösse wählen (M3 bis M12 bzw. Wellen-Ø 8 bis 50 mm), Tiefe eingeben, einfügen. Die Teile kommen in die Mitte der gewählten Form und bleiben mit ihr verbunden (verschieben, löschen). Die Werte sind Richtwerte; bitte vor dem Fräsen gegen die Normtabelle prüfen.
+
+## Neu in 4.7.0
+- Neuer Bereich «Bearbeiten» im Reiter Fräsen & CAM:
+  - **Kopieren in Reihe** (Spalten × Zeilen, Schritt X/Y) und **im Kreis** (Anzahl, Gesamtwinkel, Mittelpunkt, mitdrehen). Löcher und Abfräsungen der Form werden mitkopiert.
+  - **Spiegeln** links↔rechts oder oben↔unten (an der Kante, an der Mitte, an der Referenzform oder an der Tischmitte), mit oder ohne Original. Text lässt sich nur links↔rechts spiegeln.
+  - **Ausrichten** an einer Referenzform oder am Tisch (links, Mitte, rechts, oben, Mitte senkrecht, unten).
+  - **Boolesche Operationen** mit einer Referenzform: Vereinigen, Abziehen, Schnittmenge. Entsteht ein Loch, kommt es als Innenkontur dazu.
+  - **Kontur versetzen** (aussen/innen) als neue Form und **Ecken runden oder fasen** bei beliebigen Polygonen und Rechtecken.

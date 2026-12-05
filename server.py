@@ -701,6 +701,13 @@ async def api(app, method, p, body, user, ip):
             info = app.load_job(name, f.read_text("utf-8", "replace"))
         app.audit.log(user["name"], "Auftrag geladen: %s" % name)
         return jresp(info)
+    if p == "geom" and method == "POST":           # Boolesche Operationen, Versatz, Ecken runden/fasen
+        need(user, "viewer")
+        import geom
+        try:
+            return jresp(geom.run(jbody(body)))
+        except (ValueError, TypeError, KeyError, ZeroDivisionError) as e:
+            raise HttpError(400, str(e) or "Berechnung nicht möglich")
     if p == "textpath" and method == "POST":      # Umrisse eines Textes (für die Vorschau mit der echten Schrift)
         need(user, "viewer")
         import shapes

@@ -177,6 +177,24 @@ def https_tests():
         shutil.rmtree(d, ignore_errors=True)
 
 
+def geom_tests():
+    import geom, math
+    print("Geometrie (Boolesche Operationen, Versatz, Ecken)")
+    sq = lambda x, y, w, h: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+    tot = lambda r: sum((-1 if q["hole"] else 1) * abs(geom.area(q["pts"])) for q in r)
+    A = sq(0, 0, 10, 10)
+    check(abs(tot(geom.boolean(A, sq(5, 5, 10, 10), "union")) - 175) < 1e-6, "Vereinigen: Fläche 175")
+    check(abs(tot(geom.boolean(A, sq(5, 5, 10, 10), "inter")) - 25) < 1e-6, "Schnittmenge: Fläche 25")
+    check(abs(tot(geom.boolean(A, sq(5, 5, 10, 10), "diff")) - 75) < 1e-6, "Abziehen: Fläche 75")
+    r = geom.boolean(A, sq(3, 3, 4, 4), "diff")
+    check(len(r) == 2 and r[1]["hole"] and abs(tot(r) - 84) < 1e-6, "Abziehen mit Loch: Aussenkontur + Loch")
+    check(abs(tot(geom.boolean(A, sq(10, 0, 10, 10), "union")) - 200) < 1e-3, "Gemeinsame Kante: Vereinigung 200")
+    check(abs(tot(geom.boolean(A, [[4, -1], [6, -1], [6, 12], [4, 12]], "diff")) - 80) < 1e-6, "Schnitt durch die Mitte: zwei Teile, Fläche 80")
+    check(abs(abs(geom.area(geom.corners(A, 2, "chamfer"))) - 92) < 1e-6, "Fasen: Fläche 92")
+    check(abs(geom.area(geom.corners(A, 2, "round")) - (100 - (4 - math.pi) * 4)) < 0.3, "Runden: Fläche stimmt")
+    check(abs(geom.area(geom.offset(A, 1)) - (144 - (4 - math.pi))) < 0.1, "Versatz +1 mm")
+
+
 def clear_tests():
     import shapes, math, re
     prm = dict(tool="mill", tool_dia=3, depth=2, pass_depth=1, feed=600, plunge=150, safe_z=3, spindle=1000, stepover=40)
@@ -1223,6 +1241,7 @@ if __name__ == "__main__":
     shapes_tests()
     text_style_tests()
     clear_tests()
+    geom_tests()
     https_tests()
     relief_tests()
     cam_extras_tests()

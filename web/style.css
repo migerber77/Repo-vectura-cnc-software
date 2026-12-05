@@ -337,3 +337,6 @@ img.logo{object-fit:contain}
 .estop.on img{filter:brightness(.7) saturate(1.3);box-shadow:0 0 0 4px #e5171f}
 
 .fmode{margin:0 0 10px;max-width:560px}
+
+.txrow>b.small{flex:0 0 100%;color:#9fb0c0;text-transform:uppercase;letter-spacing:.04em;font-size:.72rem}
+.txrow>button{align-self:flex-end}

@@ -883,6 +883,156 @@ $('#dNoAdd').onclick = () => {
 };
 normSync();
 
+// ------------------------------------------------------------------ Bearbeiten: Kopieren, Spiegeln, Ausrichten, Boolesche Operationen, Versatz, Ecken
+const edMsg = (t, err) => { const e = $('#dEdMsg'); e.textContent = t || ''; e.style.color = err ? '#ff8b8b' : ''; if (t) C.toast(t, !!err); };
+function fillRef() {
+  const sel = $('#dEdRef'), old = sel.value, cur = D.shapes[D.sel];
+  sel.innerHTML = '<option value="">– keine (Tischmitte) –</option>';
+  D.shapes.forEach((s, i) => {
+    if (s === cur) return;
+    if (!s.uid) s.uid = newUid();
+    const o = document.createElement('option'); o.value = s.uid; o.textContent = layerName(s, i); sel.appendChild(o);
+  });
+  if ([...sel.options].some(o => o.value === old)) sel.value = old;
+}
+$('#dEdRef').addEventListener('focus', fillRef); $('#dEdRef').addEventListener('mousedown', fillRef);
+const refShape = () => { const v = $('#dEdRef').value; return v ? D.shapes.find(s => s.uid === v) : null; };
+const selOrWarn = () => { const s = D.shapes[D.sel]; if (!s) { edMsg('Zuerst eine Form anklicken', true); return null; } return s; };
+const bboxC = b => [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+// Transformation einer Form: {k:'move',dx,dy} | {k:'rot',a,cx,cy} | {k:'mir',ax:'v'|'h',pos}
+function applyTf(s, tf) {
+  const P = ([x, y]) => {
+    if (tf.k === 'move') return [x + tf.dx, y + tf.dy];
+    if (tf.k === 'rot') { const a = tf.a * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a); return [tf.cx + (x - tf.cx) * c - (y - tf.cy) * sn, tf.cy + (x - tf.cx) * sn + (y - tf.cy) * c]; }
+    return tf.ax === 'v' ? [2 * tf.pos - x, y] : [x, 2 * tf.pos - y];
+  };
+  if (s.type === 'rect' || s.type === 'solid') {
+    const [cx, cy] = P([s.x + s.w / 2, s.y + s.h / 2]); s.x = r3(cx - s.w / 2); s.y = r3(cy - s.h / 2);
+    if (tf.k === 'rot') s.rot = r3((((s.rot || 0) + tf.a) % 360 + 360) % 360);
+    if (tf.k === 'mir') { if (s.rot) s.rot = r3((360 - s.rot) % 360); if (s.dir) { const m = tf.ax === 'v' ? { 'x+': 'x-', 'x-': 'x+' } : { 'y+': 'y-', 'y-': 'y+' }; s.dir = m[s.dir] || s.dir; } }
+  } else if (s.type === 'ellipse') {
+    const [cx, cy] = P([s.cx, s.cy]); s.cx = r3(cx); s.cy = r3(cy);
+    if (tf.k === 'rot') s.rot = r3((((s.rot || 0) + tf.a) % 360 + 360) % 360);
+    if (tf.k === 'mir' && s.rot) s.rot = r3((360 - s.rot) % 360);
+  } else if (s.type === 'drill') { const [x, y] = P([s.x, s.y]); s.x = r3(x); s.y = r3(y); }
+  else if (s.pts) s.pts = s.pts.map(p => P(p).map(r3));
+  else if (s.type === 'text') {
+    if (tf.k === 'mir') {
+      if (tf.ax === 'h') return false;
+      if (!s.mirror) { s.mirror = true; s.mirror_axis = r3(tf.pos); } else { s.x = r3(s.x + 2 * (tf.pos - s.mirror_axis)); s.mirror = false; delete s.mirror_axis; }
+    } else { const b = textBox(s), [cx, cy] = bboxC(b), [nx, ny] = P([cx, cy]); moveShape(s, nx - cx, ny - cy); }
+  }
+  return true;
+}
+// Gruppe = Form + zugehörige Löcher/Abfräsungen; Kopie bekommt neue Kennungen
+function cloneGroup(i) {
+  const idx = [i, ...kidIdx(D.shapes[i].uid).filter(k => k !== i)], map = {};
+  const host = D.shapes[i]; if (!host.uid) host.uid = newUid();
+  const cp = idx.map(k => { const c = clone(D.shapes[k]); if (c.uid) { const nu = newUid(); map[c.uid] = nu; c.uid = nu; } return c; });
+  cp.forEach((c, n) => { if (c.parent && map[c.parent]) c.parent = map[c.parent]; else if (n > 0) c.parent = map[host.uid]; });
+  if (!cp[0].uid) { cp[0].uid = newUid(); map[host.uid] = cp[0].uid; cp.forEach((c, n) => { if (n > 0) c.parent = cp[0].uid; }); }
+  return cp;
+}
+function tfGroup(arr, tf) { let ok = true; arr.forEach(s => { if (applyTf(s, tf) === false) ok = false; }); return ok; }
+function groupBox(i) {
+  const idx = [i, ...kidIdx(D.shapes[i].uid)], b = [1e9, 1e9, -1e9, -1e9];
+  idx.forEach(k => { const q = bbox(D.shapes[k]); b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[2]); b[3] = Math.max(b[3], q[3]); });
+  return b;
+}
+$('#dEdArr').onclick = () => {
+  const s = selOrWarn(); if (!s) return;
+  const host = D.shapes[D.shapes.indexOf(hostOfSel())] ? hostOfSel() : s, hi = D.shapes.indexOf(host);
+  const nx = Math.max(1, Math.round(+$('#dEdNx').value || 1)), ny = Math.max(1, Math.round(+$('#dEdNy').value || 1)), dx = +$('#dEdDx').value || 0, dy = +$('#dEdDy').value || 0;
+  if (nx * ny > 400) return edMsg('Zu viele Kopien (max. 400)', true);
+  if (nx * ny < 2) return edMsg('Spalten × Zeilen muss mindestens 2 sein', true);
+  pushUndo(); let n = 0;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!i && !j) continue;
+    const g = cloneGroup(hi); tfGroup(g, { k: 'move', dx: i * dx, dy: j * dy }); g.forEach(c => D.shapes.push(c)); n++;
+  }
+  D.sel = D.shapes.length - 1; changed(); renderProps(); edMsg(n + ' Kopien erzeugt');
+};
+$('#dEdPol').onclick = () => {
+  const s = selOrWarn(); if (!s) return;
+  const host = hostOfSel(), hi = D.shapes.indexOf(host), n = Math.max(2, Math.round(+$('#dEdPn').value || 2)), tot = +$('#dEdPa').value || 360, m = mach();
+  let c;
+  const mode = $('#dEdPc').value, rf = refShape();
+  if (mode === 'ref') { if (!rf) return edMsg('Referenzform wählen (Mittelpunkt des Kreises)', true); c = bboxC(groupBox(D.shapes.indexOf(rf))); }
+  else if (mode === 'table') c = [m.x / 2, m.y / 2]; else c = [+$('#dEdPx').value || 0, +$('#dEdPy').value || 0];
+  const step = Math.abs(tot) >= 360 ? tot / n : tot / (n - 1);
+  pushUndo();
+  for (let i = 1; i < n; i++) {
+    const g = cloneGroup(hi), a = step * i;
+    if ($('#dEdPr').checked) tfGroup(g, { k: 'rot', a, cx: c[0], cy: c[1] });
+    else { const bb = groupBox(hi), [mx, my] = bboxC(bb), ar = a * Math.PI / 180, nx = c[0] + (mx - c[0]) * Math.cos(ar) - (my - c[1]) * Math.sin(ar), ny = c[1] + (mx - c[0]) * Math.sin(ar) + (my - c[1]) * Math.cos(ar); tfGroup(g, { k: 'move', dx: nx - mx, dy: ny - my }); }
+    g.forEach(q => D.shapes.push(q));
+  }
+  D.sel = D.shapes.length - 1; changed(); renderProps(); edMsg((n - 1) + ' Kopien im Kreis erzeugt');
+};
+$('#dEdMir').onclick = () => {
+  const s = selOrWarn(); if (!s) return;
+  const host = hostOfSel(), hi = D.shapes.indexOf(host), ax = $('#dEdMa').value, pm = $('#dEdMp').value, m = mach(), bb = groupBox(hi);
+  let pos;
+  if (pm === 'edge') pos = ax === 'v' ? bb[2] : bb[3];
+  else if (pm === 'self') pos = ax === 'v' ? (bb[0] + bb[2]) / 2 : (bb[1] + bb[3]) / 2;
+  else if (pm === 'ref') { const rf = refShape(); if (!rf) return edMsg('Referenzform wählen', true); const rb = groupBox(D.shapes.indexOf(rf)); pos = ax === 'v' ? (rb[0] + rb[2]) / 2 : (rb[1] + rb[3]) / 2; }
+  else pos = ax === 'v' ? m.x / 2 : m.y / 2;
+  const keep = $('#dEdMk').checked && pm !== 'self';
+  pushUndo();
+  if (keep) { const g = cloneGroup(hi); if (!tfGroup(g, { k: 'mir', ax, pos })) return edMsg('Text lässt sich nur links↔rechts spiegeln', true); g.forEach(q => D.shapes.push(q)); D.sel = D.shapes.length - 1; }
+  else { const idx = [hi, ...kidIdx(host.uid)]; if (!tfGroup(idx.map(k => D.shapes[k]), { k: 'mir', ax, pos })) return edMsg('Text lässt sich nur links↔rechts spiegeln', true); }
+  changed(); renderProps(); edMsg('Gespiegelt');
+};
+$$('#tab-draw [data-al]').forEach(b => b.onclick = () => {
+  const s = selOrWarn(); if (!s) return;
+  const host = hostOfSel(), hi = D.shapes.indexOf(host), bb = groupBox(hi), rf = refShape(), m = mach();
+  const rb = rf ? groupBox(D.shapes.indexOf(rf)) : [0, 0, m.x, m.y], k = b.dataset.al;
+  let dx = 0, dy = 0;
+  if (k === 'l') dx = rb[0] - bb[0]; if (k === 'r') dx = rb[2] - bb[2]; if (k === 'cx') dx = (rb[0] + rb[2]) / 2 - (bb[0] + bb[2]) / 2;
+  if (k === 'b') dy = rb[1] - bb[1]; if (k === 't') dy = rb[3] - bb[3]; if (k === 'cy') dy = (rb[1] + rb[3]) / 2 - (bb[1] + bb[3]) / 2;
+  pushUndo(); moveWithKids(host, dx, dy); changed(); renderProps();
+});
+function polyFor(s) {
+  if (!['rect', 'ellipse', 'polygon'].includes(s.type)) { edMsg('Das geht nur mit Rechteck, Kreis/Ellipse und Polygon (nicht mit Text, Linie oder 3D-Körper)', true); return null; }
+  return polyOf(s).pts.map(p => [p[0], p[1]]);
+}
+const newPoly = (src, pts) => { const o = { type: 'polygon', pts: pts.map(p => [r3(p[0]), r3(p[1])]), op: src.op || 'on', depth: src.depth }; if (src.margin) o.margin = src.margin; return o; };
+async function geomCall(body) { try { return await C.api('POST', 'geom', body); } catch (e) { edMsg(e.message, true); return null; } }
+async function boolOp(op) {
+  const a = selOrWarn(); if (!a) return; const b = refShape(); if (!b) return edMsg('Zuerst eine Referenzform wählen (zweite Form)', true);
+  const pa = polyFor(a), pb = polyFor(b); if (!pa || !pb) return;
+  const r = await geomCall({ op, a: pa, b: pb }); if (!r) return;
+  if (!r.rings.length) return edMsg('Das Ergebnis ist leer', true);
+  pushUndo();
+  const ia = D.shapes.indexOf(a), ib = D.shapes.indexOf(b), kids = (a.uid ? kidIdx(a.uid) : []).filter(k => k !== ia && k !== ib).map(k => D.shapes[k]);
+  let holes = 0;
+  const res = r.rings.map(g => { const o = newPoly(a, g.pts); if (g.hole) { o.op = 'inside'; holes++; } return o; });
+  const first = res.find((o, n) => !r.rings[n].hole) || res[0]; first.uid = newUid();
+  res.forEach(o => { if (o !== first) o.parent = first.uid; });
+  kids.forEach(k => { k.parent = first.uid; });
+  if ($('#dEdDel').checked) { const drop = new Set([a, b]); D.shapes = D.shapes.filter(s => !drop.has(s)); }
+  res.forEach(o => D.shapes.push(o));
+  D.sel = D.shapes.indexOf(first); changed(); renderProps();
+  edMsg(res.length + (res.length > 1 ? ' Formen erzeugt' : ' Form erzeugt') + (holes ? ' (Loch als Innenkontur)' : ''));
+}
+$('#dEdU').onclick = () => boolOp('union'); $('#dEdD').onclick = () => boolOp('diff'); $('#dEdI').onclick = () => boolOp('inter');
+$('#dEdOff').onclick = async () => {
+  const s = selOrWarn(); if (!s) return; const p = polyFor(s); if (!p) return;
+  const r = await geomCall({ op: 'offset', a: p, d: +$('#dEdOf').value || 0 }); if (!r) return;
+  pushUndo(); const o = newPoly(s, r.rings[0].pts); if (s.parent) o.parent = s.parent; D.shapes.push(o); D.sel = D.shapes.length - 1; changed(); renderProps(); edMsg('Versatz-Form erzeugt');
+};
+async function cornerOp(mode) {
+  const s = selOrWarn(); if (!s) return; const p = polyFor(s); if (!p) return;
+  if (s.type === 'ellipse') return edMsg('Ein Kreis hat keine Ecken', true);
+  const r = await geomCall({ op: mode, a: p, d: +$('#dEdCr').value || 1 }); if (!r) return;
+  pushUndo();
+  const keep = { uid: s.uid, parent: s.parent, op: s.op, depth: s.depth, margin: s.margin, name: s.name };
+  Object.keys(s).forEach(k => delete s[k]);
+  Object.assign(s, { type: 'polygon', pts: r.rings[0].pts.map(q => [r3(q[0]), r3(q[1])]) }); Object.keys(keep).forEach(k => { if (keep[k] !== undefined) s[k] = keep[k]; });
+  changed(); renderProps(); edMsg(mode === 'round' ? 'Ecken gerundet' : 'Ecken gefast');
+}
+$('#dEdRound').onclick = () => cornerOp('round'); $('#dEdCham').onclick = () => cornerOp('chamfer');
+
 // Bilder-Auswahl der 3D-Formen
 (() => {
   const grid = $('#dSolidGrid'); if (!grid) return;
@@ -1157,6 +1307,7 @@ function showPalette(p) {
   $$('#dPalTabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   $$('#tab-draw .ppanel').forEach(e => e.classList.toggle('hidden', e.dataset.p !== p));
   if (p === 'text') fillFonts();
+  if (p === 'edit') fillRef();
 }
 $$('#dPalTabs button').forEach(b => b.onclick = () => showPalette(b.dataset.p));
 function fillFonts() {

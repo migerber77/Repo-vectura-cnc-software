@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.3.3). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.3.4). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -291,5 +291,5 @@ Getestet nur im Browser und Simulator, nicht an der echten Fräse.
 ## Neu in 4.3.3
 - Neues Logo: roter Frässpindel-Kopf mit Fräser (aus dem neuen Entwurf), im Kopfbereich etwas grösser.
 
-## Lizenz
-MIT, siehe Datei LICENSE. Mitgelieferte Schriften haben ihre eigenen Lizenzen (siehe bundled_fonts/SCHRIFTEN.txt).
+## Neu in 4.3.4
+- «Über Vectura CNC Software»: Hersteller Gerber Backoffice Solutions mit Webseite und Firmen-E-Mail.

@@ -290,3 +290,6 @@ Getestet nur im Browser und Simulator, nicht an der echten Fräse.
 
 ## Neu in 4.3.3
 - Neues Logo: roter Frässpindel-Kopf mit Fräser (aus dem neuen Entwurf), im Kopfbereich etwas grösser.
+
+## Lizenz
+MIT, siehe Datei LICENSE. Mitgelieferte Schriften haben ihre eigenen Lizenzen (siehe bundled_fonts/SCHRIFTEN.txt).

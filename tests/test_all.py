@@ -180,7 +180,12 @@ def https_tests():
 def dxf_tests():
     print("DXF / Objektfang (nur Code vorhanden)")
     js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'web', 'draw.js'), encoding='utf-8').read()
-    check('function dxfText' in js and 'snapCands' in js and "data-tool" not in js[:0], "DXF-Export und Objektfang vorhanden")
+    check('function dxfText' in js and 'snapCands' in js, "DXF-Export und Objektfang vorhanden")
+    check('function gearPts' in js and 'function partsBuild' in js, "Fertigteile vorhanden")
+    import shapes as _sh, re as _re
+    g = _sh.generate({"shapes": [{"type": "ellipse", "cx": 24, "cy": 24, "rx": 3, "ry": 3, "op": "thread", "depth": 4, "pitch": 1.0}]}, _sh.P({"tool_dia": 3, "depth": 1, "pass_depth": 1, "feed": 300, "plunge": 100, "safe_z": 5}), [])
+    zs = [float(m) for m in _re.findall(r"Z(-?[\d.]+)", "\n".join(g) if isinstance(g, list) else str(g))]
+    check(zs and min(zs) <= -3.99, "Gewinde fräsen: Spirale bis zur Tiefe")
 
 
 def geom_tests():
@@ -1149,6 +1154,9 @@ async def extras_integration():
         _gh = _sh2.generate({"shapes": [{"type": "ellipse", "cx": 24, "cy": 24, "rx": 4, "ry": 4, "op": "helix", "depth": 3}]}, _sh2.P(_prm), [])
         _zs = [float(m) for m in _re2.findall(r"Z(-?[\d.]+)", "\n".join(_gh) if isinstance(_gh, list) else str(_gh))]
         check(_zs and min(_zs) <= -2.99, "Loch fräsen: Spirale erreicht die volle Tiefe")
+        _th = _sh2.generate({"shapes": [{"type": "ellipse", "cx": 24, "cy": 24, "rx": 3, "ry": 3, "op": "thread", "depth": 4, "pitch": 1.0}]}, _sh2.P(_prm), [])
+        _tz = [float(m) for m in _re2.findall(r"Z(-?[\d.]+)", "\n".join(_th) if isinstance(_th, list) else str(_th))]
+        check(_tz and min(_tz) <= -3.99 and max(_tz) >= -0.0001, "Gewinde fräsen: Spirale von der Tiefe bis zur Oberfläche")
         _wt = lambda mir: (lambda xs: (min(xs), max(xs)))([float(m) for m in _re2.findall(r"X(-?[\d.]+)", "\n".join(g2) if isinstance(g2, list) else str(g2)) if float(m) > 1]) if (g2 := _sh2.generate({"shapes": [{"type": "text", "x": 10, "y": 10, "text": "Ab", "height": 8, "font": "DejaVuSans", "op": "on", "depth": 1, "mirror": mir, "mirror_axis": 50}]}, _sh2.P(dict(_prm, depth=1)), [])) else None
         _n, _m = _wt(False), _wt(True)
         check(_n and _m and _m[0] > 60, "Wenden: Text wird an der Achse gespiegelt")

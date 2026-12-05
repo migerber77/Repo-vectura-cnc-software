@@ -16,7 +16,7 @@ import relief
 from cam import CamError, P, GB
 
 MAX_SHAPES = 2000
-PRIO = {"drill": 0, "helix": 1, "pocket": 1, "relief": 1.5, "inside": 2, "on": 3, "outside": 4}   # Reihenfolge: innen zuerst, Aussenkontur zuletzt
+PRIO = {"drill": 0, "helix": 1, "thread": 1.2, "pocket": 1, "relief": 1.5, "inside": 2, "on": 3, "outside": 4}   # Reihenfolge: innen zuerst, Aussenkontur zuletzt
 OPS = set(PRIO) | {"none", "clear"}
 
 
@@ -224,9 +224,9 @@ def build(s, tool_r, laser, warnings, idx):
     else:
         raise ValueError("type")
     pts = dedupe_closed(pts)
-    if op == "helix":
+    if op in ("helix", "thread"):
         if t != "ellipse" or abs(num(s, "rx") - num(s, "ry")) > 0.01 or laser:
-            warnings.append(label + ": «Loch fräsen» geht nur mit Fräser bei einem Kreis (Rx = Ry), übersprungen.")
+            warnings.append(label + ": «Loch fräsen» / «Gewinde fräsen» geht nur mit Fräser bei einem Kreis (Rx = Ry), übersprungen.")
             return "none", []
         return op, [closed_path(pts)]
     if op == "clear":          # Umgebung ausräumen: Form bleibt als Insel stehen, rundherum (Rand) wird bis zur Tiefe weggefräst
@@ -279,6 +279,23 @@ def helix_hole(gb, cx, cy, R, tool_r, pd, label, warnings):
         if Rc > tool_r * 0.5:
             gb.cut(cx, cy, -z)
         z_prev = z
+
+
+def thread_mill(gb, cx, cy, R, tool_r, depth, pitch, external, label, warnings):
+    """Gewinde fräsen mit Gewindefräser: Spirale, pro Umdrehung steigt Z um die Steigung (Rechtsgewinde, von unten nach oben).
+    R = Nenn-Radius des Gewindes. Innen: Bahn bei R - Fräserradius, Aussen: bei R + Fräserradius."""
+    pitch = max(0.1, pitch)
+    Rp = R + tool_r if external else R - tool_r
+    if Rp < 0.05:
+        warnings.append(label + ": Gewindefräser ist grösser als das Gewinde, übersprungen.")
+        return
+    n = max(1, int(math.ceil(depth / pitch - 1e-9)))
+    gb.travel(cx + Rp, cy)
+    gb.down(-depth)
+    for i in range(n):
+        z0 = -depth + i * pitch
+        _ring(gb, cx, cy, Rp, z0, min(0.0, z0 + pitch))
+    _ring(gb, cx, cy, Rp, 0.0, 0.0)
 
 
 def outline_pts(s):
@@ -409,6 +426,12 @@ def generate(params, p, warnings):
             idx_ = tasks[i][1] % 100000
             relief.emit_relief(gb, x0_, y0_, res_, H_, P(dict(base)), tool_d, tool_r,
                                ("Fase an Form %d" if tasks[i][1] >= 100000 else "3D-Form %d") % (idx_ + 1), warnings)
+            i += 1
+            continue
+        if op == "thread":
+            s = shapes[tasks[i][1]]
+            thread_mill(gb, num(s, "cx"), num(s, "cy"), num(s, "rx"), tool_r, depth, num(s, "pitch", 1.0, 0.1, 10), bool(s.get("ext")),
+                        "Form %d" % (tasks[i][1] + 1), warnings)
             i += 1
             continue
         if op == "helix":

@@ -4,7 +4,7 @@ const C = window.CNC;
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 
-const OPS = [['on', 'Auf der Linie'], ['outside', 'Aussen herum'], ['inside', 'Innen'], ['pocket', 'Tasche (ausräumen)'], ['clear', 'Umgebung ausräumen (Form bleibt stehen)'], ['helix', 'Loch fräsen (Spirale, nur Kreis)'], ['none', 'Keine (Hilfslinie)']];
+const OPS = [['on', 'Auf der Linie'], ['outside', 'Aussen herum'], ['inside', 'Innen'], ['pocket', 'Tasche (ausräumen)'], ['clear', 'Umgebung ausräumen (Form bleibt stehen)'], ['helix', 'Loch fräsen (Spirale, nur Kreis)'], ['thread', 'Gewinde fräsen (Gewindefräser, nur Kreis)'], ['none', 'Keine (Hilfslinie)']];
 const SOLIDS = [['bore', 'Bohrung'], ['cutout', 'Abfräsung'], ['sphere', 'Kugelmulde'], ['cone', 'Kegelsenkung'], ['ramp', 'Rampe / Schräge'], ['groove_round', 'Runde Rinne'], ['groove_v', 'V-Rinne'],
   ['dome', 'Kugel / Halbkugel'], ['box', 'Quader'], ['cube', 'Würfel'], ['cylinder', 'Zylinder'], ['cone_up', 'Kegel'], ['frustum', 'Kegelstumpf'], ['pyramid', 'Pyramide'], ['wedge', 'Keil'], ['roof', 'Satteldach'], ['heightimg', 'Höhenbild']];
 const SOLID_RAISED = ['dome', 'box', 'cylinder', 'cone_up', 'frustum', 'pyramid', 'wedge', 'roof'];   // erhaben: Material rundherum wird abgetragen
@@ -28,7 +28,7 @@ const SOLID_ICON = {   // Linien-Bilder (24×24)
   heightimg: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.5"/>'
 };
 const solidSvg = (k, n) => '<svg class="si" viewBox="0 0 24 24" width="' + (n || 30) + '" height="' + (n || 30) + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SOLID_ICON[k] || '') + '</svg>';
-const OPCOL = { solid: '#4fd1c5', on: '#7cc0ff', outside: '#ffb454', inside: '#5be09b', pocket: '#c792ea', helix: '#e07be0', drill: '#ff6b6b', none: '#7a8794' };
+const OPCOL = { solid: '#4fd1c5', on: '#7cc0ff', outside: '#ffb454', inside: '#5be09b', pocket: '#c792ea', helix: '#e07be0', thread: '#f08fb0', drill: '#ff6b6b', none: '#7a8794' };
 const TOOLHINT = {
   area: 'Fläche ausfräsen: Rechteck aufziehen. Es wird komplett ausgeräumt, die Fräsbahn rechnet die Software gleich aus.',
   areapoly: 'Freie Fläche ausfräsen: Eckpunkte antippen, Doppeltippen oder Enter schliesst die Fläche. Sie wird komplett ausgeräumt.',
@@ -231,7 +231,7 @@ function drawShape(s, sel, temp) {
     ctx.beginPath();
     g.pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
     if (g.closed) ctx.closePath();
-    if (g.closed && (s.op === 'pocket' || s.op === 'helix' || s.type === 'solid')) {
+    if (g.closed && (s.op === 'pocket' || s.op === 'helix' || s.op === 'thread' || s.type === 'solid')) {
       // Taschen: dezente Schraffur statt deckender Fläche (mehrere Formen übereinander färben den Tisch nicht mehr zu)
       ctx.save(); ctx.clip(); ctx.globalAlpha = 0.08; ctx.fill(); ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.beginPath();
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; g.pts.forEach(([x, y]) => { const px = X(x), py = Y(y); x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py); });
@@ -915,6 +915,131 @@ $('#dNoAdd').onclick = () => {
 };
 normSync();
 
+// ------------------------------------------------------------------ Fertigteile: Zahnrad, Zahnstange, Zinken, Gewinde, T-Nut, Platte, Flansch
+const STEIG = { 3: 0.5, 4: 0.7, 5: 0.8, 6: 1, 8: 1.25, 10: 1.5, 12: 1.75, 16: 2, 20: 2.5 };   // metrisches Regelgewinde
+const PT = {
+  gear: { nums: [['Modul', 1.5, 0.1], ['Zähnezahl', 20, 1], ['Eingriffswinkel °', 20, 1], ['Bohrung Ø mm', 6, 0.5], ['Dicke mm', 5, 0.5]] },
+  rack: { nums: [['Modul', 1.5, 0.1], ['Zähne', 8, 1], ['Körperhöhe mm', 6, 0.5], ['Eingriffswinkel °', 20, 1], ['Dicke mm', 5, 0.5]] },
+  fingers: { nums: [['Länge mm', 60, 1], ['Zinkenbreite ca. mm', 8, 0.5], ['Zinkenlänge (Materialdicke) mm', 6, 0.5], ['Teilhöhe mm', 30, 1], ['Spiel mm', 0.1, 0.05], ['Plattendicke mm', 6, 0.5]] },
+  dovetail: { nums: [['Länge mm', 60, 1], ['Anzahl Schwänze', 3, 1], ['Schwanzlänge mm', 8, 0.5], ['Teilhöhe mm', 30, 1], ['Spiel mm', 0.1, 0.05], ['Plattendicke mm', 6, 0.5]], extra: ['Winkel °', 10, 1] },
+  thread: { nums: [['Nenn-Ø mm', 6, 1], ['Steigung mm (0 = Tabelle)', 0, 0.05], ['Gewindetiefe mm', 8, 0.5]], sel: ['Art', ['Innengewinde', 'Aussengewinde']] },
+  tslot: { nums: [['Nutbreite mm', 6, 0.5], ['Kopfbreite mm', 11, 0.5], ['Kopfhöhe mm', 3.5, 0.1], ['Nuttiefe mm', 8, 0.5], ['Länge mm', 40, 1]] },
+  tnut: { nums: [['Nutbreite mm', 8, 0.5], ['Länge mm', 20, 1], ['Dicke mm', 5, 0.5]], sel: ['Schraube', ['M3', 'M4', 'M5', 'M6', 'M8', 'M10']] },
+  plate: { nums: [['Breite mm', 80, 1], ['Höhe mm', 50, 1], ['Loch-Ø mm', 5, 0.5], ['Randabstand mm', 6, 0.5], ['Eckenradius mm', 5, 0.5], ['Dicke mm', 6, 0.5]] },
+  flange: { nums: [['Aussen-Ø mm', 80, 1], ['Bohrung-Ø mm', 20, 1], ['Lochkreis-Ø mm', 60, 1], ['Anzahl Löcher', 4, 1], ['Loch-Ø mm', 6, 0.5], ['Dicke mm', 6, 0.5]] }
+};
+function gearPts(m, z, al) {
+  const r = m * z / 2, rb = r * Math.cos(al), ra = r + m, rf = Math.max(r - 1.25 * m, 0.2 * m), r0 = Math.max(rb, rf), N = 7;
+  const inv = a => Math.tan(a) - a;
+  const th = rho => Math.max(0.01, Math.PI / (2 * z) + inv(al) - inv(Math.acos(Math.min(1, rb / rho))));
+  const P = (rho, a) => [rho * Math.cos(a), rho * Math.sin(a)], out = [];
+  for (let i = 0; i < z; i++) {
+    const c = 2 * Math.PI * i / z;
+    if (rf < rb) out.push(P(rf, c - th(rb)));
+    for (let k = 0; k <= N; k++) { const rho = r0 + (ra - r0) * k / N; out.push(P(rho, c - th(rho))); }
+    out.push(P(ra, c));
+    for (let k = N; k >= 0; k--) { const rho = r0 + (ra - r0) * k / N; out.push(P(rho, c + th(rho))); }
+    if (rf < rb) out.push(P(rf, c + th(rb)));
+    out.push(P(rf, c + Math.PI / z));
+  }
+  return out;
+}
+function jointPts(L, p, len, H, s, hrF, htF, pinRoot, pinTip, tails) {
+  // tails: Zinken am oberen Rand auf geraden Feldern (true) oder auf ungeraden Feldern (false), gegen den Uhrzeigersinn
+  const n = Math.round(L / p), pts = [[0, 0], [L, 0], [L, H]], cl = x => Math.max(0, Math.min(L, x));
+  for (let i = n - 1; i >= 0; i--) {
+    if ((i % 2 === 0) !== tails) continue;
+    const cx = (i + 0.5) * p, hr = tails ? hrF : pinRoot, ht = tails ? htF : pinTip;
+    pts.push([cl(cx + hr - s / 2), H], [cl(cx + ht - s / 2), H + len], [cl(cx - ht + s / 2), H + len], [cl(cx - hr + s / 2), H]);
+  }
+  pts.push([0, H]);
+  return pts;
+}
+function partsBuild() {
+  const kind = $('#dPtKind').value, cfg = PT[kind], v = [...$$('#dPtNums input')].map(e => parseFloat(e.value)), sel = $('#dPtSel').value;
+  const n = (i, lo, hi, def) => { const x = v[i]; return isFinite(x) ? Math.max(lo, Math.min(hi, x)) : def; };
+  const out = [], inf = [], ell = (cx, cy, d, op, depth) => ({ type: 'ellipse', cx, cy, rx: r3(d / 2), ry: r3(d / 2), op, depth });
+  const poly = (pts, op, depth) => ({ type: 'polygon', pts: pts.map(q => [r3(q[0]), r3(q[1])]), op, depth });
+  let note = '';
+  if (kind === 'gear') {
+    const m = n(0, 0.2, 10, 1.5), z = Math.round(n(1, 6, 200, 20)), al = n(2, 10, 30, 20) * Math.PI / 180, bd = n(3, 0, 1e4, 6), t = n(4, 0.1, 100, 5);
+    out.push(poly(gearPts(m, z, al), 'outside', t));
+    if (bd > 0) out.push(ell(0, 0, bd, bd > 12 ? 'inside' : 'helix', t));
+    note = 'Zahnrad m ' + m + ', z ' + z + ': Teilkreis Ø ' + r3(m * z) + ', Aussen-Ø ' + r3(m * (z + 2)) + ', Fuss-Ø ' + r3(m * (z - 2.5)) + ' mm' + (z < 17 ? ' (z < 17: Unterschnitt, nicht korrigiert)' : '');
+  } else if (kind === 'rack') {
+    const m = n(0, 0.2, 10, 1.5), nz = Math.round(n(1, 2, 100, 8)), B = n(2, 1, 100, 6), al = n(3, 10, 30, 20) * Math.PI / 180, t = n(4, 0.1, 100, 5), p = Math.PI * m, tn = Math.tan(al);
+    const hb = p / 4 + 1.25 * m * tn, ht = Math.max(0.05, p / 4 - m * tn), pts = [[0, 0], [nz * p, 0], [nz * p, B]];
+    for (let i = nz - 1; i >= 0; i--) { const cx = (i + 0.5) * p; pts.push([cx + hb, B], [cx + ht, B + 2.25 * m], [cx - ht, B + 2.25 * m], [cx - hb, B]); }
+    out.push(poly(pts, 'outside', t));
+    note = 'Zahnstange m ' + m + ', Teilung ' + r3(p) + ' mm, Länge ' + r3(nz * p) + ' mm';
+  } else if (kind === 'fingers' || kind === 'dovetail') {
+    const L = n(0, 10, 1000, 60), len = n(2, 1, 100, kind === 'fingers' ? 6 : 8), H = n(3, 5, 500, 30), s = n(4, 0, 1, 0.1), t = n(5, 0.1, 100, 6);
+    let p, hr, ht, pr, pt, nt;
+    if (kind === 'fingers') { const k = Math.max(3, 2 * Math.round((L / n(1, 2, 200, 8) - 1) / 2) + 1); p = L / k; hr = ht = p / 2; pr = pt = p / 2; nt = (k + 1) / 2; }
+    else { nt = Math.round(n(1, 2, 20, 3)); p = L / (2 * nt - 1); const a = Math.max(0, Math.min(25, n(6, 0, 25, 10))) * Math.PI / 180; ht = p / 2; hr = Math.max(0.3, p / 2 - len * Math.tan(a)); pr = p - ht; pt = p - hr; }
+    const A = jointPts(L, p, len, H, s, hr, ht, pr, pt, true), B = jointPts(L, p, len, H, s, hr, ht, pr, pt, false).map(q => [q[0], q[1] + H + len + 8]);
+    out.push(poly(A, 'outside', t), poly(B, 'outside', t));
+    note = (kind === 'fingers' ? 'Fingerzinken: ' : 'Schwalbenschwanz: ') + nt + ' Zinken/Schwänze, Teilung ' + r3(p) + ' mm. Teil unten hat Zinken auf den äusseren Feldern, Teil oben dazwischen. Spiel gilt pro Fuge.';
+  } else if (kind === 'thread') {
+    const D = n(0, 2, 60, 6), P = v[1] > 0 ? v[1] : (STEIG[Math.round(D)] || Math.max(0.2, D / 8)), d = n(2, 0.5, 100, 8), ext = sel === 'Aussengewinde';
+    if (!ext) { const core = r3(D - 1.0825 * P); out.push(ell(0, 0, core, 'helix', d + 0.5)); }
+    const th = ell(0, 0, D, 'thread', d); th.pitch = P; if (ext) th.ext = true; out.push(th);
+    note = (ext ? 'Aussengewinde M' : 'Innengewinde M') + D + ' × ' + P + ' (Rechtsgewinde)' + (ext ? ': Bolzen Ø ' + D + ' vorher drehen oder fräsen.' : ': Kernloch Ø ' + r3(D - 1.0825 * P) + ' wird mitgefräst.') + ' Gewindefräser nötig, Fräser-Ø im Menü einstellen.';
+  } else if (kind === 'tslot') {
+    const a = n(0, 2, 50, 6), b = Math.max(a + 1, n(1, 3, 80, 11)), hk = n(2, 0.5, 50, 3.5), dp = n(3, 1, 100, 8), L = n(4, 5, 1000, 40);
+    out.push({ type: 'rect', x: -L / 2, y: -a / 2, w: L, h: a, r: 0, op: 'pocket', depth: dp });
+    out.push({ type: 'rect', x: -L / 2, y: -b / 2, w: L, h: b, r: 0, op: 'none', depth: hk });
+    note = 'T-Nut: Hals ' + a + ' mm breit, ' + dp + ' mm tief wird gefräst. Den Hinterschnitt (Kopf ' + b + ' mm, ' + hk + ' mm hoch, strichlierte Hilfslinie) fräst du mit einem T-Nutenfräser nach.';
+  } else if (kind === 'tnut') {
+    const a = n(0, 3, 50, 8), L = n(1, 5, 500, 20), t = n(2, 0.5, 50, 5), sd = parseFloat(sel.slice(1)), core = NORM.core[sel] || 5;
+    out.push({ type: 'rect', x: -(a - 0.2) / 2, y: -L / 2, w: r3(a - 0.2), h: L, r: 0.5, op: 'outside', depth: t }, ell(0, 0, core, 'helix', t + 0.5));
+    note = 'Nutenstein ' + r3(a - 0.2) + ' × ' + L + ' × ' + t + ' mm mit Kernloch Ø ' + core + ' für ' + sel + ' (Gewinde von Hand oder mit Gewindefräser).';
+  } else if (kind === 'plate') {
+    const W = n(0, 5, 1000, 80), Hh = n(1, 5, 1000, 50), d = n(2, 1, 50, 5), e = n(3, d / 2 + 0.5, 100, 6), r = n(4, 0, Math.min(W, Hh) / 2, 5), t = n(5, 0.1, 100, 6);
+    out.push({ type: 'rect', x: -W / 2, y: -Hh / 2, w: W, h: Hh, r: r3(r), op: 'outside', depth: t });
+    [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([sx, sy]) => out.push(ell(sx * (W / 2 - e), sy * (Hh / 2 - e), d, 'helix', t)));
+    note = 'Platte ' + W + ' × ' + Hh + ' × ' + t + ' mm, 4 Löcher Ø ' + d + ' mm, ' + e + ' mm vom Rand (Lochmitte)';
+  } else if (kind === 'flange') {
+    const OD = n(0, 5, 1000, 80), bd = n(1, 0, 1000, 20), pcd = n(2, 2, 1000, 60), k = Math.round(n(3, 0, 64, 4)), d = n(4, 1, 100, 6), t = n(5, 0.1, 100, 6);
+    out.push(ell(0, 0, OD, 'outside', t));
+    if (bd > 0) out.push(ell(0, 0, bd, bd > 12 ? 'inside' : 'helix', t));
+    for (let i = 0; i < k; i++) { const a = 2 * Math.PI * i / k + Math.PI / 4 * 0; out.push(ell(r3(pcd / 2 * Math.cos(a)), r3(pcd / 2 * Math.sin(a)), d, 'helix', t)); }
+    note = 'Flansch Ø ' + OD + ', Bohrung Ø ' + bd + ', ' + k + ' Löcher Ø ' + d + ' auf Lochkreis Ø ' + pcd + ' mm' + (pcd / 2 + d / 2 > OD / 2 ? ' (Achtung: Löcher ragen über den Rand)' : '');
+  }
+  return { shapes: out, info: note };
+}
+function partsSync() {
+  const kind = $('#dPtKind').value, cfg = PT[kind], rows = [...$$('#dPtNums label')];
+  if ($('#dPtNums').dataset.kind !== kind) {
+    $('#dPtNums').dataset.kind = kind;
+    const all = cfg.nums.concat(cfg.extra ? [cfg.extra] : []);
+    rows.forEach((l, i) => { const d = all[i]; l.classList.toggle('hidden', !d); if (d) { l.querySelector('span').textContent = d[0]; const e = l.querySelector('input'); e.value = d[1]; e.step = d[2]; } });
+    $('#dPtSelW').classList.toggle('hidden', !cfg.sel);
+    if (cfg.sel) { $('#dPtSelL').textContent = cfg.sel[0]; $('#dPtSel').innerHTML = cfg.sel[1].map(o => '<option>' + o + '</option>').join(''); if (kind === 'tnut') $('#dPtSel').value = 'M6'; }
+  }
+  try { $('#dPtInfo').textContent = partsBuild().info; } catch (e) { $('#dPtInfo').textContent = ''; }
+}
+$('#dPtKind').addEventListener('change', partsSync); $('#dPtSel').addEventListener('change', partsSync);
+$('#dPtNums').addEventListener('input', partsSync);
+$('#dPtAdd').onclick = () => {
+  const r = partsBuild(), m = mach(); if (!r.shapes.length) return;
+  const g = { x0: 1e9, y0: 1e9, x1: -1e9, y1: -1e9 };
+  r.shapes.forEach(s => { const b = bbox(s); g.x0 = Math.min(g.x0, b[0]); g.y0 = Math.min(g.y0, b[1]); g.x1 = Math.max(g.x1, b[2]); g.y1 = Math.max(g.y1, b[3]); });
+  const dx = m.x / 2 - (g.x0 + g.x1) / 2, dy = m.y / 2 - (g.y0 + g.y1) / 2;
+  pushUndo();
+  r.shapes.forEach(s => { moveShape(s, dx, dy); if ('cx' in s) { s.cx = r3(s.cx); s.cy = r3(s.cy); } if ('x' in s) { s.x = r3(s.x); s.y = r3(s.y); } if (s.pts) s.pts = s.pts.map(q => [r3(q[0]), r3(q[1])]); });
+  // Löcher/Kerben gehören zum Teil davor: Folgeformen hängen an der ersten Form, die ein Teil ist (outside / pocket)
+  let host = null;
+  r.shapes.forEach((s, i) => {
+    if (i === 0 || s.op === 'outside') { host = s; s.uid = newUid(); }
+    else if (host) s.parent = host.uid;
+    D.shapes.push(s);
+  });
+  D.sel = D.shapes.length - r.shapes.length; D.area = false; setTool('select'); changed(); renderProps();
+  C.toast('Eingefügt: ' + r.info.slice(0, 120));
+};
+partsSync();
+
 // ------------------------------------------------------------------ Bearbeiten: Kopieren, Spiegeln, Ausrichten, Boolesche Operationen, Versatz, Ecken
 const edMsg = (t, err) => { const e = $('#dEdMsg'); e.textContent = t || ''; e.style.color = err ? '#ff8b8b' : ''; if (t) C.toast(t, !!err); };
 function fillRef() {
@@ -1247,6 +1372,10 @@ function renderProps() {
     sel.value = s.op || 'on'; l.appendChild(sel); g.appendChild(l);
   }
   if (s.type !== 'solid' && s.op === 'clear') { const ml = numInput('Freiräumen rundherum mm', 'margin', s.margin == null ? 5 : s.margin, 0.5); ml.title = 'So breit wird das Material rund um die Form bis auf die Tiefe abgetragen. Die Form bleibt stehen.'; g.appendChild(ml); }
+  if (s.type === 'ellipse' && s.op === 'thread') {
+    const pl = numInput('Steigung mm', 'pitch', s.pitch == null ? 1 : s.pitch, 0.05); pl.title = 'Gewindesteigung, z. B. M6 = 1.0, M8 = 1.25. Kreis-Ø = Nenn-Ø des Gewindes. Braucht einen Gewindefräser (Fräser-Ø im Menü einstellen). Innengewinde: Kernloch vorher bohren.'; g.appendChild(pl);
+    const el = document.createElement('label'); el.className = 'inl full'; el.innerHTML = '<span><input type="checkbox" data-k="ext"' + (s.ext ? ' checked' : '') + '> Aussengewinde (Bolzen)</span>'; g.appendChild(el);
+  }
   g.appendChild(numInput(s.type === 'solid' ? 'Tiefe / Höhe mm' : 'Tiefe mm', 'depth', s.depth == null ? 0.3 : s.depth, 0.05));
   if (['rect', 'ellipse', 'polygon'].includes(s.type) && (s.op || 'on') !== 'none') {
     const fw = numInput('Fase / Abschrägung Breite mm (0 = aus)', 'fase', s.fase || 0, 0.1); fw.title = 'Schräge Kante rund um die Form (45° bei gleicher Tiefe). Braucht V-Stichel oder Kugelfräser für saubere Kante.'; g.appendChild(fw);
@@ -1699,7 +1828,7 @@ $('#dOsnap').checked = D.osnap; $('#dOsnap').onchange = () => { D.osnap = $('#dO
 $('#dDims').onchange = () => { D.dims = $('#dDims').checked; redraw(); };
 // DXF-Export (ASCII, Millimeter): Konturen als Polylinien, Kreise und Bohrungen als Kreise, Schrift als Umrisse
 function dxfText() {
-  const lay = s => ({ on: 'KONTUR', outside: 'AUSSEN', inside: 'INNEN', pocket: 'TASCHE', clear: 'UMGEBUNG', helix: 'LOCH', drill: 'BOHRUNG', none: 'NICHT_FRAESEN' }[s.type === 'drill' ? 'drill' : (s.op || 'on')] || '0');
+  const lay = s => ({ on: 'KONTUR', outside: 'AUSSEN', inside: 'INNEN', pocket: 'TASCHE', clear: 'UMGEBUNG', helix: 'LOCH', thread: 'GEWINDE', drill: 'BOHRUNG', none: 'NICHT_FRAESEN' }[s.type === 'drill' ? 'drill' : (s.op || 'on')] || '0');
   const out = ['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1009', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
   const poly = (pts, closed, layer) => {
     if (pts.length < 2) return;

@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.8.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.9.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -348,3 +348,12 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 - **Messen:** neues Werkzeug «Messen». Zwei Punkte antippen, angezeigt werden Abstand, ΔX, ΔY und Winkel.
 - **Masse:** Häkchen «Masse» zeigt Breite, Höhe und Position der gewählten Form an.
 - **DXF-Export:** «Als DXF exportieren» (Millimeter; Konturen als Polylinien, Kreise und Bohrungen als Kreise, Schrift als Umrisse, Ebenen nach Bearbeitung).
+
+## Neu in 4.9.0
+- Neuer Palettenreiter **Fertigteile** mit Parametern, das Teil landet in der Tischmitte:
+  - **Zahnrad** nach Modul (Evolventenverzahnung, Eingriffswinkel, Bohrung) und **Zahnstange**.
+  - **Fingerzinken** und **Schwalbenschwanz** (zwei passende Teile mit Spiel).
+  - **Gewinde fräsen** innen und aussen: neue Bearbeitung «Gewinde fräsen» (Spirale mit Steigung, Rechtsgewinde). Braucht einen Gewindefräser, Innengewinde bekommt das Kernloch automatisch dazu.
+  - **T-Nut** (Hals wird gefräst, Hinterschnitt mit T-Nutenfräser von Hand), **Nutenstein** mit Kernloch.
+  - **Platte mit Eckbohrungen** (Eckenradius, Randabstand) und **Flansch** (Lochkreis).
+- Hinweis: Zahnräder mit weniger als 17 Zähnen haben Unterschnitt, der nicht korrigiert wird. Alle Werte sind Richtwerte.

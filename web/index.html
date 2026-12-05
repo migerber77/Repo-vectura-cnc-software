@@ -222,7 +222,7 @@
 <section id="tab-draw" class="tab">
   <div class="seg fmode" role="tablist" aria-label="Fräsen"><button data-go="draw" class="on">Zeichnen &amp; Formen</button><button data-go="cam" class="">Datei / Bild importieren</button></div>
   <div class="card wide drawcard">
-    <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="norm">Norm-Teile</button><button data-p="edit">Bearbeiten</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
+    <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="norm">Norm-Teile</button><button data-p="parts">Fertigteile</button><button data-p="edit">Bearbeiten</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
     <div class="ppanel" data-p="shapes">
       <div class="solidgrid"><div class="sgsep">Formen einfügen (Symbol anklicken, Mass eingeben)</div></div>
     <div id="dFoGrid" class="solidgrid fgrid"></div>
@@ -313,6 +313,28 @@
       </div>
       <div id="dNoInfo" class="small muted"></div>
       <div class="dtools"><button id="dNoAdd" class="b-ok">Norm-Teil einfügen</button></div>
+    </div>
+    <div class="ppanel hidden" data-p="parts">
+      <div class="small muted">Fertige Teile mit Parametern: Zahnrad (Evolvente), Zahnstange, Fingerzinken, Schwalbenschwanz, Gewinde, T-Nut, Nutenstein, Platte, Flansch. Das Teil kommt in die Tischmitte. Alle Werte sind Richtwerte, bitte vor dem Fräsen prüfen.</div>
+      <div class="txrow">
+        <label>Teil <select id="dPtKind">
+          <option value="gear">Zahnrad (Modul, Evolvente)</option>
+          <option value="rack">Zahnstange</option>
+          <option value="fingers">Fingerzinken (2 Teile)</option>
+          <option value="dovetail">Schwalbenschwanz (2 Teile)</option>
+          <option value="thread">Gewinde fräsen (innen / aussen)</option>
+          <option value="tslot">T-Nut (Vorbereitung)</option>
+          <option value="tnut">Nutenstein</option>
+          <option value="plate">Platte mit Eckbohrungen</option>
+          <option value="flange">Flansch</option>
+        </select></label>
+        <label id="dPtSelW" class="hidden"><span id="dPtSelL">Art</span> <select id="dPtSel"></select></label>
+      </div>
+      <div class="txrow" id="dPtNums">
+        <label><span></span> <input type="number" step="any"></label><label><span></span> <input type="number" step="any"></label><label><span></span> <input type="number" step="any"></label><label><span></span> <input type="number" step="any"></label><label><span></span> <input type="number" step="any"></label><label><span></span> <input type="number" step="any"></label><label><span></span> <input type="number" step="any"></label>
+      </div>
+      <div id="dPtInfo" class="small muted"></div>
+      <div class="dtools"><button id="dPtAdd" class="b-ok">Teil einfügen</button></div>
     </div>
     <div class="ppanel hidden" data-p="edit">
       <div class="small muted">Wirkt auf die angeklickte Form (mit ihren Löchern und Abfräsungen). Für Ausrichten, Spiegeln, Kreisen und Boolesche Operationen kannst du eine zweite Form als <b>Referenz</b> wählen.</div>

@@ -1,0 +1,12 @@
+Mitgelieferte Schriften:
+
+  Arial (Liberation Sans)             SIL Open Font License, frei weitergebbar
+  Arial Fett (Liberation Sans)        dito, fett
+  Helvetica (TeX Gyre Heros)          GUST Font License, frei weitergebbar
+  Antiqua (TeX Gyre Pagella)          GUST Font License, frei weitergebbar
+  Edwardian Script ITC                von Michel Gerber bereitgestellt (Copyright ITC/Microsoft),
+                                      nur für den eigenen Gebrauch. Wird die Vectura CNC Software an Dritte
+                                      weitergegeben oder verkauft, diese Datei vorher aus bundled_fonts/ entfernen.
+
+Eigene Schriften (.ttf/.otf) in den Ordner fonts/ legen (nicht bundled_fonts/, der wird bei jedem Update ersetzt)
+und die Vectura CNC Software neu starten. Der Name in der Schriftliste ist der Dateiname.

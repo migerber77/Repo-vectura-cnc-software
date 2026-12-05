@@ -1,0 +1,292 @@
+# Vectura CNC Software
+
+Web-Steuerung für GRBL-Fräsen (gebaut für die **TTC3018 Pro**) mit eingebautem CAM.
+Läuft **ohne Docker** auf einem Raspberry Pi 3B (oder Odroid N2L) unter Debian.
+Ersetzt CNCjs und kann zusätzlich **Text, SVG und Bilder direkt in G-Code umwandeln**.
+
+## Installation (auf dem Pi)
+
+1. ZIP entpacken, z. B. nach `/home/pi/cnc-station`.
+2. `cd cnc-station && ./install.sh`
+3. Browser öffnen: `http://<IP-des-Pi>:8080`
+
+Das Skript installiert nur Pakete über `apt` (python3-pil, python3-numpy, python3-fonttools, Schriften),
+legt einen systemd-Dienst an und startet ihn. Es wird nichts aus dem Internet nachgeladen ausser den apt-Paketen.
+
+**Wichtig:** CNCjs und Vectura CNC Software dürfen nicht gleichzeitig den USB-Port öffnen.
+`sudo systemctl disable --now cncjs`, falls CNCjs als Dienst läuft.
+
+Ohne Dienst zum Ausprobieren: `python3 server.py` (Port 8080).
+
+## Bedienung
+
+| Reiter | Inhalt |
+|---|---|
+| Steuerung | Position, Nullpunkt, Verfahren (Pfeil-Ring mit Diagonalen, Z-Pfeile, Schrittweiten, Geschwindigkeitsregler, Tastatur), Spindel, Übersteuerung, Z-Sonde, Halt/Weiter/Reset |
+| Auftrag | G-Code laden/hochladen, Start/Pause/Stopp, Vorschau mit Live-Fortschritt, Restzeit, Rahmen abfahren |
+| Fräsen | Eigener Editor (früher «Zeichnen», jetzt inkl. Schrift-Gravur): Formen und Text auf dem kalibrierten Tisch, pro Form Tiefe und Bearbeitung wählen, direkt fräsen |
+| CAM | Text, SVG, Bild, Planfräsen -> G-Code, mit Vorschau |
+| Konsole | G-Code und `$`-Befehle direkt senden |
+| Werkstatt | Werkzeugbibliothek, Werkzeugwechsel-Assistent, Betriebsstunden, Wartungsliste, letzte Aufträge |
+| Einstellungen | Port/Baudrate, GRBL-Einstellungen `$$`, Maschinenprofil, USB-Webcam |
+| Benutzer (Admin) | Konten, Rollen, Passwörter, Protokoll |
+
+### Gravieren in drei Schritten
+1. Fräser auf die Materialecke fahren, **XY = 0** und mit der Sonde (oder von Hand) **Z = 0** setzen.
+2. Reiter **CAM**: Text eingeben bzw. Datei wählen, Tiefe/Vorschub einstellen, **Berechnen**.
+3. **Als Auftrag laden**, **Start**.
+
+Das Design liegt mit der linken unteren Ecke auf X0/Y0 (plus Versatz).
+
+### Fräsen (2D mit Tiefe pro Form, inkl. Text)
+Reiter **Fräsen**: Rechteck (mit Eckenradius, drehbar), Kreis, Ellipse, Linie, Polygon, Linienzug, Text und Bohrung. Formen antippen und ziehen, an den Griffen in der Grösse ändern, Zahlen exakt eintippen, Raster/Punkt-Einrasten, Rückgängig, Duplizieren, Raster-Kopien, SVG-/DXF-/PDF-Import und SVG-Export.
+- **Frästisch:** Die Zeichenfläche ist genau der Tisch aus dem Maschinenprofil (Einstellungen). Alles, was du zeichnest, hat die Originalmasse in mm und wird so gefräst. Objekte ausserhalb des Tisches werden rot gestrichelt markiert, vor dem Berechnen kommt eine Warnung. «Auf Tisch zentrieren» schiebt die Zeichnung in die Mitte.
+- **Bearbeitung pro Form:** *auf der Linie*, *aussen herum* (Ausschneiden), *innen* (Löcher), *Tasche* (Fläche ausräumen) oder *keine* (Hilfslinie). Aussen/innen gleichen den Fräserradius aus. Bohrungen fräsen in Zustellschritten.
+- **Tiefe pro Form** (2.5D): z. B. Text 0.3 mm, Tasche 2 mm, Ausschnitt durchs Material. Reihenfolge im G-Code automatisch: Bohrungen, Taschen, Innenkonturen, zuletzt aussen.
+- **Berechnen** zeigt den Werkzeugweg im Editor, **3D-Ansicht** dreht ihn, **Als Auftrag laden** schickt ihn in den Reiter Auftrag. Zeichnungen lassen sich auf dem Pi speichern.
+- Grenzen: kein echtes 3D-Modellieren (keine Körper/Relief aus Formen; Relief aus Bildern geht im Reiter CAM), Haltestege und Rampen-Einstich vorhanden, Ausgleich bei sehr verwinkelten Formen nur näherungsweise. Immer erst Vorschau und »Rahmen abfahren« prüfen.
+
+### Was das CAM kann
+- **Text:** alle TrueType/OpenType-Schriften des Systems (eigene `.ttf` in den Ordner `fonts/` legen).
+  *Kontur* fährt die Buchstabenränder ab (Gravur mit V-Stichel), *Füllen* räumt die Fläche aus.
+- **SVG:** Pfade, Rechtecke, Kreise, Polygone, Transformationen. Text im SVG vorher in Inkscape in Pfade wandeln.
+- **Bild:** *Graustufen* = Relief (dunkel = tief) oder Laser-Leistung; *Schwarz-Weiss*; *Gerastert* (Laser).
+- **Planfräsen:** Fläche abfräsen (Opferplatte planen).
+- Laser: Haken bei Werkzeug *Laser* setzen. Voraussetzung: `$32=1` im Controller.
+
+Bei einem V-Stichel hängt die Strichbreite von der Tiefe ab. Dafür gibt es im CAM-Reiter einen kleinen Rechner.
+
+## Konfiguration (`config.json`)
+
+- Der Zugang ist immer geschützt (siehe Benutzer). Es gibt kein `auth` mehr in der Konfiguration.
+- `serial.port`: `auto` oder fester Pfad, z. B. `/dev/ttyUSB0`.
+- `camera`: USB-Webcam (siehe unten). `camera_url`: optional, fremder MJPEG-Stream statt der USB-Kamera.
+- Dateien liegen unter `data/jobs/`.
+
+## Benutzer
+
+Beim ersten Aufruf im Browser legst du den Admin an. Danach braucht jeder Zugriff eine Anmeldung (Cookie, 30 Tage mit »Angemeldet bleiben«).
+
+| Rolle | Darf |
+|---|---|
+| Betrachter | zusehen: Position, Vorschau, Fortschritt, Kamera |
+| Bediener | zusätzlich fräsen, verfahren, Nullpunkt, CAM, Dateien, Konsole (ohne gefährliche `$`-Befehle) |
+| Admin | zusätzlich Benutzer, Einstellungen, GRBL-Parameter, Kamera-Konfiguration |
+
+- Passwörter werden mit scrypt gespeichert (`data/users.json`), nach 5 Fehlversuchen wird die IP 5 Minuten gesperrt.
+- Rollen- und Passwortänderungen gelten sofort, laufende Sitzungen werden getrennt.
+- Alle wichtigen Aktionen stehen mit Benutzername im Protokoll (`data/audit.log`).
+- Passwort vergessen: `python3 server.py passwd NAME` auf dem Pi. Weitere Befehle: `users`, `useradd NAME ROLLE`, `setrole NAME ROLLE`, `userdel NAME`.
+- Achtung: Ohne HTTPS gehen Passwörter im Klartext durchs Netz. Nur im vertrauten Heimnetz verwenden oder HTTPS-Proxy (z. B. Caddy) davorsetzen.
+
+## USB-Webcam
+
+Braucht `ffmpeg` (macht `install.sh`). Die Kamera startet nur, solange jemand zuschaut, und stoppt 5 Sekunden danach. Bei MJPEG-Kameras wird das Bild ohne Umrechnung durchgereicht (kaum Last auf dem Pi 3B), sonst rechnet ffmpeg um (dann besser 320x240 oder 640x480 bei 10 fps).
+Anzeige im Reiter Steuerung und Auftrag, mit Fadenkreuz und Foto-Download. «Werkzeug verfolgen» (Klick auf die Werkzeugspitze) und «Farbmarke» (Klick auf einen farbigen Punkt) verfolgen das Werkzeug im Bild mit Spur und Abstand zur Bildmitte; das rechnet der Browser, nicht der Pi. Einstellungen (Gerät, Auflösung, Bilder/s) als Admin unter Einstellungen. Läuft nichts, steht der Grund im Kamerafeld. Der Benutzer braucht die Gruppe `video` (macht `install.sh`, danach neu starten).
+
+## Software-Update
+
+Als Admin unter **Einstellungen > Software-Update**:
+- **ZIP einspielen:** neue `Vectura-CNC-Software.zip` im Browser auswählen. Die Software prüft das Paket (Syntax, Import-Test), sichert die alte Version, ersetzt die Programmdateien und startet sich selbst neu. Die Seite lädt danach von selbst neu, Anmeldungen bleiben gültig.
+- **Von Adresse aktualisieren:** Link zu einer ZIP-Datei eintragen (z. B. GitHub-Archiv `https://github.com/BENUTZER/REPO/archive/refs/heads/main.zip` oder eine Datei auf deinem Server). **Auf Update prüfen** zeigt die verfügbare Version, **Von Adresse aktualisieren** spielt sie ein.
+- **Zurückrollen:** die letzten 5 Versionen werden gesichert und lassen sich per Knopf wiederherstellen.
+
+`config.json`, `data/` (Benutzer, Aufträge, Protokoll) und `fonts/` bleiben immer unverändert. Während eines Auftrags wird nicht aktualisiert. Ein fehlerhaftes Paket wird vor dem Einspielen abgelehnt, die laufende Version bleibt dann unberührt.
+Neue Systempakete (apt) installiert das Update nicht: dafür einmal `sudo ./install.sh` ausführen.
+Ohne Weboberfläche: `python3 updater.py apply DATEI.zip` bzw. `python3 updater.py rollback`, danach `sudo systemctl restart cnc-station`.
+
+## Neu in 3.0
+
+- **Höhenkarte (Auto-Leveling)** (Steuerung): Raster mit der Z-Sonde abtasten, Karte speichern, per «Auf Auftrag» wird der geladene Auftrag der gemessenen Oberfläche angepasst. Nur GRBL.
+- **Ab Zeile fortsetzen** (Auftrag): nach Abbruch, Stromausfall oder Fräserbruch ab einer Zeile weiter. Spindel, sichere Höhe, Vorschub werden aus den Zeilen davor rekonstruiert; die Maschine fährt erst hoch, dann seitlich, dann runter. Nullpunkt darf sich nicht verändert haben.
+- **Werkstatt:** Werkzeugbibliothek (in CAM und Fräsen mit «Aus Bibliothek» übernehmen), Betriebsstunden pro Werkzeug, Wartungsaufgaben mit Fälligkeit, Auftragsprotokoll.
+- **Start-Prüfung:** Vor jedem Start Checkliste und Warnungen (Auftrag ausserhalb des Tisches, zu tief, Wartung fällig …). Abschaltbar im Maschinenprofil.
+- **Meldungen** (Einstellungen): Push (z. B. ntfy.sh), Webhook oder E-Mail bei Auftrag fertig, Alarm, NOT-HALT, Wartung fällig.
+- **Import:** DXF (Linien, Polylinien, Kreise, Bögen) und PDF (Vektoren; braucht `poppler-utils`).
+- **CAM:** Haltestege (Anzahl, Breite, Höhe) und Rampen-Einstich statt senkrechtem Eintauchen.
+- **Kamera-Kalibrierung:** Kamera fest über dem Tisch. «Kalibrieren»: Werkzeugspitze an mindestens 3 verteilte Stellen fahren und jeweils im Bild anklicken. Danach «Klick-Fahrt» (Werkzeug zum Klickpunkt fahren) und «Nullpunkt klicken» (X0/Y0 dorthin, nur GRBL). Die Kalibrierung wird im Browser gespeichert. Bewegt sich die Kamera, neu kalibrieren.
+- **Spannmittel (Schrauben, Klemmen):** Im Reiter Fräsen auf den Tisch setzen (rund oder eckig, mit Höhe über Z0). Der Fräserradius wird als gestrichelter Rand mitgerechnet. Berechnen, Laden und Start-Prüfung melden Kollisionen, im Editor erscheinen rote Kreuze, und der **Start wird gesperrt**, solange der Weg ein Spannmittel unterhalb seiner Höhe trifft. Die Positionen gelten bezogen auf X0/Y0, also am besten mit Nullpunkt in der Tischecke. Geprüft wird der Weg im G-Code, nicht die Spindel oder der Fräserschaft.
+- **Fräser auf der Zeichnung:** Im Reiter Fräsen zeigt ein grüner Kreis live, wo der Fräser steht. «Punkt wählen» (rastet an Ecken und Mittelpunkten ein), dann «Fräser hierhin fahren» (hebt zuerst auf die sichere Höhe) oder den Fräser mit den kleinen Pfeilen von Hand an die echte Stelle auf dem Werkstück bringen und «Hier nullen + Bahn berechnen»: die Fräser-Position gilt dann als dieser Zeichnungspunkt, die Bahn wird neu berechnet. Z bleibt unberührt (Z-Nullpunkt separat). Der gezeichnete Tischrahmen stimmt nur, solange der Nullpunkt in der Tischecke liegt.
+- **Material-Auswahl:** In CAM und Fräsen «Material wählen → Werkzeug vorschlagen»: 13 Materialien (Hölzer, MDF, Acryl, Kunststoff, Alu blank/eloxiert, Messing, Kupfer, Platine, Carbon, Balsa), je für Gravieren, Ausschneiden und Tasche mit Empfehlung und Alternative samt Startwerten. Angezeigt werden Drehzahl, Fräsgeschwindigkeit (Vorschub), Schnittgeschwindigkeit und ob manuell gekühlt werden muss (mit Hinweis, z. B. Öl bei Alu, kein Alkohol auf Acryl). Wer zuletzt ein Material mit Kühlung gewählt hat, bekommt in der Start-Prüfung eine Kühl-Abfrage. Die Drehzahl wird über das Maschinenprofil (S max $30 und Drehzahl bei S max) in den S-Wert umgerechnet.
+- **Hilfe-Assistent** (Symbol «Hilfe» unten links): beantwortet Fragen wie «Wie graviere ich Alu?», «Fräser bricht», «Alarm 2» aus einer eingebauten Wissensbasis (ca. 30 Themen, läuft offline). «Lage prüfen» schaut auf Verbindung, Alarm, Auftrag, Wartung und Werkzeug. Optional: In den Einstellungen einen API-Schlüssel eintragen, dann beantwortet ein KI-Modell auch freie Fragen (braucht Internet; Frage und Maschinenlage werden dann an den Dienst gesendet). Die Werte sind Startwerte aus allgemeiner Erfahrung, am Reststück testen. Die KI-Anbindung ist nicht gegen den echten Dienst getestet.
+- **NOT-HALT:** Roter Knopf immer sichtbar. Er ist Software und **kein Ersatz für einen Hardware-Not-Aus** in der Netzzuleitung.
+
+- **Pfeiltasten-Steuerung im Fräsen:** Pfeil-Kreuz plus Z▲/Z▼, Schritt von 0.01 mm bis «Dauer» (gedrückt halten); optional fahren die Tastatur-Pfeile (Bild↑/↓ = Z) den Fräser statt die Form zu verschieben.
+- **Frästisch kalibrieren (Fräsen):** Fräser nacheinander an die vier Ecken fahren, je «Ecke setzen» tippen → Breite/Höhe werden berechnet und als Tischgrösse übernommen (Zeichenfläche, Kollisions- und Randprüfung). Optional wird der Nullpunkt auf die Ecke «Links unten» gelegt (GRBL). Warnung, wenn die Ecken nicht rechtwinklig liegen.
+- **Seitenverkehrte Ansicht korrigieren:** Läuft die Fräse physisch anders als die Anzeige (z. B. Fräser erscheint links, steht aber rechts), im Reiter Fräsen unter «Frästisch kalibrieren» «X-Achse läuft nach links» / «Y-Achse läuft nach vorn» umschalten. Die 4-Ecken-Kalibrierung erkennt die Richtung automatisch und legt den Nullpunkt auf die untere Ecke der Ansicht.
+- **Bildauswahl zeigt auch den Katalog:** In «Aus Bibliothek wählen …» erscheinen unten alle Katalog-Werkzeuge (inkl. aller Bohrer) mit Bild. Antippen nimmt sie in die Bibliothek auf und übernimmt die Werte.
+- **Hilfe-Knopf verschiebbar:** Den Assistenten-Knopf mit dem Finger/der Maus an eine freie Stelle ziehen (Position wird gemerkt); er ist kleiner und halbtransparent, die Seiten haben unten Platz, damit nichts verdeckt bleibt.
+- **Wandwinkel (schräge Wand):** In den Eigenschaften einer Form (Tasche, innen, aussen herum) «Wandwinkel °» eintragen (0 = senkrecht, max. 60). Tasche/Loch werden nach unten kleiner, die Aussenkontur grösser; gerechnet wird Schicht für Schicht (Zustellung = Schichthöhe, klein = glatter). Stufen: Formen mit unterschiedlicher Tiefe übereinanderlegen.
+- **Spezialformen ausfräsen:** Unter den Werkzeugen: Stern, Herz, Sechseck, Achteck, Dreieck, Pfeil, Kreuz, Zahnrad, Langloch mit Breite (und Zacken/Zähnen) wählen, «Form einfügen» (in der Tischmitte, danach verschieb- und skalierbar, auf Wunsch komplett ausgefräst). Jede andere geschlossene Form (Rechteck, Kreis, Ellipse, Polygon, importierte Kontur) wird mit «Auswahl ausfräsen» zur Tasche.
+- **Fläche ausfräsen (Reiter Fräsen):** «Fläche ausfräsen» (Rechteck aufziehen) oder «Fläche frei» (Polygon) markiert die Fläche, die komplett ausgeräumt wird; die Fräsbahn wird sofort berechnet und angezeigt. «Ganzer Tisch» markiert die ganze Tischfläche (Planfräsen). Tiefe, Zustellung und Überlappung stehen im Kasten «Fräsen» bzw. in den Eigenschaften der Fläche.
+- **Werkzeugart «Bohrer» (Reiter Fräsen):** Neben Fräser und Laser wählbar; blendet Fräs-Optionen aus, schaltet auf das Werkzeug «Bohrung» und bohrt in Stufen (Zustellung). Katalog-Bohrer jetzt bis Ø 4 mm.
+- **Ansicht um 180° drehen:** Knopf unter «Frästisch kalibrieren» spiegelt X und Y zugleich, falls die Anzeige gegenüber der echten Fräse auf dem Kopf steht.
+- **Bohrer im Katalog:** Ø 0.5 bis 4 mm (grössere passen nicht in die Spannzange; grosse Löcher besser mit dem Schaftfräser kreisförmig fräsen). Im Reiter Fräsen «Bohrung» setzen; Bohren geschieht in Stufen.
+- **Werkzeug-Auswahl:** «Aus Bibliothek wählen …» öffnet die Bildauswahl mit Beschreibung (im Reiter Fräsen und in Import & CAM); die Dropdown-Liste gibt es nicht mehr.
+- **Fräsen = Zeichnen + Schrift-Gravur:** Der Reiter «Zeichnen» heisst jetzt «Fräsen». Text (Schriftart, Höhe, Ausrichtung, Zeichenabstand, mehrzeilig) setzt du direkt auf dem kalibrierten Tisch. Im Reiter «Import & CAM» bleiben Vektor-Import, Bild und Planfräsen.
+- **Umbenannt in «Vectura CNC Software».** Interne Ordner-/Dienstnamen (`cnc-station`) bleiben, damit Updates weiterlaufen.
+
+## Grenzen (ehrlich)
+
+- GRBL 1.1 (Arduino-Boards wie die 3018), Marlin eingeschränkt. Höhenkarte und Kamera-Nullpunkt nur GRBL. Kein automatischer Werkzeugwechsler (der Assistent führt dich von Hand durch). Kein V-Carve und keine Helix-Einfahrt.
+- Ein Z-Neutaster nach dem Wechsel geht über die Z-Sonde im Reiter Steuerung.
+- Vorschau ist eine 2D-Draufsicht, kein 3D.
+- Kein Kerning in Texten. Konturfräsen ohne Werkzeugradius-Ausgleich (Fräser fährt auf der Linie).
+- Während eines Auftrags wird bewusst nicht gerechnet, damit der Vorschub nicht ruckelt.
+- Die Software wurde gegen einen **simulierten GRBL-Controller** und im Browser getestet (`python3 tests/test_all.py`),
+  **nicht an einer echten Fräse**. Ersten Lauf deshalb ohne Werkstück, mit angehobenem Z und Finger am Not-Aus.
+  Die Software ersetzt keinen Hardware-Not-Aus.
+
+## Test
+
+```
+python3 tests/test_all.py        # Einheiten, CAM, kompletter Ablauf gegen tools/fake_grbl.py
+```
+
+
+## Schriften
+Im Ordner `bundled_fonts/` (wird bei Updates immer erneuert) liegen Arial (Liberation Sans, auch fett), Helvetica (TeX Gyre Heros), Antiqua (TeX Gyre Pagella) und Edwardian Script ITC (von Michel Gerber bereitgestellt, nur für den eigenen Gebrauch: vor einer Weitergabe der Vectura CNC Software aus `bundled_fonts/` entfernen). Eigene Schriften (`.ttf`/`.otf`) kommen in den Ordner `fonts/` und erscheinen nach einem Neustart automatisch in der Schriftliste.
+
+## Andere Steuerungen: Marlin
+Unter Einstellungen → Verbindung gibt es «Steuerung»: GRBL (Standard) oder Marlin. Bei Marlin übersetzt die Station die Befehle selbst: Verfahren (G91/G1/G90), Nullpunkt (G92), Referenzfahrt (G28), Entsperren (M999), Halt/Stopp (Pause bzw. M410), Vorschub-Übersteuerung (M220). Mehrere G-Befehle in einer Zeile werden aufgeteilt, die Position kommt per M114.
+Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder 230400 verwenden); Spindel-/Laser-Übersteuerung, Eilgang-Übersteuerung und Z-Sonde (G38.2) hängen von der Marlin-Konfiguration ab; Marlin meldet «ok» schon bei Annahme der Zeile, «Fertig» gilt deshalb, sobald die Maschine stillsteht. Die Marlin-Firmware muss für Fräse/Laser konfiguriert sein (SPINDLE_FEATURE oder SPINDLE_LASER_ENABLE). Getestet nur gegen einen Simulator.
+
+
+## Prüfen, ob das Update wirklich läuft
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.3.3). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
+2. Dienst neu starten: `sudo systemctl restart cnc-station`
+3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
+Alternativ im Browser unter Einstellungen → Update die ZIP-Datei hochladen: der Dienst startet danach selbst neu.
+
+## Neu in 3.5.0 (Reiter «Fräsen»)
+- **Loch fräsen (Spirale):** Kreis zeichnen, Art «Loch fräsen (Spirale, nur Kreis)». Der Fräser fährt spiralförmig hinunter – für Löcher, die grösser als der Fräser sind.
+- **Wenden / Rückseite:** Bereich «Wenden» aufklappen, Achse eintragen (leer = Tischmitte), «Passbohrungen setzen» und «Spiegeln». Texte werden mitgespiegelt.
+- **Zeichnung im Kamerabild:** In der Kamera-Kalibrierung «Formen»/«Fräsbahn» einblenden.
+- **Abtrag-Vorschau:** Nach «Berechnen» zeigt der Knopf das erwartete Fräsergebnis (vereinfacht, Flachfräser).
+- **Bild / Logo → Kontur:** Bild laden, Breite und Schwelle wählen, «Konturen erzeugen».
+Getestet nur im Simulator und Browser, nicht an der echten Fräse.
+
+## Neu in 3.6.0 (Reiter «Fräsen»)
+- **3D-Ansicht des Tisches:** Der Knopf «3D-Ansicht» geht jetzt immer, auch ohne berechnete Fräsbahn. Du siehst den Tisch mit Raster, Achsen X/Y und deinen Formen. Ziehen = drehen, Mausrad = zoomen, «Drehen» = automatische Drehung.
+- **Rechte Maustaste:** Im Zeichenfeld verschiebt Rechts-Ziehen die Ansicht. Ein einfacher Rechtsklick öffnet ein Menü (Duplizieren, Löschen, Rückgängig, Ansicht einpassen, 3D-Ansicht); bei einem Polygon in Arbeit schliesst er es ab. In der 3D-Ansicht dreht die rechte Maustaste den Tisch (ab 3.8.2; Umschalt = schieben).
+Getestet nur im Browser/Simulator.
+
+## Neu in 3.7.0
+- **Text auf Bogen:** Text anklicken, «Bogenradius» eintragen (0 = gerade). X/Y ist dann der Kreismittelpunkt; «Oben» = aussen lesbar, «Unten» = innen lesbar. Die Fräsbahn folgt exakt dem Kreis, die Vorschau ist angenähert.
+- **QR-Code:** Bereich «QR-Code» im Reiter Fräsen. Der Code wird als viele kleine Taschen eingefügt (gelesen mit einem Referenz-Decoder getestet). Ein Modul sollte mindestens 1,5 × so breit wie der Fräser sein. «Helle Module ausfräsen» fräst zusätzlich einen hellen Rahmen für dunkles Material. Immer mit dem Handy prüfen.
+- **Vorlagen:** Karte «Vorlagen»: Namensschild, Schlüsselanhänger, rundes Schild mit Bogentext oder eigene Zeichnung samt Fräs-Einstellungen speichern und laden.
+- **Ebenen-Liste:** Karte «Ebenen»: Auge (ausblenden, wird nicht gefräst), Schloss (gegen Verschieben sperren), Reihenfolge, Umbenennen (Doppelklick), Löschen.
+- **Werkzeugverschleiss:** Im Reiter Werkstatt pro Werkzeug Standzeit (h) und/oder Schnittweg (m) eintragen und das Werkzeug «Aktiv» setzen. Nach jedem Auftrag wird gezählt (Abbruch anteilig). Ab 80 % Warnung, auch in der Start-Prüfung. «Neu (Zähler 0)» nach dem Fräsertausch. Die Grenzen sind Erfahrungswerte; die Software misst den echten Zustand nicht.
+- **Bild/Logo → Kontur, Taschen:** Innenlöcher werden bei «Flächen ausfräsen» mit ausgefräst (Taschen kennen keine Inseln); bei Logos mit Löchern «Linien» wählen.
+Getestet nur im Browser und Simulator, nicht an der echten Fräse.
+
+## Neu in 3.8.0 (3D-Formen im Reiter «Fräsen»)
+- **3D-Formen:** Zeile «3D-Form»: Kugelmulde, Kegelsenkung, Rampe/Schräge, runde Rinne, V-Rinne, Kuppel (erhaben). Breite, Länge, Tiefe eintragen, «3D-Form einfügen». Die Fräsbahn folgt der echten Oberfläche: erst Schruppen in Stufen, dann Schlichten in feinen Bahnen.
+- **Werkzeugform:** In den Einstellungen «Flach», «Kugel» oder «V-Spitze» (mit Spitzenwinkel) wählen; aus der Bibliothek wird sie automatisch übernommen. Für 3D-Formen sind Kugelfräser (Mulden, Rinnen) und V-Stichel (Kegel, V-Rinne) am besten, mit dem Flachfräser bleiben Stufen stehen.
+- **Fase / Abschrägung:** Bei Rechteck, Kreis und Polygon das Feld «Fase Breite» ausfüllen (Tiefe und Seite einstellbar). Sauber wird die Kante mit V-Stichel oder Kugelfräser.
+- **Höhenbild:** Knopf «Höhenbild …», Graustufenbild laden: hell = hoch, dunkel = tief (umkehrbar). Das Bild wird auf höchstens 160 Punkte verkleinert.
+- **3D-Körperansicht:** «3D-Ansicht» zeigt mit «Körper» das gefräste Werkstück schattiert und drehbar (rechnet bei Bedarf selbst). Form anklicken = auswählen, gedrückt halten = verschieben; danach wird neu gerechnet. Leere Fläche ziehen = drehen, rechte Maustaste = Ansicht schieben.
+- Die Abtrag-Vorschau berücksichtigt jetzt Kugel- und V-Form.
+- Grenzen: Rastermass ca. 0,25 mm; sehr grosse Formen werden gröber gerechnet. Laser kann keine 3D-Formen. Getestet nur mit einer Referenz-Simulation des G-Codes, im Browser und im Fräsen-Simulator, nicht an der echten Fräse. Erst auf Abfallmaterial probieren.
+
+## Neu in 3.8.1
+- **Masse eintippen:** Form anklicken, dann im Feld exakte Werte in mm eingeben: Kreis (Durchmesser, Mitte), Ellipse (Durchmesser X/Y), Linie (Start, Ende, Länge, Winkel), Rechteck (Breite, Höhe, Eckenradius), Linienzug/Polygon (Gesamtbreite und -höhe, Position). Getestet nur im Browser.
+
+## Neu in 3.8.3
+- **Tisch direkt drehen:** Im Zeichenfeld die rechte Maustaste gedrückt halten und ziehen: der Rastertisch kippt und dreht sich samt Formen (und Körper/Fräsbahn). Form anklicken und ziehen verschiebt sie auch in der 3D-Ansicht; Umschalt oder mittlere Maustaste schiebt die Ansicht; «Zurück zu 2D» (oder ein Zeichenwerkzeug wählen) geht zurück. Rechtsklick ohne Ziehen öffnet weiter das Menü. Das separate 3D-Fenster ist weg. Neue Formen zeichnest du in 2D. Getestet nur im Browser.
+
+## Neu in 3.8.4
+- 3D-Drehung mit echter Perspektive und fester Skalierung (der Tisch wird beim Drehen nicht mehr grösser/kleiner), Kanten bleiben gerade.
+
+## Neu in 3.9.0
+- **Tisch als Aluminium-Profilplatte:** In der 3D-Ansicht siehst du den Frästisch wie in echt: 5 Leisten mit T-Nuten dazwischen, Raster (10 mm, alle 50 mm kräftiger) darüber. Das Werkstück («Körper») erscheint nur dort, wo gezeichnet ist (Zeichnung plus 5 mm Rand). Leistenzahl und Nutbreite sind geschätzt, nicht gemessen.
+
+## Neu in 3.9.1
+- **Tisch immer als Aluminium-Profilplatte:** Auch in der normalen 2D-Ansicht siehst du jetzt die 5 Leisten mit Nuten, Raster darüber. Formen haben einen dunklen Rand, damit sie auf dem hellen Tisch lesbar bleiben.
+- **Kugel-Drehung:** Rechte Maustaste halten und ziehen dreht den Tisch frei in alle Richtungen, auch von unten (kein Anschlag). Ansicht «Von unten» im Menü.
+- **Drehringe:** Rot = um X, grün = um Y, blau = um Z. Ring anfassen und ziehen dreht genau um diese Achse. Getestet nur im Browser.
+
+## Neu in 3.9.2
+- Ein Klick ins Leere in der gedrehten Tischansicht bringt die Draufsicht (2D) zurück.
+- «Ganzer Tisch» legt nur noch ein einziges Rechteck an; mehrfaches Klicken stapelte halbtransparente Flächen und färbte den Tisch rosa.
+
+## Neu in 3.9.3
+- Die 3D-Ansicht startet deckungsgleich mit 2D (gleicher Massstab, gleiche Rasterweite). Das Raster hat in der 3D-Ansicht eine feste Weite in Millimetern und bleibt beim Drehen gleich; nur die Perspektive lässt nahe Bereiche grösser wirken.
+
+## Neu in 3.9.4
+- Taschen (ausgefräste Flächen) werden schraffiert statt deckend gefüllt; mehrere übereinanderliegende Formen färben den Tisch nicht mehr pink.
+- Beim Laden der gespeicherten Zeichnung werden genau doppelte Formen entfernt (Altlast von mehrfachem «Ganzer Tisch»).
+
+## Neu in 3.10.0 (erhabene 3D-Körper mit Bildern)
+- **Bilder-Auswahl:** Im Reiter Fräsen siehst du die 3D-Formen als Kacheln mit Symbol. Vertieft: Kugelmulde, Kegelsenkung, Rampe, runde Rinne, V-Rinne. Erhaben: Kugel/Halbkugel, Quader, Würfel, Zylinder, Kegel, Kegelstumpf, Pyramide, Keil, Satteldach.
+- **Erhaben heisst:** Der Körper bleibt stehen, das Material rundherum wird bis zur eingegebenen Höhe abgetragen («Freiräumen rundherum» einstellbar, Standard 4 mm). Die Fräszeit wird bei grossen Körpern schnell lang (feine Schlichtbahnen), siehe Dauer nach «Berechnen».
+- Keil: «Höchste Seite» wählbar; Satteldach: Richtung des Firsts wählbar. Würfel = Quader mit gleichen Massen (Breite eintragen). Getestet gegen eine Simulation des G-Codes und im Browser, nicht an der echten Fräse.
+
+## Neu in 3.11.0
+- Aufgeräumte Palette im Reiter Zeichnen: **Formen · Schrift · 3D-Körper · Bild & QR · Wenden**.
+- Neuer Schrift-Reiter: Text, Schriftart, Schriftgrösse (mm), **Fett**, *Kursiv*, VERSALIEN, Ausrichtung, Zeichen- und Zeilenabstand, Bogenradius, Bearbeitung; «Text einfügen» setzt in die Tischmitte.
+- Fett/Kursiv wählen die passende Schriftvariante; fehlt Kursiv, wird 12° schräg gestellt; fehlt Fett, erscheint eine Warnung.
+
+## Neu in 3.11.1
+- Reiter «Formen» wie bei den 3D-Körpern als Symbolraster: Zeichenwerkzeuge und Spezialformen (Stern, Herz, Sechseck, Achteck, Dreieck, Pfeil, Kreuz, Zahnrad, Langloch) mit Bildern.
+
+## Neu in 3.11.2
+- 3D-Körper erscheinen in der 3D-Ansicht sofort als echte Körper (ohne «Berechnen»).
+- Fix: Wurde ein Körper gelöscht, während die Bahn noch berechnet wurde, blieb die orange Grundfläche stehen; veraltete Berechnungen werden jetzt verworfen.
+
+## Neu in 3.12.0
+- Reiter «Formen» wie die 3D-Körper: Symbol anklicken (Rechteck, Quadrat, Kreis, Ellipse, Dreieck, Sechseck, Achteck, Stern, Herz, Pfeil, Kreuz, Zahnrad, Langloch, Linie, Bohrung), Breite/Höhe/Drehung/Bearbeitung eingeben, einfügen. Zeichnen mit der Maus steht darunter.
+- 3D-Ansicht: gewählte Form (auch 3D-Körper) mit «⟲ 15° / ⟳ 15°» drehbar; unberührte Fläche bleibt als Tisch sichtbar.
+
+## Neu in 3.12.1
+- 3D-Ansicht: Der Rohling liegt als Block auf dem Tisch (Tischoberfläche bei −Materialdicke); erhabene Körper stehen auf dem Tisch statt in ihn hineinzureichen.
+
+## Neu in 3.12.2
+- 3D-Ansicht: Rohling-Dicke passt sich der tiefsten Form an, hohe Körper stehen komplett auf dem Tisch.
+
+## Neu in 3.12.3
+- 3D-Ansicht: erhabene Körper (Zylinder, Kugel, Kegel, Pyramide, Würfel …) werden als echte Körper mit der eingestellten Höhe auf dem Tisch dargestellt, nicht mehr als Scheibe in einem Loch.
+
+## Neu in 3.12.4
+- 2D-Ansicht: Zylinder, Kegel, Kugel, Halbkugel und Kegelstumpf werden rund statt viereckig dargestellt.
+
+## Neu in 3.13.0
+- 3D-Körper: neue Formen **Bohrung** (rund, flacher Boden, Durchmesser + Tiefe) und **Abfräsung** (rechteckige Tasche mit Tiefe). Sie landen in der Mitte der gewählten Form, sind dort in 3D sichtbar und werden mit «Berechnen» in die Fräsbahn aufgenommen.
+
+## Neu in 3.13.1
+- Formen: neue Symbole **Bohrloch Ø** (Durchmesser + Tiefe, spiralförmig gefräst) und **Abfräsung** (Rechteck-Tasche mit Tiefe); neues Feld **Tiefe mm** für jede eingefügte Form; Bohrung/Abfräsung kommen in die Mitte der gewählten Form.
+
+## Neu in 4.0.0
+- **Umbenannt in «Vectura CNC Software»** mit neuem Logo (Kopfzeile, Menü, «Über», Browser-Symbol). Interne Ordner-/Dienstnamen (`cnc-station`) bleiben, damit Updates weiterlaufen. Die Update-Datei heisst jetzt `Vectura-CNC-Software.zip`.
+
+## Neu in 4.0.1
+- Formen: Zahnrad mit sauberen Zähnen (Standard 12) statt verzerrt; Sechseck, Stern, Herz, Pfeil, Kreuz u. a. werden nicht mehr gestaucht (nur Breite).
+
+## Neu in 4.1.0
+- Neue Bearbeitung **«Umgebung ausräumen (Form bleibt stehen)»** für alle geschlossenen Formen (z. B. Zahnrad, Stern, Logo): rundherum wird das Material bis zur Tiefe weggefräst, die Form bleibt als Insel stehen. Der Rand ist einstellbar («Rand mm» beim Einfügen bzw. «Freiräumen rundherum mm» in den Eigenschaften).
+
+## Neu in 4.1.1
+- Tiefe wählbar auch beim Zeichnen mit der Maus (Feld «Tiefe mm für gezeichnete Formen»: Bohrung, Rechteck, Kreis, Linie …).
+
+## Neu in 4.1.2
+- Bohrungen/Abfräsungen, die auf eine Form gesetzt wurden (2D und 3D), gehören jetzt zu ihr: Löschen der Form löscht sie mit, Verschieben (Maus, Pfeiltasten) nimmt sie mit.
+
+## Neu in 4.2.0
+- Text-Vorschau (2D und 3D) zeigt jetzt sofort die echte Schrift (z. B. Edwardian), mit Fett/Kursiv/Versalien/Bogen, genau wie später gefräst. Vorher kam zuerst eine Ersatzschrift.
+- Hinweise zur Schrift-Lizenz in README/SCHRIFTEN.txt vereinfacht.
+
+## Neu in 4.2.1
+- Alte Ersatzschriften («… Ersatz TeX Gyre …») erscheinen nicht mehr in der Schriftliste; Fett-/Kursiv-Varianten stehen nicht mehr einzeln drin (dafür die Häkchen Fett / Kursiv).
+
+## Neu in 4.3.0
+- Aufgeräumte Darstellung im Reiter Zeichnen: kompaktere Symbolraster mit Titeln, Eingabezeilen als eigene Felder, grössere Zeichenfläche, «Frästisch kalibrieren» und «Fräser auf der Zeichnung» als einklappbare Bereiche (standardmässig zu).
+
+## Neu in 4.3.1
+- Reiter Schrift: Fett, Kursiv und Versalien als Schalter direkt neben Schriftart und Höhe, übrige Felder kompakt in einer Zeile.
+
+## Neu in 4.3.2
+- Zeichnen-Reiter deutlich weniger lang: Fräsen-Einstellungen über die volle Breite in mehreren Spalten, Listen (Ebenen, Vorlagen, Zeichnungen) mit begrenzter Höhe und eigenem Scrollen.
+
+## Neu in 4.3.3
+- Neues Logo: roter Frässpindel-Kopf mit Fräser (aus dem neuen Entwurf), im Kopfbereich etwas grösser.

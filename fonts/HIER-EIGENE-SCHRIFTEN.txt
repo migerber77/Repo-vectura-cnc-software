@@ -1,0 +1,1 @@
+Eigene Schriften (.ttf/.otf) hier ablegen und die Vectura CNC Software neu starten. Dieser Ordner bleibt bei Updates unberührt.

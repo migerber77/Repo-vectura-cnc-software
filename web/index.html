@@ -28,7 +28,7 @@
   <button data-tab="control" class="active">Steuerung</button>
   <button data-tab="job">Auftrag</button>
   <button data-tab="draw" class="op">Fräsen</button>
-  <button data-tab="cam" class="op">Import &amp; CAM</button>
+  <button data-tab="cam" class="op hidden" tabindex="-1" aria-hidden="true">Import &amp; CAM</button>
   <button data-tab="console" class="op">Konsole</button>
   <button data-tab="shop" class="op">Werkstatt</button>
   <button data-tab="settings" class="op">Einstellungen</button>
@@ -221,6 +221,7 @@
 
 <!-- ================================================= ZEICHNEN -->
 <section id="tab-draw" class="tab">
+  <div class="seg fmode" role="tablist" aria-label="Fräsen"><button data-go="draw" class="on">Zeichnen &amp; Formen</button><button data-go="cam" class="">Datei / Bild importieren (CAM)</button></div>
   <div class="card wide drawcard">
     <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
     <div class="ppanel" data-p="shapes">
@@ -446,6 +447,7 @@
 
 <!-- ================================================= CAM -->
 <section id="tab-cam" class="tab">
+  <div class="seg fmode" role="tablist" aria-label="Fräsen"><button data-go="draw" class="">Zeichnen &amp; Formen</button><button data-go="cam" class="on">Datei / Bild importieren (CAM)</button></div>
   <div class="grid">
     <div class="card">
       <h3>Was soll entstehen?</h3>

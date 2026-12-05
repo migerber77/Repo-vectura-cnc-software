@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.5.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.5.1). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -321,3 +321,7 @@ Let's Encrypt stellt nur Zertifikate für **Domainnamen** aus, nicht für IP-Adr
 Der Name zeigt im Heimnetz auf die interne Adresse des Pi (Router-DNS oder `hosts`-Datei). Zum Bestätigen legt certbot einen TXT-Eintrag fest: `sudo ./tools/https-setup.sh cnc.deine-domain.ch deine@mail.ch --dns`. Die Erneuerung ist dann von Hand (Befehl wiederholen, ca. alle 80 Tage), oder du nutzt ein certbot-DNS-Plugin deines Anbieters.
 
 In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern und die Umleitung von HTTP einstellen. Das Umleiten gilt nur, wenn die Seite über den eingetragenen Domainnamen aufgerufen wird; über die IP-Adresse bleibt HTTP erreichbar (dort würde das Zertifikat nicht passen). Startet HTTPS nicht (z. B. Zertifikat fehlt), läuft die Station weiter mit HTTP.
+
+## Neu in 4.5.1
+- «Import & CAM» ist jetzt Teil des Reiters «Fräsen»: oben umschalten zwischen «Zeichnen & Formen» und «Datei / Bild importieren (CAM)». Ein Reiter weniger im Menü.
+- Fehler behoben: Die HTTPS-Karte in den Einstellungen (4.5.0) wurde nicht geladen. Sie zeigt jetzt Status und Ablaufdatum an.

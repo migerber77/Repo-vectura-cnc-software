@@ -155,20 +155,22 @@ function showTab(name) {
   const btn = $('#tabs button[data-tab="' + name + '"]');
   const role = me ? me.role : '';
   if (!btn || (btn.classList.contains('admin') && role !== 'admin') || (btn.classList.contains('op') && !(role === 'operator' || role === 'admin'))) name = 'control';
-  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  const navName = name === 'cam' ? 'draw' : name;     // «Import & CAM» gehört zum Reiter «Fräsen»
+  $$('#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === navName));
   $$('.tab').forEach(t => t.classList.toggle('active', t.id === 'tab-' + name));
   if (name === 'job') { jobPrev.dirty = true; jobPrev.schedule(); refreshFiles(); }
   if (name === 'cam') { camPrev.dirty = true; camPrev.schedule(); }
   if (name === 'console') { const l = $('#log'); l.scrollTop = l.scrollHeight; }
   if (name === 'settings') { renderSettings(); loadCamStatus(); loadUpdate(); loadHttps(); }
   if (name === 'users') { loadUsers(); loadAudit(); }
-  $$('#dnav [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  $$('#dnav [data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === navName));
   curTab = name; camUpdate();
   if (window.CNC && window.CNC.onTab) window.CNC.onTab(name);
   if (window.CNC && window.CNC.onTab) window.CNC.onTab(name);
   store('cnc-tab', name);
 }
 $$('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+$$('.fmode button').forEach(b => b.onclick = () => showTab(b.dataset.go));
 
 // ---------------------------------------------------------------- Menü
 function drawer(open) { $('#drawer').classList.toggle('hidden', !open); }
@@ -892,15 +894,6 @@ async function saveCam() {
 $('#camSave').onclick = async () => { try { const n = await saveCam(); toast(n + ' gespeichert'); refreshFiles(); } catch (e) { toast(e.message, true); } };
 $('#camLoad').onclick = async () => { try { const n = await saveCam(); await loadJob(n); } catch (e) { toast(e.message, true); } };
 
-// ---------------------------------------------------------------- Start
-jobPrev = new Preview($('#jobCanvas'), { tool: true, empty: 'Noch kein Auftrag geladen' });
-camPrev = new Preview($('#camCanvas'), { tool: false, empty: 'Hier erscheint die Vorschau nach »Berechnen«' });
-function loadFonts() { api('GET', 'fonts').then(r => { fonts = r.fonts; buildCamForms(); if (window.CNC && CNC.onFonts) CNC.onFonts(); }).catch(() => {}); }
-buildCamForms();
-window.CNC = { api, toast, showTab, loadJob, refreshFiles, fmtTime, store, load, send, getCfg: () => cfg, getFonts: () => fonts, getMe: () => me, getJob: () => job, getStatus: () => status, getConn: () => conn, applyToCam: v => { Object.assign(camVals, v); store('cnc-cam', camVals); buildCamForms(); } };
-boot();
-})();
-
 // ---------------------------------------------------------------- HTTPS
 function htMsg(t, err) { const m = $('#htMsg'); m.textContent = t; m.classList.toggle('err', !!err); m.classList.toggle('hidden', !t); }
 async function loadHttps() {
@@ -921,3 +914,12 @@ $('#htSave').onclick = async () => {
     htMsg('Gespeichert. Die Station startet neu …'); waitRestart();
   } catch (e) { htMsg(e.message, true); }
 };
+
+// ---------------------------------------------------------------- Start
+jobPrev = new Preview($('#jobCanvas'), { tool: true, empty: 'Noch kein Auftrag geladen' });
+camPrev = new Preview($('#camCanvas'), { tool: false, empty: 'Hier erscheint die Vorschau nach »Berechnen«' });
+function loadFonts() { api('GET', 'fonts').then(r => { fonts = r.fonts; buildCamForms(); if (window.CNC && CNC.onFonts) CNC.onFonts(); }).catch(() => {}); }
+buildCamForms();
+window.CNC = { api, toast, showTab, loadJob, refreshFiles, fmtTime, store, load, send, getCfg: () => cfg, getFonts: () => fonts, getMe: () => me, getJob: () => job, getStatus: () => status, getConn: () => conn, applyToCam: v => { Object.assign(camVals, v); store('cnc-cam', camVals); buildCamForms(); } };
+boot();
+})();

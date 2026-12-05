@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.5.2). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.5.3). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -328,3 +328,6 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.5.2
 - Reiter heisst jetzt «Fräsen & CAM»; der alte Eintrag «Import & CAM» fehlte nur im oberen Menü, nicht im seitlichen Menü, und ist jetzt überall weg.
+
+## Neu in 4.5.3
+- 3D-Ansicht: Die mm-Beschriftung des Tisches (X und Y) steht jetzt am Tischrand in der 3D-Ansicht und dreht beim Drehen mit. Sie liegt immer an den Kanten, die dem Betrachter am nächsten sind.

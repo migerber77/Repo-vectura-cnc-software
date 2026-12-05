@@ -1465,6 +1465,15 @@ function table3d(g, P2, dep, below) {
     for (let y = 0; y <= m.y + 1e-6; y += step) { const p = P2(0, y, 0), q = P2(m.x, y, 0); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); }
     g.stroke();
   }
+  // mm-Beschriftung am Tischrand: wandert beim Drehen mit und liegt immer an der dem Betrachter näheren Kante
+  const px = (a, b) => Math.hypot(P2(a[0], a[1], 0)[0] - P2(b[0], b[1], 0)[0], P2(a[0], a[1], 0)[1] - P2(b[0], b[1], 0)[1]);
+  const st = [10, 25, 50, 100, 200].find(v => v * (px([0, 0], [m.x, 0]) / m.x) >= 44) || 200;
+  const yN = dep(m.x / 2, 0, 0) <= dep(m.x / 2, m.y, 0) ? 0 : m.y, xN = dep(0, m.y / 2, 0) <= dep(m.x, m.y / 2, 0) ? 0 : m.x;
+  const oy = yN === 0 ? -1 : 1, ox = xN === 0 ? -1 : 1, off = Math.max(5, m.y * 0.03);
+  g.save(); g.font = '11px sans-serif'; g.fillStyle = 'rgba(205,218,235,0.95)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let x = 0; x <= m.x + 1e-6; x += st) { const p = P2(x, yN + oy * off, 0); g.fillText(String(Math.round(x * 100) / 100), p[0], p[1]); }
+  for (let y = st; y <= m.y + 1e-6; y += st) { const p = P2(xN + ox * off, y, 0); g.fillText(String(Math.round(y * 100) / 100), p[0], p[1]); }
+  g.restore();
 }
 function raised3d(g, P2, dep, s) {
   const cutters = D.shapes.filter(q => isCutter(q) && q.x + q.w / 2 >= s.x && q.x + q.w / 2 <= s.x + s.w && q.y + q.h / 2 >= s.y && q.y + q.h / 2 <= s.y + s.h);

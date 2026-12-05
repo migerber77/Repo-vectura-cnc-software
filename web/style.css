@@ -328,3 +328,6 @@ img.logo{object-fit:contain}
 #dSettings .row.mt{margin-top:4px}
 #dLayers{max-height:260px;overflow:auto}
 #dTplList,#dDrawings{max-height:180px;overflow:auto}
+
+.brand .wm{height:22px;width:auto;vertical-align:middle;margin:0 6px 0 2px}
+@media (max-width:640px){.brand .wm{height:18px}}

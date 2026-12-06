@@ -938,8 +938,15 @@ function outOfZone() {
   });
   return out;
 }
-function drawMat() {   // Das Material (Fräsbereich oder umschliessende Form) in der Farbe des gewählten Materials
-  const z = matZone(); if (!z) return;
+function drawMat() {   // Geschlossene Formen (Kontur / Aussen) und der Fräsbereich in der Farbe des gewählten Materials
+  ctx.save(); ctx.fillStyle = rgbs(matC()[1], 1); ctx.globalAlpha = 0.92;
+  D.shapes.forEach(s => {
+    if (s.hidden || !['rect', 'ellipse', 'polygon'].includes(s.type) || !['on', 'outside', 'none', undefined].includes(s.op)) return;
+    const g = polyOf(s); if (!g || !g.closed || g.pts.length < 3) return;
+    ctx.beginPath(); g.pts.forEach((p, i) => { i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); }); ctx.closePath(); ctx.fill();
+  });
+  ctx.restore();
+  const z = D.zone && D.zone.kind ? D.zone : null; if (!z) return;
   ctx.save(); ctx.fillStyle = rgbs(matC()[1], 1); ctx.globalAlpha = 0.92; ctx.beginPath();
   if (z.kind === 'circle') ctx.arc(X(z.x), Y(z.y), z.w / 2 * D.view.s, 0, 7);
   else ctx.rect(Math.min(X(z.x), X(z.x + z.w)), Math.min(Y(z.y), Y(z.y + z.h)), Math.abs(X(z.x + z.w) - X(z.x)), Math.abs(Y(z.y + z.h) - Y(z.y)));

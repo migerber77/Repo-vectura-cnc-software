@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.11.1). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.11.2). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -382,3 +382,6 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.1
 - Das Material ist jetzt auch in der 2D-Zeichnung gefüllt: Der Fräsbereich bzw. die äusserste Kontur (Kreis oder Rechteck, die alles umschliesst) erscheint in der Farbe des gewählten Materials. Die Auswahl «Material» sitzt neu in der Werkzeugleiste und gilt für 2D und 3D.
+
+## Neu in 4.11.2
+- Jede geschlossene Form mit «Kontur fräsen», «Aussen herum» oder ohne Bearbeitung (Kreis, Rechteck, Polygon) wird in der Zeichnung in der Farbe des gewählten Materials gefüllt, auch wenn kein Fräsbereich gesetzt ist oder der Fräsbereich woanders liegt. Taschen, Löcher und Innenkonturen bleiben unverändert.

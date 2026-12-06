@@ -446,7 +446,7 @@ function fxHit(p, tol) {
 let fxDrag = null;
 const fxSnap = v => (D.snap > 0 ? Math.round(v / D.snap) * D.snap : v);
 cv.addEventListener('pointerdown', ev => {
-  if (fxPlace || V3.on || D.tool !== 'select' || ev.button !== 0 || !FX.length) return;
+  if (fxPlace || pickMode || V3.on || D.tool !== 'select' || ev.button !== 0 || !FX.length) return;
   const r = cv.getBoundingClientRect(), p = [wx(ev.clientX - r.left), wy(ev.clientY - r.top)], tol = 8 / D.view.s;
   let mode = null, idx = -1;
   if (FXSEL >= 0 && FX[FXSEL]) { const h = fxHandles(FX[FXSEL]).find(([, hx, hy]) => Math.hypot(hx - p[0], hy - p[1]) <= tol * 1.3); if (h) { mode = h[0]; idx = FXSEL; } }
@@ -542,10 +542,10 @@ function machUi() {
   $('#dPickInfo').textContent = D.pick ? 'Gewählter Punkt: X ' + r3(D.pick[0]) + '  Y ' + r3(D.pick[1]) : 'Kein Punkt gewählt.';
   $('#dPick').classList.toggle('on', pickMode);
 }
-$('#dPick').onclick = () => { pickMode = !pickMode; $('#dHint').textContent = pickMode ? 'Tippe auf den Punkt in der Zeichnung (rastet an Ecken und Mittelpunkten ein).' : ''; machUi(); };
+$('#dPick').onclick = () => { pickMode = !pickMode; $('#dHint').textContent = pickMode ? 'Tippe auf den Punkt in der Zeichnung (rastet an Ecken und Mittelpunkten ein).' : ''; cv.style.cursor = pickMode ? 'crosshair' : ''; if (pickMode) C.toast('Jetzt in der Zeichnung auf die Stelle tippen, wo der Fräser steht'); machUi(); };
 cv.addEventListener('pointerdown', ev => {
   if (!pickMode) return; ev.stopImmediatePropagation(); ev.preventDefault();
-  const p = evPt(ev); D.pick = snapPt([wx(p[0]), wy(p[1])], -1).map(r3); pickMode = false; $('#dHint').textContent = ''; machUi(); redraw();
+  const p = evPt(ev); D.pick = snapPt([wx(p[0]), wy(p[1])], -1).map(r3); pickMode = false; cv.style.cursor = ''; $('#dHint').textContent = ''; machUi(); redraw();
 }, true);
 $('#dGoPoint').onclick = () => {
   if (!D.pick) return; const sz = getSettings().safe_z || 3;

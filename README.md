@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.9.1). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.10.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -360,3 +360,7 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.9.1
 - Im Reiter Fräsen & CAM, Karte «Fräser auf der Zeichnung», gibt es den ein- und ausklappbaren Bereich «Spindel und Nullpunkt»: Spindel ein/aus mit S-Wert, X = 0, Y = 0, Z = 0, XY = 0, Alle = 0, «Fahre X0 Y0» und «Z hoch». So kannst du den Fräser an die echte Ecke fahren und dort nullen, ohne den Reiter zu wechseln.
+
+## Neu in 4.10.0
+- **Fräsbereich (Rohteil)** als Karte im Reiter Fräsen & CAM: Rechteck oder Kreis, gelb gestrichelt in der Zeichnung. «Aus gewählter Form» übernimmt die Grösse eines Plättchens (Kreis bleibt Kreis), «Auf Tischmitte» zentriert, «Zeichnung hineinschieben» zentriert die Zeichnung im Bereich, «Rand ausschneiden» fügt die Aussenkontur zum Ausschneiden ein.
+- Formen ausserhalb des Fräsbereichs werden rot markiert, vor dem Berechnen kommt eine Rückfrage. Der Bereich wird in der Zeichnung gespeichert.

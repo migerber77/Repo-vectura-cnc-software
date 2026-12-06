@@ -312,6 +312,7 @@ function redraw() {
   ctx.fillStyle = '#7c8a99'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
   ctx.fillText('Frästisch ' + r3(m.x) + ' × ' + r3(m.y) + ' mm', X(m.x) - 4, Y(m.y) + 13); ctx.textAlign = 'left';
   drawFixtures();
+  drawZone();
   // Formen
   ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 3;   // dunkler Rand, damit Formen auf dem hellen Tisch lesbar bleiben
   D.shapes.forEach((s, i) => { if (!s.hidden) drawShape(s, i === D.sel, false); });
@@ -915,6 +916,84 @@ $('#dNoAdd').onclick = () => {
 };
 normSync();
 
+// ------------------------------------------------------------------ Fräsbereich (Rohteil): Rechteck oder Kreis
+D.zone = null;
+function zoneBox(z) { return z.kind === 'circle' ? [z.x - z.w / 2, z.y - z.w / 2, z.x + z.w / 2, z.y + z.w / 2] : [z.x, z.y, z.x + z.w, z.y + z.h]; }   // circle: x,y = Mitte, w = Ø
+function inZone(p, z) {
+  if (z.kind === 'circle') return Math.hypot(p[0] - z.x, p[1] - z.y) <= z.w / 2 + 0.01;
+  return p[0] >= z.x - 0.01 && p[0] <= z.x + z.w + 0.01 && p[1] >= z.y - 0.01 && p[1] <= z.y + z.h + 0.01;
+}
+function outOfZone() {
+  const z = D.zone; if (!z || !z.kind) return [];
+  const out = [];
+  D.shapes.forEach((s, i) => {
+    if (s.hidden || s.op === 'none') return;
+    let pts;
+    if (s.type === 'drill') pts = [[s.x, s.y]]; else { const g = polyOf(s); pts = g ? g.pts : null; }
+    if (!pts) { const b = bbox(s); pts = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]]; }
+    if (pts.some(p => !inZone(p, z))) out.push(i);
+  });
+  return out;
+}
+function drawZone() {
+  const z = D.zone; if (!z || !z.kind) return;
+  ctx.save();
+  ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.setLineDash([8, 5]); ctx.fillStyle = 'rgba(255,209,102,0.10)';
+  ctx.beginPath();
+  if (z.kind === 'circle') ctx.arc(X(z.x), Y(z.y), z.w / 2 * D.view.s, 0, 7);
+  else { const b = zoneBox(z); ctx.rect(Math.min(X(b[0]), X(b[2])), Math.min(Y(b[1]), Y(b[3])), Math.abs(X(b[2]) - X(b[0])), Math.abs(Y(b[3]) - Y(b[1]))); }
+  ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#ffd166'; ctx.font = '11px sans-serif';
+  const b = zoneBox(z); ctx.fillText('Fräsbereich ' + (z.kind === 'circle' ? 'Ø ' + r3(z.w) : r3(z.w) + ' × ' + r3(z.h)) + ' mm', Math.min(X(b[0]), X(b[2])) + 4, Math.min(Y(b[1]), Y(b[3])) - 5);
+  outOfZone().forEach(i => { const bb = bbox(D.shapes[i]); ctx.strokeStyle = '#ff5252'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); ctx.strokeRect(Math.min(X(bb[0]), X(bb[2])) - 3, Math.min(Y(bb[1]), Y(bb[3])) - 3, Math.abs(X(bb[2]) - X(bb[0])) + 6, Math.abs(Y(bb[3]) - Y(bb[1])) + 6); });
+  ctx.restore();
+}
+function zoneUi() {
+  const z = D.zone, kind = z ? z.kind : '';
+  $('#zKind').value = kind || '';
+  $('#zNums').classList.toggle('hidden', !kind);
+  $('#zHW').classList.toggle('hidden', kind !== 'circle' ? false : true);
+  $('#zL1').textContent = kind === 'circle' ? 'Mitte X' : 'X links'; $('#zL2').textContent = kind === 'circle' ? 'Mitte Y' : 'Y unten'; $('#zL3').textContent = kind === 'circle' ? 'Ø' : 'Breite';
+  ['zFromSel', 'zCenter', 'zCut', 'zFit'].forEach(id => $('#' + id).disabled = !kind && id !== 'zFromSel' && id !== 'zCenter');
+  if (kind) { $('#zX').value = r3(z.x); $('#zY').value = r3(z.y); $('#zW').value = r3(z.w); if (kind === 'rect') $('#zH').value = r3(z.h); }
+  const o = outOfZone();
+  $('#zInfo').textContent = !kind ? '' : (o.length ? o.length + ' Form(en) liegen ausserhalb des Fräsbereichs (rot gestrichelt).' : (D.shapes.length ? 'Alle Formen liegen im Fräsbereich.' : ''));
+}
+function zoneSet(z) { D.zone = z; zoneUi(); C.store('cnc-draw-zone', z); redraw(); }
+$('#zKind').onchange = () => {
+  const k = $('#zKind').value, m = mach();
+  if (!k) return zoneSet(null);
+  const old = D.zone || {};
+  zoneSet(k === 'circle' ? { kind: 'circle', x: old.x != null ? old.x : m.x / 2, y: old.y != null ? old.y : m.y / 2, w: Math.min(old.w || 50, m.y) } : { kind: 'rect', x: old.x != null && old.kind === 'rect' ? old.x : (m.x - 80) / 2, y: old.y != null && old.kind === 'rect' ? old.y : (m.y - 50) / 2, w: old.kind === 'rect' ? old.w : 80, h: old.kind === 'rect' ? old.h : 50 });
+};
+['zX', 'zY', 'zW', 'zH'].forEach(id => $('#' + id).onchange = () => {
+  const z = D.zone; if (!z) return; const v = parseFloat($('#' + id).value); if (!isFinite(v)) return zoneUi();
+  if (id === 'zX') z.x = v; else if (id === 'zY') z.y = v; else if (id === 'zW') z.w = Math.max(1, v); else z.h = Math.max(1, v);
+  zoneSet(Object.assign({}, z));
+});
+$('#zFromSel').onclick = () => {
+  const s = D.shapes[D.sel]; if (!s) return C.toast('Zuerst eine Form (z. B. das Plättchen) auswählen', true);
+  const b = bbox(s), w = b[2] - b[0], h = b[3] - b[1];
+  if (s.type === 'ellipse' && Math.abs(w - h) < 0.05) zoneSet({ kind: 'circle', x: r3((b[0] + b[2]) / 2), y: r3((b[1] + b[3]) / 2), w: r3(w) });
+  else zoneSet({ kind: 'rect', x: r3(b[0]), y: r3(b[1]), w: r3(w), h: r3(h) });
+  C.toast('Fräsbereich = Grösse der gewählten Form');
+};
+$('#zCenter').onclick = () => { const m = mach(), z = D.zone; if (!z) return; zoneSet(z.kind === 'circle' ? Object.assign({}, z, { x: m.x / 2, y: m.y / 2 }) : Object.assign({}, z, { x: r3((m.x - z.w) / 2), y: r3((m.y - z.h) / 2) })); };
+$('#zFit').onclick = () => {
+  const z = D.zone, b = shapesBox(); if (!z || !b) return;
+  const zb = zoneBox(z); pushUndo();
+  const dx = (zb[0] + zb[2]) / 2 - (b[0] + b[2]) / 2, dy = (zb[1] + zb[3]) / 2 - (b[1] + b[3]) / 2;
+  D.shapes.forEach(s => { if (!s.locked) moveShape(s, dx, dy); }); changed();
+};
+$('#zCut').onclick = () => {
+  const z = D.zone; if (!z) return; pushUndo();
+  const dp = Math.max(0.1, +(D.shapes[D.sel] || {}).depth || 3);
+  const s = z.kind === 'circle' ? { type: 'ellipse', cx: z.x, cy: z.y, rx: r3(z.w / 2), ry: r3(z.w / 2), op: 'outside', depth: dp } : { type: 'rect', x: z.x, y: z.y, w: z.w, h: z.h, r: 0, op: 'outside', depth: dp };
+  D.shapes.push(s); D.sel = D.shapes.length - 1; changed(); renderProps(); C.toast('Aussenkontur des Fräsbereichs eingefügt (Tiefe ' + dp + ' mm, bitte anpassen)');
+};
+try { const zs = C.load('cnc-draw-zone', null); if (zs && zs.kind) D.zone = zs; } catch (e) { }
+zoneUi();
+
 // ------------------------------------------------------------------ Fertigteile: Zahnrad, Zahnstange, Zinken, Gewinde, T-Nut, Platte, Flansch
 const STEIG = { 3: 0.5, 4: 0.7, 5: 0.8, 6: 1, 8: 1.25, 10: 1.5, 12: 1.75, 16: 2, 20: 2.5 };   // metrisches Regelgewinde
 const PT = {
@@ -1276,7 +1355,7 @@ function redo() { if (!D.redo.length) return; D.undo.push(snapshot()); restore(D
 let saveTimer = null;
 function changed(keepPath) {
   D.coll = null; D.gen = (D.gen || 0) + 1;
-  setTimeout(updateTableInfo, 0);
+  setTimeout(updateTableInfo, 0); setTimeout(zoneUi, 0);
   if (!keepPath || true) { D.path = null; D.gcode = ''; $('#dLoad').disabled = true; $('#dSaveNc').disabled = true; $('#dSimBtn').disabled = true; }
   renderProps(); updateButtons(); redraw();
   clearTimeout(saveTimer);
@@ -1745,6 +1824,7 @@ C.getSettings = getSettings;
 $('#dGo').onclick = async () => {
   const btn = $('#dGo'), info = $('#dInfo'), warn = $('#dWarn');
   if (!D.shapes.length) { C.toast('Die Zeichnung ist leer', true); return; }
+  if (outOfZone().length && !confirm(outOfZone().length + ' Form(en) liegen ausserhalb des Fräsbereichs.\n\nTrotzdem berechnen?')) return;
   if (outOfTable().length && !confirm(outOfTable().length + ' Objekt(e) liegen ausserhalb des Frästisches und würden gegen die Maschinengrenzen fahren.\n\nTrotzdem berechnen?')) return;
   btn.disabled = true; btn.textContent = 'Rechne …'; info.textContent = ''; warn.classList.add('hidden');
   const gen0 = D.gen;
@@ -1771,7 +1851,7 @@ $('#dSaveNc').onclick = async () => { try { C.toast((await saveNc()) + ' gespeic
 $('#dLoad').onclick = async () => { try { C.loadJob(await saveNc()); } catch (e) { C.toast(e.message, true); } };
 
 // ------------------------------------------------------------------ Zeichnungen speichern / laden / SVG
-function docJson() { return { version: 1, shapes: D.shapes, settings: getSettings(), stock: D.stock }; }
+function docJson() { return { version: 1, shapes: D.shapes, settings: getSettings(), stock: D.stock, zone: D.zone || null }; }
 async function refreshDrawings() {
   try {
     const { drawings } = await C.api('GET', 'drawings');
@@ -1784,7 +1864,7 @@ async function refreshDrawings() {
       bl.onclick = async () => {
         try {
           const d = await C.api('GET', 'drawings/' + encodeURIComponent(f.name));
-          pushUndo(); D.shapes = d.shapes || []; D.sel = -1; if (d.stock) D.stock = d.stock;
+          pushUndo(); D.shapes = d.shapes || []; D.sel = -1; if (d.stock) D.stock = d.stock; zoneSet(d.zone && d.zone.kind ? d.zone : null);
           $('#dName').value = f.name; changed(); C.toast('Geladen: ' + f.name);
         } catch (e) { C.toast(e.message, true); }
       };

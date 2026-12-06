@@ -486,6 +486,26 @@
       <h3>Eigenschaften</h3>
       <div id="dProps"></div>
     </div>
+    <div class="card" id="zoneCard">
+      <h3>Fräsbereich (Rohteil)</h3>
+      <div class="small muted">Lege fest, wo das Material liegt, zum Beispiel ein rundes Plättchen. Formen ausserhalb werden vor dem Berechnen gemeldet. Der Bereich erscheint gestrichelt gelb in der Zeichnung.</div>
+      <div class="row wrap">
+        <label class="inl">Form <select id="zKind"><option value="">Aus</option><option value="rect">Rechteck</option><option value="circle">Kreis</option></select></label>
+      </div>
+      <div class="row wrap" id="zNums">
+        <label class="inl"><span id="zL1">X</span> <input id="zX" type="number" step="0.5" style="width:5.5em"></label>
+        <label class="inl"><span id="zL2">Y</span> <input id="zY" type="number" step="0.5" style="width:5.5em"></label>
+        <label class="inl"><span id="zL3">Breite</span> <input id="zW" type="number" step="0.5" min="1" style="width:5.5em"></label>
+        <label class="inl" id="zHW"><span>Höhe</span> <input id="zH" type="number" step="0.5" min="1" style="width:5.5em"></label>
+      </div>
+      <div class="row wrap">
+        <button id="zFromSel">Aus gewählter Form</button>
+        <button id="zCenter">Auf Tischmitte</button>
+        <button id="zCut">Rand ausschneiden</button>
+        <button id="zFit">Zeichnung hineinschieben</button>
+      </div>
+      <div id="zInfo" class="small muted"></div>
+    </div>
     <div class="card op" id="fxCard">
       <h3>Spannmittel auf dem Tisch</h3>
       <div class="small muted">Schrauben und Klemmen eintragen. Der Fräser fährt nicht hinein: Berechnen zeigt Kollisionen rot, der Start wird gesperrt. Höhe = Oberkante über dem Werkstück-Nullpunkt Z0. Position gilt bezogen auf X0/Y0 (am besten Tischecke).</div>

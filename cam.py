@@ -66,6 +66,7 @@ class GB:
         self.p = p
         self.laser = p.s("tool", "mill") == "laser"
         self.lines = []
+        self.paused = False      # Sicherheits-Pause schon eingefügt?
         self.first_xy = None     # erster Fahrweg in XY (für «am Ende zum Start»)
         self.F = None
         self.z = None            # aktuelle Z-Höhe (None = unbekannt)
@@ -84,18 +85,42 @@ class GB:
         else:
             self.g("G0 Z%s" % fmt(self.safe))
             self.z = self.safe
-            if self.spindle > 0:
-                soft = p.f("softstart", 4.0, 0, 60)   # Sanftanlauf: Drehzahl in Stufen hochfahren, schont das Netzteil (Steuerung resettet sonst)
-                if soft > 0.05 and self.spindle > 100:
-                    n = 5
-                    for i in range(1, n + 1):
-                        self.g("M3 S%s" % fmt(round(self.spindle * i / n)))
-                        if i < n:
-                            self.g("G4 P%s" % fmt(round(soft / (n - 1), 2)))
-                    self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
-                else:
-                    self.g("M3 S%s" % fmt(self.spindle))
-                    self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
+            self.spindle_on()
+
+    def spindle_on(self):
+        p = self.p
+        if self.spindle > 0:
+                    soft = p.f("softstart", 4.0, 0, 60)   # Sanftanlauf: Drehzahl in Stufen hochfahren, schont das Netzteil (Steuerung resettet sonst)
+                    if soft > 0.05 and self.spindle > 100:
+                        n = 5
+                        for i in range(1, n + 1):
+                            self.g("M3 S%s" % fmt(round(self.spindle * i / n)))
+                            if i < n:
+                                self.g("G4 P%s" % fmt(round(soft / (n - 1), 2)))
+                        self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
+                    else:
+                        self.g("M3 S%s" % fmt(self.spindle))
+                        self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
+
+    def tool_change(self, name, p):
+        """Werkzeugwechsel: hochfahren, Spindel aus, Pause (Weiter-Knopf), danach Spindel wieder an."""
+        if self.laser:
+            return
+        self.lift()
+        self.g("G0 Z%s" % fmt(self.safe))
+        self.z = self.safe
+        if self.spindle > 0:
+            self.g("M5")
+        safe_name = "".join(ch for ch in name if ch.isalnum() or ch in " -_.")[:40]
+        self.g("(MSG,Werkzeugwechsel: %s - wechseln und Z neu nullen, dann Weiter)" % safe_name)
+        self.g("M0")
+        self.p = p
+        self.feed = p.f("feed", 300, 1, 20000)
+        self.plunge = p.f("plunge", 100, 1, 20000)
+        self.spindle = p.f("spindle", 1000, 0, 100000)
+        self.F = None
+        self.paused = False
+        self.spindle_on()
 
     def g(self, s):
         self.lines.append(s)
@@ -136,6 +161,12 @@ class GB:
             return
         if self.z is None or self.z > self.clear + 1e-9:
             self.g("G0 Z%s" % fmt(self.clear))
+        if z < self.clear and not self.paused and self.p.f("pause_first", 0, 0, 1) >= 0.5:
+            self.paused = True                      # Sicherheits-Pause: Fräser steht knapp über dem Material, Weiter-Knopf setzt fort
+            if self.z is None or abs(self.z - self.clear) > 1e-9:
+                self.g("G0 Z%s" % fmt(self.clear))
+            self.g("(MSG,Pause: Fraeser steht %s mm ueber dem Material - pruefen, dann Weiter)" % fmt(self.clear))
+            self.g("M0")
         if z < self.clear:
             self.g("G1 Z%s F%s" % (fmt(z), fmt(self.plunge)))
             self.F = self.plunge

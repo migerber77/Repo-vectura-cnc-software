@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.22.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.23.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -388,6 +388,16 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.23.0
+- **Sicherheits-Pause vor dem ersten Schnitt** (Einstellung «Vor dem ersten Schnitt», standardmässig an): Der Fräser fährt auf 0,5 mm über Z0 und hält an (M0). Prüfen, ob Nullpunkt und Höhe stimmen, dann «Weiter» drücken.
+- **Mehrfachauswahl skalieren und drehen**: Eckpunkte der Auswahl ziehen = Grösse ändern (Umschalt = frei verzerren), im Eigenschaften-Feld «Grösse %» und «Drehen °» (mit 90°/180°/270°). Texte, Rechtecke, Kreise, Polygone, Bohrungen und Löcher werden mitgenommen.
+- **Text in Konturen umwandeln** (Knopf bei den Text-Eigenschaften): Buchstaben werden zu Polygonen, Innenflächen (O, A, B …) zu Löchern. Danach lassen sie sich mit anderen Formen verschmelzen. «Verschmelzen» berücksichtigt jetzt Löcher.
+- **Werkzeug pro Form** (aus der Werkzeugbibliothek): In den Eigenschaften «Werkzeug» wählen. Im G-Code kommt bei einem Wechsel: hochfahren, Spindel aus, Pause (M0), danach geht es weiter. **Nach dem Wechsel Z neu nullen**, weil jedes Werkzeug anders lang ist. Reihenfolge: Gravuren vor Ausschneiden.
+- **Gravur am Rand abschneiden**: Im Fräsbereich «Am Rand abschneiden» einschalten. Linien-Bahnen ausserhalb werden nicht gefräst, Bohrungen ausserhalb entfallen. Flächen (Taschen) werden nicht abgeschnitten.
+- Die Karten Vorlagen, Zeichnung, Fräsbereich und Spannmittel sind einklappbar (Überschrift anklicken) und beim ersten Start eingeklappt.
+- 20 neue Motive (jetzt 79): Ente, Schildkröte, Wal, Tulpe, Burg, Leuchtturm, Uhr, Zahnrad, Diamant, Gitarre, Regenschirm, Osterei, Nikolausstiefel, Hund, Fuchs, Schaf, Raupe, Ahornblatt, Flamme, Mandala.
+- SVG-Import und «Bild / Logo → Kontur» gab es schon (Zeichnen-Reiter und «Datei / Bild importieren»).
 
 ## Neu in 4.22.0
 - Gesten für Touchscreen (Tablet/Smartphone) im Zeichnen-Reiter: Doppeltipp auf leere Fläche = alles zeigen; Zwei-Finger-Tipp = Rückgängig; Drei-Finger-Tipp = Wiederholen; langes Drücken = Menü (wie Rechtsklick). Zwei Finger zoomen und schieben wie bisher. Bei Touch sind die Anfasser und die Trefferfläche grösser. Ein Hinweis unter der Zeichenfläche erscheint beim ersten Berühren.

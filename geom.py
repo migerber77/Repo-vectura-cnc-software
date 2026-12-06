@@ -269,48 +269,78 @@ def corners(pts, r, mode="round"):
     return [list(p) for p in clean(out)]
 
 
+def _ring0(pts):
+    c = clean(pts)
+    if len(c) < 3 or abs(area(c)) < 1e-9:
+        return None
+    return c if area(c) > 0 else c[::-1]
+
+
+def _pieces(h, other_outer, other_holes):
+    """Teile des Lochs h, die nach dem Verschmelzen mit der anderen Form (Aussenkontur + Löcher) leer bleiben."""
+    out = []
+    try:
+        for r in boolean(h, other_outer, "diff"):
+            if not r["hole"]:
+                out.append([tuple(q) for q in r["pts"]])
+    except ValueError:
+        out.append(h)
+    for oh in other_holes:
+        try:
+            for r in boolean(h, oh, "inter"):
+                if not r["hole"]:
+                    out.append([tuple(q) for q in r["pts"]])
+        except ValueError:
+            pass
+    return out
+
+
 def union_all(polys):
-    """Vereinigt viele geschlossene Formen. Rückgabe: Liste {pts, hole}."""
-    pool = []
-    for p in polys:
-        c = clean(p)
-        if len(c) >= 3 and abs(area(c)) > 1e-9:
-            pool.append(c if area(c) > 0 else c[::-1])
-    if len(pool) < 1:
+    """Vereinigt viele geschlossene Formen (jede ggf. mit Löchern: {"pts", "holes"}). Rückgabe: Liste {pts, hole}."""
+    pool = []                                                # Einträge: [Aussenring, [Löcher]]
+    for e in polys:
+        pts = e.get("pts") if isinstance(e, dict) else e
+        r = _ring0(pts or [])
+        if r is None:
+            continue
+        hs = [h for h in (_ring0(x) for x in (e.get("holes") or [])) if h] if isinstance(e, dict) else []
+        pool.append([r, hs])
+    if not pool:
         raise ValueError("Zu wenige Formen")
-    orig = [list(p) for p in pool]
     bbs = lambda r: (min(x for x, _ in r), min(y for _, y in r), max(x for x, _ in r), max(y for _, y in r))
-    holes = []
     again = True
     while again and len(pool) > 1:
         again = False
         for i in range(len(pool)):
-            bi = bbs(pool[i])
+            bi = bbs(pool[i][0])
             for j in range(i + 1, len(pool)):
-                bj = bbs(pool[j])
+                bj = bbs(pool[j][0])
                 if bi[2] < bj[0] - 1e-6 or bj[2] < bi[0] - 1e-6 or bi[3] < bj[1] - 1e-6 or bj[3] < bi[1] - 1e-6:
                     continue
+                A, B = pool[i], pool[j]
                 try:
-                    res = boolean(pool[i], pool[j], "union")
+                    res = boolean(A[0], B[0], "union")
                 except ValueError:
                     continue
                 outs = [r for r in res if not r["hole"]]
-                if len(outs) == 1:
-                    holes += [r["pts"] for r in res if r["hole"]]
-                    pool[i] = [tuple(q) for q in outs[0]["pts"]]
-                    del pool[j]
-                    again = True
-                    break
+                if len(outs) != 1:
+                    continue
+                holes = [[tuple(q) for q in r["pts"]] for r in res if r["hole"]]
+                for h in A[1]:
+                    holes += _pieces(h, B[0], B[1])
+                for h in B[1]:
+                    holes += _pieces(h, A[0], A[1])
+                pool[i] = [[tuple(q) for q in outs[0]["pts"]], [h for h in (_ring0(x) for x in holes) if h]]
+                del pool[j]
+                again = True
+                break
             if again:
                 break
-    keep = []
-    for h in holes:                                          # Löcher, die eine spätere Form wieder zudeckt, entfallen
-        cx = sum(x for x, _ in h) / len(h)
-        cy = sum(y for _, y in h) / len(h)
-        if inside((cx, cy), h) and any(inside((cx, cy), o) for o in orig):
-            continue
-        keep.append(h)
-    return [{"pts": [list(q) for q in r], "hole": False} for r in pool] + [{"pts": [list(q) for q in h], "hole": True} for h in keep]
+    out = []
+    for r, hs in pool:
+        out.append({"pts": [list(q) for q in r], "hole": False})
+        out += [{"pts": [list(q) for q in h], "hole": True} for h in hs]
+    return out
 
 
 def run(req):

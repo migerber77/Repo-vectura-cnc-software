@@ -348,6 +348,77 @@ def taper_layers(s, op, depth, pass_d, tool_r, label, warnings):
     return layers or None
 
 
+def zone_poly(z):
+    """Fräsbereich als konvexes Polygon (gegen den Uhrzeigersinn) oder None."""
+    try:
+        if z.get("kind") == "circle":
+            r = float(z["w"]) / 2.0
+            n = 96
+            return [(float(z["x"]) + r * math.cos(2 * math.pi * i / n), float(z["y"]) + r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+        if z.get("kind") == "rect":
+            x, y, w, h = float(z["x"]), float(z["y"]), float(z["w"]), float(z["h"])
+            return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+    except (KeyError, TypeError, ValueError, AttributeError):
+        pass
+    return None
+
+
+def _clip_seg(a, b, poly):
+    """Strecke a-b gegen konvexes CCW-Polygon: (t0, t1) oder None (Cyrus-Beck)."""
+    t0, t1 = 0.0, 1.0
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    n = len(poly)
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        ex, ey = q[0] - p[0], q[1] - p[1]
+        num_ = ex * (a[1] - p[1]) - ey * (a[0] - p[0])      # >= 0: innen
+        den = ex * dy - ey * dx
+        if abs(den) < 1e-12:
+            if num_ < -1e-9:
+                return None
+            continue
+        t = -num_ / den
+        if den > 0:
+            t0 = max(t0, t)
+        else:
+            t1 = min(t1, t)
+        if t0 > t1:
+            return None
+    return t0, t1
+
+
+def clip_paths(paths, poly):
+    """Schneidet Bahnen am Fräsbereich ab; Teile ausserhalb entfallen."""
+    out = []
+    for q in paths:
+        pts = q["pts"]
+        if all(_clip_seg(pts[i], pts[i], poly) for i in range(len(pts))) and all(_clip_seg(pts[i], pts[i + 1], poly) == (0.0, 1.0) for i in range(len(pts) - 1)):
+            out.append(q)
+            continue
+        cur = []
+        for i in range(len(pts) - 1):
+            r = _clip_seg(pts[i], pts[i + 1], poly)
+            if r is None:
+                if len(cur) > 1:
+                    out.append(dict(q, pts=cur, closed=False))
+                cur = []
+                continue
+            a, b = pts[i], pts[i + 1]
+            pa = (a[0] + (b[0] - a[0]) * r[0], a[1] + (b[1] - a[1]) * r[0])
+            pb = (a[0] + (b[0] - a[0]) * r[1], a[1] + (b[1] - a[1]) * r[1])
+            if not cur or r[0] > 1e-9:
+                if len(cur) > 1:
+                    out.append(dict(q, pts=cur, closed=False))
+                cur = [pa]
+            cur.append(pb)
+            if r[1] < 1 - 1e-9:
+                out.append(dict(q, pts=cur, closed=False))
+                cur = []
+        if len(cur) > 1:
+            out.append(dict(q, pts=cur, closed=False))
+    return out
+
+
 def generate(params, p, warnings):
     shapes = params.get("shapes")
     if not isinstance(shapes, list) or not shapes:
@@ -358,12 +429,38 @@ def generate(params, p, warnings):
     tool_d = p.f("tool_dia", 0.3, 0.01, 50)
     tool_r = 0.0 if laser else tool_d / 2.0
     default_depth = p.f("depth", 0.3, 0.001, 100)
+    tools = params.get("tools") if isinstance(params.get("tools"), dict) else {}
+
+    def tool_of(s_):
+        t_ = tools.get(str(s_.get("tool_id"))) if isinstance(s_, dict) and s_.get("tool_id") is not None else None
+        if not isinstance(t_, dict) or laser:
+            return None, tool_d, tool_r, {}
+        try:
+            d_ = max(0.01, min(50.0, float(t_.get("tool_dia"))))
+        except (TypeError, ValueError):
+            return None, tool_d, tool_r, {}
+        ov = {"tool_dia": d_}
+        for k_, lo_, hi_ in (("feed", 1, 20000), ("plunge", 1, 20000), ("spindle", 0, 100000), ("pass_depth", 0.01, 100), ("stepover", 5, 100)):
+            try:
+                if t_.get(k_) is not None:
+                    ov[k_] = max(lo_, min(hi_, float(t_[k_])))
+            except (TypeError, ValueError):
+                pass
+        if t_.get("tool_shape") in ("flat", "ball", "vbit"):
+            ov["tool_shape"] = t_["tool_shape"]
+            if t_.get("tool_angle") is not None:
+                try:
+                    ov["tool_angle"] = float(t_["tool_angle"])
+                except (TypeError, ValueError):
+                    pass
+        return str(s_.get("tool_id")), d_, d_ / 2.0, dict(ov, _name=str(t_.get("name") or "Werkzeug"))
     tasks = []
     layered = {}
     fields = {}
     for i, s in enumerate(shapes):
         if not isinstance(s, dict):
             continue
+        _tid, tool_d_i, tool_r_i, _ov = tool_of(s)
         if s.get("type") == "solid":
             if s.get("op") == "none":
                 continue
@@ -371,7 +468,7 @@ def generate(params, p, warnings):
                 warnings.append("Form %d: 3D-Formen gehen nur mit Fräser, übersprungen." % (i + 1))
                 continue
             try:
-                fld = relief.solid_field(s, tool_d, tool_r)
+                fld = relief.solid_field(s, tool_d_i, tool_r_i)
             except (cam.CamError, KeyError, TypeError, ValueError) as e:
                 warnings.append("Form %d: %s" % (i + 1, e))
                 continue
@@ -381,7 +478,7 @@ def generate(params, p, warnings):
             tasks.append((PRIO["relief"], i, "relief", float(-H_.min()) or 0.001, [{"pts": rect, "closed": True}]))
             continue
         try:
-            op, paths = build(s, tool_r, laser, warnings, i)
+            op, paths = build(s, tool_r_i, laser, warnings, i)
             depth = num(s, "depth", default_depth, 0.001, 100)
         except cam.CamError as e:
             warnings.append("Form %d: %s" % (i + 1, e))
@@ -397,7 +494,7 @@ def generate(params, p, warnings):
                 fw = num(s, "fase", 0, 0.01, 50)
                 side = s.get("fase_side") if s.get("fase_side") in ("in", "out") else ("in" if op == "outside" else "out")
                 try:
-                    fl = relief.chamfer_field(pts_, fw, num(s, "fase_depth", fw, 0.01, 50), side, tool_d, tool_r)
+                    fl = relief.chamfer_field(pts_, fw, num(s, "fase_depth", fw, 0.01, 50), side, tool_d_i, tool_r_i)
                 except (cam.CamError, ValueError) as e:
                     warnings.append("Form %d: %s" % (i + 1, e))
                     fl = None
@@ -409,22 +506,62 @@ def generate(params, p, warnings):
                     tasks.append((PRIO["relief"], j_, "relief", float(-Ha.min()) or 0.001, [{"pts": rect, "closed": True}]))
         if paths and op != "none":
             if op in ("pocket", "inside", "outside") and not laser and isinstance(s, dict) and num(s, "taper", 0, 0, 60) > 0.05:
-                lay = taper_layers(s, op, depth, p.f("pass_depth", depth, 0.01, 100), tool_r, "Form %d" % (i + 1), warnings)
+                lay = taper_layers(s, op, depth, p.f("pass_depth", depth, 0.01, 100), tool_r_i, "Form %d" % (i + 1), warnings)
                 if lay:
                     layered[i] = lay
             tasks.append((PRIO[op], i, op, depth, paths))
+    zp = zone_poly(params.get("clip") or {}) if params.get("clip") else None
+    if zp and not laser:
+        nt = []
+        for t in tasks:
+            if t[2] in ("on", "inside", "outside") and t[2] != "relief":
+                np_ = clip_paths(t[4], zp)
+                if not np_:
+                    warnings.append("Form %d liegt ganz ausserhalb des Fräsbereichs und wird nicht gefräst." % (t[1] + 1))
+                    continue
+                nt.append((t[0], t[1], t[2], t[3], np_))
+            elif t[2] == "drill":
+                x, y = t[4][0]["pts"][0]
+                if _clip_seg((x, y), (x, y), zp):
+                    nt.append(t)
+            else:
+                nt.append(t)
+        tasks = nt
     if not tasks:
         raise CamError("Nichts zu fräsen: Bei allen Formen ist die Bearbeitung »keine« oder sie sind ungültig." + ((" " + " ".join(warnings)) if warnings else ""))
     xs = [x for t in tasks for q in t[4] for x, _ in q["pts"]]
     ys = [y for t in tasks for q in t[4] for _, y in q["pts"]]
     if min(xs) < -0.01 or min(ys) < -0.01:
         warnings.append("Teile liegen ausserhalb des Arbeitsbereichs (negative Koordinaten). Nullpunkt prüfen.")
-    gb = GB(p, "Zeichnung (%d Formen)" % len(tasks))
-    tasks.sort(key=lambda t: (t[0], t[1]))
-    base = dict(p.d)
+    tid_of = lambda t: tool_of(shapes[t[1] % 100000])[0]
+    first_idx, min_prio = {}, {}
+    for t in tasks:
+        k_ = tid_of(t)
+        first_idx.setdefault(k_, t[1])
+        min_prio[k_] = min(min_prio.get(k_, 99), t[0])
+    tasks.sort(key=lambda t: (min_prio[tid_of(t)], first_idx[tid_of(t)], t[0], t[1]))
+    cur_tid = tid_of(tasks[0])
+    ov0 = tool_of(shapes[tasks[0][1] % 100000])[3]
+    if ov0:
+        tool_d, tool_r = ov0["tool_dia"], ov0["tool_dia"] / 2.0
+    gb = GB(P(dict(p.d, **{k: v for k, v in ov0.items() if k != "_name"})) if ov0 else p, "Zeichnung (%d Formen)" % len(tasks))
+    base = dict(p.d, **{k: v for k, v in ov0.items() if k != "_name"})
     i = 0
     while i < len(tasks):
         prio, _, op, depth, _ = tasks[i]
+        tid_i, td_i, tr_i, ov_i = tool_of(shapes[tasks[i][1] % 100000])
+        if tid_i != cur_tid:                                 # Werkzeugwechsel: Fräser aus, Pause, danach Z neu nullen
+            if ov_i:
+                new = {k: v for k, v in ov_i.items() if k != "_name"}
+                nm = ov_i["_name"]
+            else:
+                new = {k: p.d[k] for k in ("tool_dia", "feed", "plunge", "spindle", "pass_depth", "stepover", "tool_shape", "tool_angle") if k in p.d}
+                new.setdefault("tool_dia", p.f("tool_dia", 0.3, 0.01, 50))
+                nm = "Standard-Werkzeug"
+            base.update(new)
+            tool_d = float(base.get("tool_dia", tool_d)); tool_r = tool_d / 2.0
+            gb.tool_change(nm, P(dict(base)))
+            cur_tid = tid_i
         if op == "relief":
             x0_, y0_, res_, H_ = fields[tasks[i][1]]
             idx_ = tasks[i][1] % 100000

@@ -92,6 +92,7 @@ function renderCatalog() {
 (function () { const sel = $('#t_type'); if (!sel) return; Object.keys(TYPE_NAME).forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = TYPE_NAME[k]; sel.appendChild(o); }); })();
 
 // ------------------------------------------------------------ Werkstatt
+C.getShopTools = () => shop.tools || [];
 async function loadShop() {
   try { shop = await C.api('GET', 'shop'); } catch (e) { return; }
   renderShop(); renderCatalog(); fillLibSelects();

@@ -149,6 +149,23 @@ def text_style_tests():
         r = shapes.generate({"shapes": [{"type": "rect", "x": 50, "y": 40, "w": 20, "h": 10, "op": "on", "depth": 0.3}]}, _cam.P({"softstart": ss, "tool_dia": 1, "depth": 0.3, "safe_z": 3, "feed": 300, "plunge": 100, "pass_depth": 0.3, "spindle": 1000}), [])
         return [l for l in r.splitlines() if l.startswith("M3")]
     check("G-Code: Sanftanlauf in 5 Stufen bis zur Solldrehzahl", spin(4) == ["M3 S200", "M3 S400", "M3 S600", "M3 S800", "M3 S1000"] and spin(0) == ["M3 S1000"])
+    def pz(v):
+        r = shapes.generate({"shapes": [{"type": "rect", "x": 50, "y": 40, "w": 20, "h": 10, "op": "on", "depth": 0.3}]}, _cam.P({"pause_first": v, "tool_dia": 1, "depth": 0.3, "safe_z": 3, "feed": 300, "plunge": 100, "pass_depth": 0.3, "spindle": 1000}), [])
+        return r.splitlines()
+    pl = pz(1); i0 = pl.index("M0") if "M0" in pl else -1
+    check("G-Code: Sicherheits-Pause (M0) genau einmal, vor dem ersten Eintauchen", pl.count("M0") == 1 and i0 > 0 and pl[i0 - 2] == "G0 Z0.5" and pl[i0 + 1].startswith("G1 Z") and "M0" not in pz(0))
+    def clipq(c):
+        r = shapes.generate({"shapes": [{"type": "line", "pts": [[-5, 5], [15, 5]], "op": "on", "depth": 0.3}], "clip": c}, _cam.P({"tool_dia": 1, "depth": 0.3, "safe_z": 3, "feed": 300, "plunge": 100, "pass_depth": 0.3, "spindle": 1000}), [])
+        xs = [float(w[1:]) for l in r.splitlines() if l.startswith("G1 X") for w in l.split() if w.startswith("X")]
+        return min(xs), max(xs)
+    check("Gravur am Fräsbereichsrand abschneiden (X 0…10 statt −5…15)", clipq({"kind": "rect", "x": 0, "y": 0, "w": 10, "h": 10}) == (0.0, 10.0) and clipq(None)[0] < -4)
+    def tcg():
+        shp = [{"type": "rect", "x": 10, "y": 10, "w": 20, "h": 10, "op": "on", "depth": 0.2, "tool_id": "v1"}, {"type": "rect", "x": 50, "y": 10, "w": 20, "h": 20, "op": "outside", "depth": 1}]
+        tl = {"v1": {"name": "V-Stichel 30", "tool_dia": 0.3, "feed": 150, "plunge": 50, "spindle": 12000, "pass_depth": 0.2}}
+        return shapes.generate({"shapes": shp, "tools": tl}, _cam.P({"tool_dia": 3, "depth": 1, "safe_z": 3, "feed": 400, "plunge": 100, "pass_depth": 0.5, "spindle": 8000, "pause_first": 1}), []).splitlines()
+    tc = tcg()
+    check("Werkzeugwechsel: Stichel zuerst (S12000), dann M5, Meldung, M0, Standardwerkzeug (S8000)",
+          tc.count("M5") == 2 and sum(1 for l in tc if l.startswith("(MSG,Werkzeugwechsel")) == 1 and "M3 S12000" in tc and "M3 S8000" in tc and tc.index("M3 S12000") < tc.index("M3 S8000") and tc.count("M0") == 3)
     a, b2 = ext(), ext(rot=90)
     check("Text: Drehung 90° tauscht Breite und Höhe", abs(a[0] - b2[1]) < 0.2 and abs(a[1] - b2[0]) < 0.2)
 
@@ -224,6 +241,11 @@ def geom_tests():
     ring = geom.union_all([cc(10, 0, 6), cc(0, 10, 6), cc(-10, 0, 6), cc(0, -10, 6), cc(10, 10, 6), cc(-10, 10, 6), cc(10, -10, 6), cc(-10, -10, 6)])
     check(sum(1 for q in ring if q["hole"]) == 1 and sum(1 for q in ring if not q["hole"]) == 1, "Kreisring aus 8 Kreisen: Aussenkontur + 1 Loch")
     check(len(geom.union_all([sq(0, 0, 5, 5), sq(20, 20, 5, 5)])) == 2, "Getrennte Formen bleiben getrennt")
+    letter = {"pts": sq(0, 0, 20, 20), "holes": [sq(5, 5, 10, 10)]}
+    lu = geom.union_all([letter, sq(3, 3, 14, 14)])
+    check("Verschmelzen mit Loch: Loch wird von Überlappung gedeckt (Fläche 400)", len(lu) == 1 and abs(tot(lu) - 400) < 1e-3)
+    lb = geom.union_all([letter, sq(-5, 8, 15, 4)])
+    check("Verschmelzen mit Loch: Balken teilt das Loch (Fläche 340)", abs(tot(lb) - 340) < 1e-3)
     check(len(geom.run({"op": "unionall", "polys": [sq(0, 0, 4, 4), sq(2, 2, 4, 4)]})["rings"]) == 1, "unionall über run()")
     check(abs(geom.area(geom.corners(A, 2, "round")) - (100 - (4 - math.pi) * 4)) < 0.3, "Runden: Fläche stimmt")
     check(abs(geom.area(geom.offset(A, 1)) - (144 - (4 - math.pi))) < 0.1, "Versatz +1 mm")

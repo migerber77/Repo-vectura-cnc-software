@@ -355,3 +355,5 @@ img.logo{object-fit:contain}
 .fxs{width:100%;max-width:150px;height:auto;margin-top:2px}
 .fxgrp{min-width:0}.fxi input{flex:1 1 0;width:0;min-width:0}.fxc{overflow:hidden}
 #dMtGrid{max-height:420px;overflow:auto}
+
+.foldh{cursor:pointer;user-select:none}.foldh::after{content:'▾';float:right;opacity:.6}.card.folded>.foldh::after{content:'▸'}.card.folded>:not(h3){display:none!important}

@@ -40,7 +40,7 @@ const TOOLHINT = {
   polyline: 'Punkte antippen (offene Linie). Fertig: Doppelklick, Enter oder Knopf »Fertig«.',
   text: 'Antippen, wo der Text beginnen soll (Grundlinie links).', drill: 'Antippen: Bohrung setzen.'
 };
-const SETTINGS_KEYS = ['tool', 'tool_dia', 'depth', 'pass_depth', 'feed', 'plunge', 'safe_z', 'spindle', 'stepover', 'power', 'passes', 'tabs', 'tab_width', 'tab_height', 'ramp', 'tool_shape', 'tool_angle', 'end_pos', 'softstart'];
+const SETTINGS_KEYS = ['tool', 'tool_dia', 'depth', 'pass_depth', 'feed', 'plunge', 'safe_z', 'spindle', 'stepover', 'power', 'passes', 'tabs', 'tab_width', 'tab_height', 'ramp', 'tool_shape', 'tool_angle', 'end_pos', 'softstart', 'pause_first'];
 
 const D = {
   shapes: [], sel: -1, tool: 'select', snap: 1,
@@ -369,6 +369,7 @@ function redraw() {
   if (SL.length > 1) {
     const b = listBox(SL), q = RC(b[0], b[1], b[2] - b[0], b[3] - b[1]);
     ctx.save(); ctx.strokeStyle = '#3b9eff'; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]); ctx.strokeRect(q[0] - 4, q[1] - 4, q[2] + 8, q[3] + 8); ctx.setLineDash([]);
+    [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].forEach(([hx, hy]) => { const hq = D.touch ? 9 : 5; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.rect(X(hx) - hq, Y(hy) - hq, 2 * hq, 2 * hq); ctx.fill(); ctx.stroke(); });
     ctx.fillStyle = '#3b9eff'; ctx.font = '11px sans-serif'; ctx.fillText(SL.length + ' Formen' + (SL.every(o => o.grp && o.grp === SL[0].grp) ? ' (Gruppe)' : ''), q[0] - 4, q[1] - 8); ctx.restore();
   }
   if (D.drag && D.drag.mode === 'marquee') {
@@ -1022,7 +1023,27 @@ const MOT = [
   ['marienkaefer', 'Marienkäfer', [0, 0, 100, 100], [['+', ['c', 50, 42, 38]], ['+', ['e', 50, 84, 18, 12, 0]], ['-', ['c', 34, 50, 6]], ['-', ['c', 66, 50, 6]], ['-', ['c', 40, 26, 5]], ['-', ['c', 60, 26, 5]]], [[[50, 80], [50, 6]], [[42, 94], [34, 100]], [[58, 94], [66, 100]]]],
   ['biene', 'Biene', [0, 0, 100, 100], [['+', ['e', 50, 38, 28, 22, 0]], ['+', ['e', 50, 66, 14, 12, 0]], ['+', ['e', 36, 80, 10, 18, 25]], ['+', ['e', 64, 80, 10, 18, -25]], ['+', ['p', [[78, 38], [96, 38], [78, 32]]]]], [[[40, 18], [40, 58]], [[52, 16], [52, 60]], [[64, 20], [64, 56]]]],
   ['kaktus', 'Kaktus', [0, 0, 100, 100], [['+', ['r', 50, 6, 44, 12, 0]], ['+', ['r', 50, 48, 22, 76, 0]], ['+', ['c', 50, 86, 11]], ['+', ['r', 26, 52, 22, 9, 0]], ['+', ['r', 20, 62, 9, 28, 0]], ['+', ['c', 20, 76, 4.5]], ['+', ['r', 74, 40, 22, 9, 0]], ['+', ['r', 80, 52, 9, 28, 0]], ['+', ['c', 80, 66, 4.5]]]],
-  ['sonnenblume', 'Sonnenblume', [0, 0, 100, 100], [].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => ['+', ['e', 50 + 34 * Math.cos(i * Math.PI / 6), 50 + 34 * Math.sin(i * Math.PI / 6), 16, 8, i * 30]]), [['+', ['c', 50, 50, 24]], ['-', ['c', 50, 50, 17]]])]
+  ['sonnenblume', 'Sonnenblume', [0, 0, 100, 100], [].concat([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => ['+', ['e', 50 + 34 * Math.cos(i * Math.PI / 6), 50 + 34 * Math.sin(i * Math.PI / 6), 16, 8, i * 30]]), [['+', ['c', 50, 50, 24]], ['-', ['c', 50, 50, 17]]])],
+  ['ente', 'Ente', [0, 20, 100, 90], [['+', ['e', 45, 38, 34, 22, 0]], ['+', ['p', [[8, 42], [0, 62], [24, 48]]]], ['+', ['c', 70, 66, 17]], ['+', ['p', [[84, 70], [100, 62], [84, 57]]]], ['-', ['c', 75, 70, 3]], ['-', ['e', 44, 36, 20, 10, 10]], ['+', ['e', 44, 36, 14, 5.5, 10]]]],
+  ['schildkroete', 'Schildkröte', [0, 15, 100, 85], [['+', ['e', 48, 48, 34, 24, 0]], ['+', ['c', 88, 52, 11]], ['+', ['e', 28, 22, 9, 6, -30]], ['+', ['e', 66, 22, 9, 6, 30]], ['+', ['e', 28, 74, 9, 6, 30]], ['+', ['e', 66, 74, 9, 6, -30]], ['+', ['p', [[16, 46], [2, 48], [16, 52]]]], ['-', ['s', 6, 48, 48, 13, 13, 0]], ['-', ['c', 92, 56, 2.2]]]],
+  ['wal', 'Wal', [0, 5, 100, 90], [['+', ['e', 44, 38, 40, 22, 0]], ['+', ['p', [[76, 40], [98, 66], [94, 40], [98, 14], [76, 34]]]], ['-', ['c', 18, 44, 2.6]], ['+', ['p', [[26, 58], [30, 76], [22, 76]]]], ['+', ['c', 26, 82, 4]], ['+', ['c', 17, 84, 3]], ['+', ['c', 35, 84, 3]]]],
+  ['tulpe', 'Tulpe', [0, 0, 100, 85], [['+', ['p', [[30, 50], [30, 78], [40, 64], [50, 82], [60, 64], [70, 78], [70, 50], [60, 38], [40, 38]]]], ['+', ['r', 50, 22, 6, 40, 0]], ['+', ['e', 32, 20, 16, 6, 40]], ['+', ['e', 68, 20, 16, 6, -40]]]],
+  ['burg', 'Burg', [0, 0, 100, 90], [['+', ['r', 50, 38, 70, 56, 0]], ['+', ['r', 21, 72, 12, 14, 0]], ['+', ['r', 40, 72, 12, 14, 0]], ['+', ['r', 60, 72, 12, 14, 0]], ['+', ['r', 79, 72, 12, 14, 0]], ['-', ['p', [[42, 10], [42, 30], [50, 38], [58, 30], [58, 10]]]], ['-', ['r', 28, 50, 7, 12, 0]], ['-', ['r', 72, 50, 7, 12, 0]], ['-', ['r', 50, 58, 7, 12, 0]]]],
+  ['leuchtturm', 'Leuchtturm', [0, 0, 100, 100], [['+', ['p', [[34, 8], [66, 8], [58, 70], [42, 70]]]], ['+', ['r', 50, 74, 34, 6, 0]], ['+', ['r', 50, 84, 18, 12, 0]], ['+', ['p', [[38, 90], [50, 100], [62, 90]]]], ['+', ['r', 50, 5, 64, 6, 0]], ['-', ['r', 50, 46, 6, 9, 0]], ['-', ['r', 50, 26, 7, 9, 0]], ['-', ['c', 50, 84, 3.5]]]],
+  ['uhr', 'Uhr', [0, 0, 100, 100], [].concat([['+', ['c', 50, 50, 46]], ['-', ['c', 50, 50, 40]], ['+', ['r', 50, 60, 4, 22, 0]], ['+', ['r', 58, 50, 22, 4, 0]], ['+', ['c', 50, 50, 5]]], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => ['+', ['r', 50 + 32 * Math.cos(i * Math.PI / 6), 50 + 32 * Math.sin(i * Math.PI / 6), 3, 7, i * 30 + 90]]))],
+  ['zahnrad', 'Zahnrad', [0, 0, 100, 100], [['+', ['s', 12, 50, 50, 49, 39, 0]], ['-', ['c', 50, 50, 16]], ['-', ['c', 50, 74, 6]], ['-', ['c', 50, 26, 6]], ['-', ['c', 74, 50, 6]], ['-', ['c', 26, 50, 6]]]],
+  ['diamant', 'Diamant', [0, 0, 100, 80], [['+', ['p', [[20, 80], [80, 80], [100, 58], [50, 0], [0, 58]]]]], [[[0, 58], [100, 58]], [[20, 80], [34, 58], [50, 0], [66, 58], [80, 80]], [[34, 58], [50, 80], [66, 58]]]],
+  ['gitarre', 'Gitarre', [0, 0, 100, 100], [['+', ['c', 36, 36, 24]], ['+', ['c', 30, 60, 17]], ['+', ['r', 33, 48, 30, 26, 0]], ['-', ['c', 34, 42, 8]], ['+', ['r', 66, 66, 52, 7, 45]], ['+', ['p', [[84, 84], [96, 96], [100, 88], [92, 80]]]]]],
+  ['regenschirm', 'Regenschirm', [0, 0, 100, 100], [['+', ['c', 50, 56, 46]], ['-', ['r', 50, 26, 110, 60, 0]], ['+', ['r', 50, 36, 5, 72, 0]], ['+', ['c', 40, 10, 10]], ['-', ['c', 40, 10, 5]], ['-', ['c', 27, 56, 7]], ['-', ['c', 50, 56, 7]], ['-', ['c', 73, 56, 7]]]],
+  ['osterei', 'Osterei', [0, 0, 100, 100], [['+', ['e', 50, 42, 34, 40, 0]], ['+', ['e', 50, 66, 28, 30, 0]], ['-', ['r', 50, 42, 100, 5, 0]], ['-', ['s', 6, 50, 62, 9, 9, 0]], ['-', ['c', 32, 28, 4]], ['-', ['c', 68, 28, 4]], ['-', ['c', 50, 22, 4]]]],
+  ['stiefel', 'Nikolausstiefel', [0, 0, 100, 100], [['+', ['p', [[30, 100], [62, 100], [62, 42], [92, 24], [92, 4], [26, 4], [26, 20], [30, 30]]]], ['-', ['r', 46, 90, 26, 4, 0]], ['+', ['r', 46, 94, 38, 10, 0]]]],
+  ['hund', 'Hund', [0, 0, 100, 100], [['+', ['c', 50, 52, 30]], ['+', ['e', 20, 52, 11, 26, 14]], ['+', ['e', 80, 52, 11, 26, -14]], ['+', ['e', 50, 32, 16, 12, 0]], ['-', ['c', 38, 58, 4.5]], ['-', ['c', 62, 58, 4.5]], ['+', ['e', 50, 40, 7, 5, 0]], ['-', ['p', [[50, 34], [50, 26]]]]]],
+  ['fuchs', 'Fuchs', [0, 0, 100, 100], [['+', ['p', [[10, 100], [38, 78], [62, 78], [90, 100], [84, 52], [50, 4], [16, 52]]]], ['-', ['e', 36, 56, 5, 7, 20]], ['-', ['e', 64, 56, 5, 7, -20]], ['+', ['c', 50, 12, 5]]]],
+  ['schaf', 'Schaf', [0, 0, 100, 85], [['+', ['c', 30, 52, 18]], ['+', ['c', 48, 60, 20]], ['+', ['c', 66, 52, 18]], ['+', ['c', 48, 40, 20]], ['+', ['e', 88, 50, 10, 13, 0]], ['+', ['r', 32, 20, 6, 24, 0]], ['+', ['r', 62, 20, 6, 24, 0]], ['-', ['c', 90, 54, 2.2]]]],
+  ['raupe', 'Raupe', [0, 20, 100, 80], [].concat([0, 1, 2, 3, 4].map(i => ['+', ['c', 14 + i * 18, 40 + (i % 2) * 8, 12]]), [['+', ['c', 88, 52, 14]], ['-', ['c', 92, 56, 2.5]], ['-', ['c', 82, 56, 2.5]], ['+', ['r', 84, 72, 2.5, 12, 15]], ['+', ['r', 94, 72, 2.5, 12, -15]]])],
+  ['ahorn', 'Ahornblatt', [0, 0, 100, 100], [['+', ['p', [[50, 100], [58, 76], [74, 82], [70, 58], [94, 66], [82, 46], [100, 36], [74, 30], [78, 12], [58, 22], [54, 8], [54, 0], [46, 0], [46, 8], [42, 22], [22, 12], [26, 30], [0, 36], [18, 46], [6, 66], [30, 58], [26, 82], [42, 76]]]]]],
+  ['flamme', 'Flamme', [0, 0, 100, 100], [['+', ['c', 50, 34, 30]], ['+', ['p', [[24, 44], [32, 80], [44, 100], [46, 70], [58, 82], [72, 52], [76, 44]]]], ['-', ['c', 50, 30, 14]], ['+', ['c', 50, 26, 8]]]],
+  ['mandala', 'Mandala', [0, 0, 100, 100], [].concat([0, 1, 2, 3, 4, 5, 6, 7].map(i => ['+', ['e', 50 + 30 * Math.cos(i * Math.PI / 4), 50 + 30 * Math.sin(i * Math.PI / 4), 16, 6, i * 45]]), [['+', ['c', 50, 50, 16]], ['-', ['c', 50, 50, 10]], ['+', ['c', 50, 50, 4]]])]
 ];
 const MOT_CACHE = {};
 function motField(ops, x, y) {
@@ -1231,11 +1252,13 @@ function zoneUi() {
   $('#zHW').classList.toggle('hidden', kind !== 'circle' ? false : true);
   $('#zL1').textContent = kind === 'circle' ? 'Mitte X' : 'X links'; $('#zL2').textContent = kind === 'circle' ? 'Mitte Y' : 'Y unten'; $('#zL3').textContent = kind === 'circle' ? 'Ø' : 'Breite';
   ['zFromSel', 'zCenter', 'zCut', 'zFit'].forEach(id => $('#' + id).disabled = !kind && id !== 'zFromSel' && id !== 'zCenter');
+  $('#zClip').checked = !!(z && z.clip);
   if (kind) { $('#zT').value = z.t || ''; $('#zX').value = r3(z.x); $('#zY').value = r3(z.y); $('#zW').value = r3(z.w); if (kind === 'rect') $('#zH').value = r3(z.h); }
   const o = outOfZone();
   $('#zInfo').textContent = !kind ? '' : (o.length ? o.length + ' Form(en) liegen ausserhalb des Fräsbereichs (rot gestrichelt).' : (D.shapes.length ? 'Alle Formen liegen im Fräsbereich.' : ''));
 }
 function zoneSet(z) { D.zone = z; zoneUi(); C.store('cnc-draw-zone', z); redraw(); }
+$('#zClip').onchange = () => { const z = D.zone; if (!z) return; zoneSet(Object.assign({}, z, { clip: $('#zClip').checked })); if ($('#zClip').checked) C.toast('Gravur wird am Rand des Fräsbereichs abgeschnitten (nur Linien-Bearbeitungen, keine Flächen)'); };
 $('#zKind').onchange = () => {
   const k = $('#zKind').value, m = mach();
   if (!k) return zoneSet(null);
@@ -1519,7 +1542,7 @@ async function boolOp(op) {
   pushUndo();
   const ia = D.shapes.indexOf(a), ib = D.shapes.indexOf(b), kids = (a.uid ? kidIdx(a.uid) : []).filter(k => k !== ia && k !== ib).map(k => D.shapes[k]);
   let holes = 0;
-  const res = r.rings.map(g => { const o = newPoly(a, g.pts); if (g.hole) { o.op = 'inside'; holes++; } return o; });
+  const res = r.rings.map(g => { const o = newPoly(a, g.pts); if (g.hole) { o.op = 'inside'; o.hole = true; holes++; } return o; });
   const first = res.find((o, n) => !r.rings[n].hole) || res[0]; first.uid = newUid();
   res.forEach(o => { if (o !== first) o.parent = first.uid; });
   kids.forEach(k => { k.parent = first.uid; });
@@ -1682,8 +1705,13 @@ function renderProps() {
   if (SLm.length > 1) {
     const grouped = SLm.every(o => o.grp && o.grp === SLm[0].grp);
     box.innerHTML = '<div class="small"><b>' + SLm.length + ' Formen gewählt</b>' + (grouped ? ' (Gruppe)' : '') + '</div><div class="small muted">Verschieben: eine der Formen ziehen. «Gruppieren» hält sie dauerhaft zusammen, «Verschmelzen» macht daraus eine einzige Form (nur Rechtecke, Kreise, Polygone).</div>' +
-      '<div class="row wrap" style="gap:6px;margin-top:6px"><button type="button" data-mg="group">Gruppieren</button><button type="button" data-mg="ungroup">Gruppe lösen</button><button type="button" data-mg="merge" class="b-ok">Verschmelzen</button></div>';
+      '<div class="row wrap" style="gap:6px;margin-top:6px"><button type="button" data-mg="group">Gruppieren</button><button type="button" data-mg="ungroup">Gruppe lösen</button><button type="button" data-mg="merge" class="b-ok">Verschmelzen</button></div>' +
+      '<div class="row wrap" style="gap:6px;margin-top:6px;align-items:center"><label class="inl">Grösse % <input id="mgScale" type="number" value="100" min="1" max="1000" step="5" style="width:70px"></label><button type="button" data-mg="scale">Skalieren</button></div>' +
+      '<div class="row wrap" style="gap:6px;margin-top:6px;align-items:center"><label class="inl">Drehen ° <input id="mgRot" type="number" value="45" step="5" style="width:70px"></label><button type="button" data-mg="rot">Drehen</button><button type="button" data-mg="r90">90°</button><button type="button" data-mg="r180">180°</button><button type="button" data-mg="r270">270°</button></div>' +
+      '<div class="small muted" style="margin-top:4px">Skalieren/Drehen um die Mitte der Auswahl. Die vier Eckpunkte der Auswahl ziehen = Grösse ändern (Umschalt = frei verzerren).</div>';
     box.querySelector('[data-mg=group]').onclick = groupSel; box.querySelector('[data-mg=ungroup]').onclick = ungroupSel; box.querySelector('[data-mg=merge]').onclick = mergeSel;
+    box.querySelector('[data-mg=scale]').onclick = () => scaleSel(+$('#mgScale').value); box.querySelector('[data-mg=rot]').onclick = () => rotateSel(+$('#mgRot').value);
+    [90, 180, 270].forEach(a => { box.querySelector('[data-mg=r' + a + ']').onclick = () => rotateSel(a); });
     return;
   }
   if (!s) { box.innerHTML = '<div class="muted small">Keine Form ausgewählt. Wähle eine Form oder zeichne eine neue.</div>'; return; }
@@ -1772,6 +1800,18 @@ function renderProps() {
     OPS.forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
     sel.value = s.op || 'on'; l.appendChild(sel); g.appendChild(l);
   }
+  { const tl = (C.getShopTools && C.getShopTools()) || [];   // Werkzeug aus der Bibliothek für diese Form (Werkzeugwechsel im G-Code)
+    if (tl.length) {
+      const l = document.createElement('label'); l.textContent = 'Werkzeug'; l.title = 'Leer = Standard aus «Fräsen». Mit verschiedenen Werkzeugen gibt es im G-Code eine Pause zum Wechseln (danach Z neu nullen).';
+      const sel = document.createElement('select'); sel.dataset.k = 'tool_id';
+      [['', 'Standard (Einstellungen «Fräsen»)']].concat(tl.map(t => [String(t.id), t.name + ' (Ø ' + t.dia + ')'])).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); });
+      sel.value = s.tool_id != null && tl.some(t => String(t.id) === String(s.tool_id)) ? String(s.tool_id) : ''; l.appendChild(sel); g.appendChild(l);
+    } }
+  if (s.type === 'text') {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'full'; b.textContent = 'In Konturen umwandeln';
+    b.title = 'Aus dem Text werden Polygone (Buchstabenumrisse, Innenflächen als Loch). Dann lassen sie sich mit anderen Formen verschmelzen oder abziehen, der Text lässt sich danach aber nicht mehr als Text ändern.';
+    b.onclick = textToShapes; g.appendChild(b);
+  }
   if (s.type !== 'solid' && s.op === 'clear') { const ml = numInput('Freiräumen rundherum mm', 'margin', s.margin == null ? 5 : s.margin, 0.5); ml.title = 'So breit wird das Material rund um die Form bis auf die Tiefe abgetragen. Die Form bleibt stehen.'; g.appendChild(ml); }
   if (s.type === 'ellipse' && s.op === 'thread') {
     const pl = numInput('Steigung mm', 'pitch', s.pitch == null ? 1 : s.pitch, 0.05); pl.title = 'Gewindesteigung, z. B. M6 = 1.0, M8 = 1.25. Kreis-Ø = Nenn-Ø des Gewindes. Braucht einen Gewindefräser (Fräser-Ø im Menü einstellen). Innengewinde: Kernloch vorher bohren.'; g.appendChild(pl);
@@ -1850,6 +1890,7 @@ $('#dProps').addEventListener('change', ev => {
     } else s[k] = v;
   } else if (k === 'dir' && s.type === 'solid' && ['groove_round', 'groove_v'].includes(s.kind)) s[k] = el.value;
   else if (k === 'fase_side' && el.value === 'auto') delete s[k];
+  else if (k === 'tool_id' && !el.value) delete s[k];
   else s[k] = el.value;
   if (k === 'kind' && s.type === 'solid') { if (SOLID_DIR4.includes(s.kind)) s.dir = /^[xy][+-]$/.test(s.dir || '') ? s.dir : 'x+'; else if (SOLID_DIR2.includes(s.kind)) s.dir = (s.dir || 'x')[0]; else delete s.dir; }
   if (k === 'dir' && s.type === 'solid' && SOLID_DIR4.includes(s.kind) && el.value.length === 1) s.dir = el.value + '+';
@@ -1999,6 +2040,11 @@ cv.addEventListener('pointerdown', ev => {
       const h = handlesOf(s).find(h => Math.abs(X(h.x) - sp[0]) <= (D.touch ? 22 : 9) && Math.abs(Y(h.y) - sp[1]) <= (D.touch ? 22 : 9));
       if (h) { pushUndo(); D.drag = { mode: 'handle', id: h.id, orig: clone(s) }; return; }
     }
+    if (SL0.length > 1) {   // Eckpunkte der Mehrfachauswahl: Grösse ändern
+      const gb = listBox(SL0), hs = D.touch ? 22 : 10, cs = [[gb[0], gb[1], gb[2], gb[3]], [gb[2], gb[1], gb[0], gb[3]], [gb[2], gb[3], gb[0], gb[1]], [gb[0], gb[3], gb[2], gb[1]]];
+      const c = cs.find(q => Math.abs(X(q[0]) - sp[0]) <= hs && Math.abs(Y(q[1]) - sp[1]) <= hs);
+      if (c) { pushUndo(); D.drag = { mode: 'gscale', ax: c[2], ay: c[3], hx: c[0], hy: c[1], items: withKids(SL0).map(o => [o, clone(o)]) }; return; }
+    }
     let idx = -1;
     for (let i = D.shapes.length - 1; i >= 0; i--) if (!D.shapes[i].hidden && !D.shapes[i].locked && hit(D.shapes[i], raw, tol)) { idx = i; break; }
     if (idx >= 0) {
@@ -2059,6 +2105,14 @@ cv.addEventListener('pointermove', ev => {
   if (!dr) { if (D.poly || D.tool !== 'select') redraw(); return; }
   if (dr.mode === 'pan') { D.view.ox = dr.ox + sp[0] - dr.sx; D.view.oy = dr.oy + sp[1] - dr.sy; redraw(); return; }
   if (dr.mode === 'marquee') { dr.b = raw; redraw(); return; }
+  if (dr.mode === 'gscale') {
+    const p = snapPt(raw, -1), bx = dr.hx - dr.ax, by = dr.hy - dr.ay;
+    let sx = Math.abs(bx) > 1e-9 ? (p[0] - dr.ax) / bx : 1, sy = Math.abs(by) > 1e-9 ? (p[1] - dr.ay) / by : 1;
+    sx = Math.max(0.02, sx); sy = Math.max(0.02, sy);
+    if (!ev.shiftKey) { const k = Math.max(0.02, Math.hypot(p[0] - dr.ax, p[1] - dr.ay) / Math.hypot(bx, by)); sx = sy = k; }
+    dr.items.forEach(([o, orig]) => { Object.keys(o).forEach(k => delete o[k]); Object.assign(o, clone(orig)); xfShape(o, { k: 'scale', sx, sy, ax: dr.ax, ay: dr.ay }); });
+    D.path = null; $('#dCoord').textContent = 'Grösse ' + Math.round(sx * 100) + (Math.abs(sx - sy) > 1e-6 ? ' × ' + Math.round(sy * 100) : '') + ' %'; redraw(); return;
+  }
   if (dr.mode === 'mmove') {
     if (!dr.pushed) { pushUndo(); dr.pushed = true; }
     let dx = raw[0] - dr.start[0], dy = raw[1] - dr.start[1];
@@ -2139,7 +2193,7 @@ function endDrag(ev) {
       hit.slice().forEach(o => grpMembers(o).forEach(g => { if (!hit.includes(g)) hit.push(g); }));
       setSel(dr.base.filter(o => !hit.includes(o)).concat(hit)); renderProps(); updateButtons();
     }
-  } else if (dr.mode === 'move' || dr.mode === 'handle' || dr.mode === 'mmove') changed();
+  } else if (dr.mode === 'move' || dr.mode === 'handle' || dr.mode === 'mmove' || dr.mode === 'gscale') changed();
   D.temp = null; redraw();
 }
 // Touch-Gesten: langes Drücken = Menü, Doppeltipp auf leere Fläche = alles zeigen, Zwei-Finger-Tipp = Rückgängig, Drei-Finger-Tipp = Wiederholen
@@ -2241,6 +2295,70 @@ function del() {
   D.shapes = D.shapes.filter((_, i) => !rm.has(i)); D.sel = -1; D.multi = []; changed();
   if (rm.size > 1) C.toast((rm.size - 1) + ' zugehörige Bohrung(en)/Fräsung(en) mit gelöscht');
 }
+function textToShapes() {
+  const s = D.shapes[D.sel]; if (!s || s.type !== 'text') return;
+  const tp = textPaths(s); if (!tp) return C.toast('Der Text wird noch geladen – gleich nochmal drücken', true);
+  if (!tp.paths.length) return C.toast('Der Text hat keine Umrisse', true);
+  const xf = tXf(s), rings = tp.paths.map((pts, i) => ({ pts: pts.map(([x, y]) => { const w = xf(x, y); return [r3(w[0]), r3(w[1])]; }), closed: !!tp.closed[i] }));
+  const inP = (pt, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const cl = rings.filter(r => r.closed && r.pts.length >= 3);
+  cl.forEach(r => { r.area = Math.abs(r.pts.reduce((a, p, i) => { const q = r.pts[(i + 1) % r.pts.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) / 2); });
+  cl.forEach(r => { r.cont = cl.filter(o => o !== r && o.area > r.area && inP(r.pts[0], o.pts)); });
+  cl.forEach(r => { r.depth = r.cont.length; });
+  pushUndo();
+  const op = s.op || 'on', g = newGrp(), out = [];
+  cl.forEach(r => { if (r.depth % 2 === 0) { const o = { type: 'polygon', pts: r.pts, op, depth: s.depth, grp: g }; if (s.margin) o.margin = s.margin; r.shape = o; out.push(o); } });
+  cl.forEach(r => { if (r.depth % 2 === 1) { const par = r.cont.filter(o => o.depth === r.depth - 1).sort((a, b) => a.area - b.area)[0]; if (!par || !par.shape) return; if (!par.shape.uid) par.shape.uid = newUid(); out.push({ type: 'polygon', pts: r.pts, op: op === 'pocket' ? 'inside' : op, depth: s.depth, hole: true, parent: par.shape.uid, grp: g }); } });
+  rings.filter(r => !r.closed && r.pts.length >= 2).forEach(r => out.push({ type: 'polyline', pts: r.pts, op: op === 'pocket' ? 'on' : op, depth: s.depth, grp: g }));
+  const at = D.shapes.indexOf(s); D.shapes.splice(at, 1, ...out); setSel(out); changed();
+  C.toast('Text in ' + out.length + ' Kontur(en) umgewandelt (als Gruppe)');
+}
+// Gruppen/Mehrfachauswahl skalieren und drehen
+function toPolygon(s) {   // Rechteck/Kreis -> Polygon (nötig, wenn eine ungleiche Skalierung gedrehte Formen verzerrt)
+  const keep = { uid: s.uid, parent: s.parent, grp: s.grp, hole: s.hole, op: s.op, depth: s.depth, margin: s.margin, name: s.name, tool_id: s.tool_id, locked: s.locked };
+  const pts = polyOf(s).pts.map(p => [p[0], p[1]]);
+  Object.keys(s).forEach(k => delete s[k]); Object.assign(s, { type: 'polygon', pts }); Object.keys(keep).forEach(k => { if (keep[k] !== undefined) s[k] = keep[k]; });
+}
+function xfShape(s, T) {
+  const sc = T.k === 'scale', a = T.a || 0, ca = Math.cos(a * Math.PI / 180), sa = Math.sin(a * Math.PI / 180);
+  const P = p => sc ? [T.ax + (p[0] - T.ax) * T.sx, T.ay + (p[1] - T.ay) * T.sy] : [T.cx + (p[0] - T.cx) * ca - (p[1] - T.cy) * sa, T.cy + (p[0] - T.cx) * sa + (p[1] - T.cy) * ca];
+  const kk = sc ? (T.sx + T.sy) / 2 : 1, uni = !sc || Math.abs(T.sx - T.sy) < 1e-9;
+  if (['rect', 'ellipse'].includes(s.type) && sc && s.rot && !uni) toPolygon(s);
+  if (s.type === 'polygon' || s.type === 'polyline' || s.type === 'line') { s.pts = s.pts.map(p => { const q = P(p); return [r3(q[0]), r3(q[1])]; }); return; }
+  if (s.type === 'drill') { const q = P([s.x, s.y]); s.x = r3(q[0]); s.y = r3(q[1]); return; }
+  if (s.type === 'rect' || s.type === 'solid') {
+    if (sc) { const q = P([s.x, s.y]); s.x = r3(q[0]); s.y = r3(q[1]); s.w = r3(s.w * T.sx); s.h = r3(s.h * T.sy); if (s.r) s.r = r3(s.r * kk); }
+    else { const q = P([s.x + s.w / 2, s.y + s.h / 2]); s.x = r3(q[0] - s.w / 2); s.y = r3(q[1] - s.h / 2); s.rot = r3((((s.rot || 0) + a) % 360 + 360) % 360); if (!s.rot) delete s.rot; }
+    return;
+  }
+  if (s.type === 'ellipse') {
+    const q = P([s.cx, s.cy]); s.cx = r3(q[0]); s.cy = r3(q[1]);
+    if (sc) { s.rx = r3(s.rx * T.sx); s.ry = r3(s.ry * T.sy); } else { s.rot = r3((((s.rot || 0) + a) % 360 + 360) % 360); if (!s.rot) delete s.rot; }
+    return;
+  }
+  if (s.type === 'text') {
+    if (sc) {
+      const q = P([s.x, s.y]); s.x = r3(q[0]); s.y = r3(q[1]); s.height = Math.max(0.5, r3(s.height * kk));
+      if (s.letter_spacing) s.letter_spacing = r3(s.letter_spacing * kk);
+      if (s.arc) s.arc = r3(s.arc * kk);
+      if (s.mirror) s.mirror_axis = r3(T.ax + (s.mirror_axis - T.ax) * T.sx);
+    } else {
+      if (s.mirror) return;
+      const q = P([s.x, s.y]); s.x = r3(q[0]); s.y = r3(q[1]); s.rot = r3((((s.rot || 0) + a) % 360 + 360) % 360); if (!s.rot) delete s.rot;
+    }
+  }
+}
+function xfList(list, T) { list.forEach(o => xfShape(o, T)); D.path = null; }
+function scaleSel(pct) {
+  const sl = selList(); if (sl.length < 2 || !(pct > 0)) return;
+  const b = listBox(sl), k = pct / 100; pushUndo(); xfList(withKids(sl), { k: 'scale', sx: k, sy: k, ax: (b[0] + b[2]) / 2, ay: (b[1] + b[3]) / 2 }); changed();
+}
+function rotateSel(deg) {
+  const sl = selList(); if (sl.length < 2 || !isFinite(deg) || !deg) return;
+  const b = listBox(sl), all = withKids(sl), skip = all.filter(o => o.type === 'text' && o.mirror).length;
+  pushUndo(); xfList(all, { k: 'rot', a: deg, cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2 }); changed();
+  if (skip) C.toast(skip + ' gespiegelte(r) Text(e) lässt/lassen sich nicht mitdrehen', true);
+}
 function groupSel() {
   const sl = selList(); if (sl.length < 2) return C.toast('Zuerst mindestens zwei Formen wählen (Umschalt-Klick oder «Mehrfach»)', true);
   pushUndo(); const g = newGrp(); sl.forEach(o => { o.grp = g; }); changed(); C.toast(sl.length + ' Formen gruppiert – sie lassen sich jetzt zusammen verschieben');
@@ -2253,13 +2371,16 @@ async function mergeSel() {
   const sl = selList(); if (sl.length < 2) return C.toast('Zuerst mindestens zwei Formen wählen (Umschalt-Klick oder «Mehrfach»)', true);
   const ok = sl.filter(o => ['rect', 'ellipse', 'polygon'].includes(o.type));
   if (ok.length < 2) return C.toast('Verschmelzen geht nur mit Rechteck, Kreis/Ellipse und Polygon (nicht mit Text, Linie oder 3D-Körper)', true);
-  let r; try { r = await C.api('POST', 'geom', { op: 'unionall', polys: ok.map(o => polyOf(o).pts.map(p => [p[0], p[1]])) }); } catch (e) { return C.toast(e.message, true); }
+  const isHoleKid = o => o.hole && o.parent && ok.some(p => p.uid === o.parent), solids = ok.filter(o => !isHoleKid(o));
+  if (solids.length < 2) return C.toast('Mindestens zwei Formen (Löcher zählen nicht einzeln) wählen', true);
+  const P2 = o => polyOf(o).pts.map(p => [p[0], p[1]]);
+  let r; try { r = await C.api('POST', 'geom', { op: 'unionall', polys: solids.map(o => ({ pts: P2(o), holes: o.uid ? ok.filter(h => isHoleKid(h) && h.parent === o.uid).map(P2) : [] })) }); } catch (e) { return C.toast(e.message, true); }
   if (!r || !r.rings.length) return C.toast('Das Ergebnis ist leer', true);
   pushUndo();
-  const first0 = D.shapes.filter(o => ok.includes(o))[0], outs = r.rings.filter(g => !g.hole), holes = r.rings.filter(g => g.hole);
+  const first0 = D.shapes.filter(o => solids.includes(o))[0], outs = r.rings.filter(g => !g.hole), holes = r.rings.filter(g => g.hole);
   const res = outs.map(g => { const o = newPoly(first0, g.pts); o.uid = newUid(); return o; });
   const inPoly = (pt, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  holes.forEach(h => { const o = newPoly(first0, h.pts); o.op = 'inside'; const k = outs.findIndex(g => inPoly(h.pts[0], g.pts)); o.parent = res[k >= 0 ? k : 0].uid; res.push(o); });
+  holes.forEach(h => { const o = newPoly(first0, h.pts); o.op = first0.op === 'pocket' ? 'inside' : (first0.op || 'on'); o.hole = true; const k = outs.findIndex(g => inPoly(h.pts[0], g.pts)); o.parent = res[k >= 0 ? k : 0].uid; res.push(o); });
   const kids = withKids(ok).filter(o => !ok.includes(o) && ok.some(p => p.uid && o.parent === p.uid));
   kids.forEach(k => { k.parent = res[0].uid; });
   D.shapes = D.shapes.filter(o => !ok.includes(o));
@@ -2286,7 +2407,7 @@ function getSettings() {
   return o;
 }
 function initSettings() {
-  const def = Object.assign({ tool: 'mill', tool_shape: 'flat', tool_angle: 60, tool_dia: 1, depth: 1, pass_depth: 0.5, feed: 300, plunge: 100, safe_z: 3, spindle: 1000, stepover: 40, power: 500, passes: 1, tabs: 0, tab_width: 3, tab_height: 1, ramp: 0, end_pos: 0, softstart: 4 }, C.getCfg().cam_defaults || {});
+  const def = Object.assign({ tool: 'mill', tool_shape: 'flat', tool_angle: 60, tool_dia: 1, depth: 1, pass_depth: 0.5, feed: 300, plunge: 100, safe_z: 3, spindle: 1000, stepover: 40, power: 500, passes: 1, tabs: 0, tab_width: 3, tab_height: 1, ramp: 0, end_pos: 0, softstart: 4, pause_first: 1 }, C.getCfg().cam_defaults || {});
   const saved = C.load('cnc-draw-settings', {});
   SETTINGS_KEYS.forEach(k => { const e = $('#ds_' + k); if (e) e.value = saved[k] != null ? saved[k] : def[k]; });
   if (saved.drill) $('#ds_tool').value = 'drill';
@@ -2307,16 +2428,21 @@ function toolUi() {
 C.getSettings = getSettings;
 
 // ------------------------------------------------------------------ Berechnen
+function usedTools() {   // Werkzeuge der Bibliothek, die in der Zeichnung vorkommen
+  const lib = (C.getShopTools && C.getShopTools()) || [], out = {};
+  D.shapes.forEach(s => { if (s.hidden || s.tool_id == null) return; const t = lib.find(x => String(x.id) === String(s.tool_id)); if (t) out[String(t.id)] = { name: t.name, tool_dia: t.dia, feed: t.feed, plunge: t.plunge, spindle: t.spindle, pass_depth: t.pass_depth, stepover: t.stepover, tool_shape: t.type === 'ball' ? 'ball' : (t.angle > 0 ? 'vbit' : 'flat'), tool_angle: t.angle || undefined }; });
+  return out;
+}
 $('#dGo').onclick = async () => {
   const btn = $('#dGo'), info = $('#dInfo'), warn = $('#dWarn');
   if (!D.shapes.length) { C.toast('Die Zeichnung ist leer', true); return; }
-  if (outOfZone().length && !confirm(outOfZone().length + ' Form(en) liegen ausserhalb des Fräsbereichs.\n\nTrotzdem berechnen?')) return;
+  if (outOfZone().length && !(D.zone && D.zone.clip) && !confirm(outOfZone().length + ' Form(en) liegen ausserhalb des Fräsbereichs.\n\nTrotzdem berechnen?')) return;
   if (outOfTable().length && !confirm(outOfTable().length + ' Objekt(e) liegen ausserhalb des Frästisches und würden gegen die Maschinengrenzen fahren.\n\nTrotzdem berechnen?')) return;
   btn.disabled = true; btn.textContent = 'Rechne …'; info.textContent = ''; warn.classList.add('hidden');
   const gen0 = D.gen;
   try {
     const st = getSettings(); C.store('cnc-draw-settings', st);
-    const r = await C.api('POST', 'cam', Object.assign({ kind: 'shapes', shapes: D.shapes.filter(s => !s.hidden) }, st));
+    const r = await C.api('POST', 'cam', Object.assign({ kind: 'shapes', shapes: D.shapes.filter(s => !s.hidden), clip: D.zone && D.zone.clip && D.zone.kind ? D.zone : null, tools: usedTools() }, st));
     if (gen0 !== D.gen) return;     // Zeichnung wurde inzwischen geändert: veraltetes Ergebnis verwerfen
     D.gcode = r.gcode; const i = r.info, bb = i.bbox;
     D.path = { segs: i.segs, bbox: bb }; D.coll = r.collisions || [];
@@ -3005,4 +3131,14 @@ window.CNC.draw = D;
   ui();
 })();
 
+// ------------------------------------------------------------------ Einklappbare Karten
+(() => {
+  const key = 'cnc-card-fold', st = C.load(key, null) || { Vorlagen: 1, Zeichnung: 1, 'Fräsbereich (Rohteil)': 1, 'Spannmittel auf dem Tisch': 1 };
+  $$('#tab-draw .card > h3').forEach(h => {
+    if (h.closest('.drawcard')) return;
+    const name = h.textContent.trim(), card = h.parentElement; h.classList.add('foldh'); h.title = 'Zum Ein-/Ausklappen anklicken';
+    card.classList.toggle('folded', !!st[name]);
+    h.onclick = () => { const f = card.classList.toggle('folded'); st[name] = f ? 1 : 0; C.store(key, st); };
+  });
+})();
 })();

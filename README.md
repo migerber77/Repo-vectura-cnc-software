@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.10.3). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.10.4). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -370,3 +370,6 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.10.3
 - Formen einfügen: «Höhe» heisst jetzt «Höhe (Y)», «Tiefe» heisst «Tiefe / Dicke mm» (dort gehört die Materialdicke hin, zum Beispiel 1 mm für ein Plättchen). Quadrat und Kreis behalten die gesperrte Höhe, damit sie rund bzw. quadratisch bleiben.
+
+## Neu in 4.10.4
+- Der Fräsbereich bestimmt jetzt auch das Material in der 3D-Ansicht: ein Kreis zeigt ein rundes, ein Rechteck ein rechteckiges Plättchen, nur noch in dieser Grösse und nicht mehr als Klotz rund um die Zeichnung. Neues Feld «Dicke mm» in der Karte Fräsbereich (ohne Eingabe gilt die Materialdicke der 3D-Ansicht). «Aus gewählter Form» übernimmt die Tiefe der Form als Dicke, «Rand ausschneiden» nimmt diese Dicke als Tiefe.

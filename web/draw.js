@@ -957,7 +957,7 @@ function zoneUi() {
   $('#zHW').classList.toggle('hidden', kind !== 'circle' ? false : true);
   $('#zL1').textContent = kind === 'circle' ? 'Mitte X' : 'X links'; $('#zL2').textContent = kind === 'circle' ? 'Mitte Y' : 'Y unten'; $('#zL3').textContent = kind === 'circle' ? 'Ø' : 'Breite';
   ['zFromSel', 'zCenter', 'zCut', 'zFit'].forEach(id => $('#' + id).disabled = !kind && id !== 'zFromSel' && id !== 'zCenter');
-  if (kind) { $('#zX').value = r3(z.x); $('#zY').value = r3(z.y); $('#zW').value = r3(z.w); if (kind === 'rect') $('#zH').value = r3(z.h); }
+  if (kind) { $('#zT').value = z.t || ''; $('#zX').value = r3(z.x); $('#zY').value = r3(z.y); $('#zW').value = r3(z.w); if (kind === 'rect') $('#zH').value = r3(z.h); }
   const o = outOfZone();
   $('#zInfo').textContent = !kind ? '' : (o.length ? o.length + ' Form(en) liegen ausserhalb des Fräsbereichs (rot gestrichelt).' : (D.shapes.length ? 'Alle Formen liegen im Fräsbereich.' : ''));
 }
@@ -966,18 +966,19 @@ $('#zKind').onchange = () => {
   const k = $('#zKind').value, m = mach();
   if (!k) return zoneSet(null);
   const old = D.zone || {};
-  zoneSet(k === 'circle' ? { kind: 'circle', x: old.x != null ? old.x : m.x / 2, y: old.y != null ? old.y : m.y / 2, w: Math.min(old.w || 50, m.y) } : { kind: 'rect', x: old.x != null && old.kind === 'rect' ? old.x : (m.x - 80) / 2, y: old.y != null && old.kind === 'rect' ? old.y : (m.y - 50) / 2, w: old.kind === 'rect' ? old.w : 80, h: old.kind === 'rect' ? old.h : 50 });
+  zoneSet(Object.assign(k === 'circle' ? { kind: 'circle', x: old.x != null ? old.x : m.x / 2, y: old.y != null ? old.y : m.y / 2, w: Math.min(old.w || 50, m.y) } : { kind: 'rect', x: old.x != null && old.kind === 'rect' ? old.x : (m.x - 80) / 2, y: old.y != null && old.kind === 'rect' ? old.y : (m.y - 50) / 2, w: old.kind === 'rect' ? old.w : 80, h: old.kind === 'rect' ? old.h : 50 }, old.t ? { t: old.t } : {}));
 };
-['zX', 'zY', 'zW', 'zH'].forEach(id => $('#' + id).onchange = () => {
-  const z = D.zone; if (!z) return; const v = parseFloat($('#' + id).value); if (!isFinite(v)) return zoneUi();
-  if (id === 'zX') z.x = v; else if (id === 'zY') z.y = v; else if (id === 'zW') z.w = Math.max(1, v); else z.h = Math.max(1, v);
+['zX', 'zY', 'zW', 'zH', 'zT'].forEach(id => $('#' + id).onchange = () => {
+  const z = D.zone; if (!z) return; const v = parseFloat($('#' + id).value); if (!isFinite(v)) { if (id === 'zT') { delete z.t; return zoneSet(Object.assign({}, z)); } return zoneUi(); }
+  if (id === 'zT') z.t = Math.max(0, v); else if (id === 'zX') z.x = v; else if (id === 'zY') z.y = v; else if (id === 'zW') z.w = Math.max(1, v); else z.h = Math.max(1, v);
   zoneSet(Object.assign({}, z));
 });
 $('#zFromSel').onclick = () => {
   const s = D.shapes[D.sel]; if (!s) return C.toast('Zuerst eine Form (z. B. das Plättchen) auswählen', true);
   const b = bbox(s), w = b[2] - b[0], h = b[3] - b[1];
-  if (s.type === 'ellipse' && Math.abs(w - h) < 0.05) zoneSet({ kind: 'circle', x: r3((b[0] + b[2]) / 2), y: r3((b[1] + b[3]) / 2), w: r3(w) });
-  else zoneSet({ kind: 'rect', x: r3(b[0]), y: r3(b[1]), w: r3(w), h: r3(h) });
+  const tt = s.depth > 0 && s.op !== 'none' ? { t: s.depth } : {};
+  if (s.type === 'ellipse' && Math.abs(w - h) < 0.05) zoneSet(Object.assign({ kind: 'circle', x: r3((b[0] + b[2]) / 2), y: r3((b[1] + b[3]) / 2), w: r3(w) }, tt));
+  else zoneSet(Object.assign({ kind: 'rect', x: r3(b[0]), y: r3(b[1]), w: r3(w), h: r3(h) }, tt));
   C.toast('Fräsbereich = Grösse der gewählten Form');
 };
 $('#zCenter').onclick = () => { const m = mach(), z = D.zone; if (!z) return; zoneSet(z.kind === 'circle' ? Object.assign({}, z, { x: m.x / 2, y: m.y / 2 }) : Object.assign({}, z, { x: r3((m.x - z.w) / 2), y: r3((m.y - z.h) / 2) })); };
@@ -989,7 +990,7 @@ $('#zFit').onclick = () => {
 };
 $('#zCut').onclick = () => {
   const z = D.zone; if (!z) return; pushUndo();
-  const dp = Math.max(0.1, +(D.shapes[D.sel] || {}).depth || 3);
+  const dp = Math.max(0.1, +z.t || +(D.shapes[D.sel] || {}).depth || 3);
   const s = z.kind === 'circle' ? { type: 'ellipse', cx: z.x, cy: z.y, rx: r3(z.w / 2), ry: r3(z.w / 2), op: 'outside', depth: dp } : { type: 'rect', x: z.x, y: z.y, w: z.w, h: z.h, r: 0, op: 'outside', depth: dp };
   D.shapes.push(s); D.sel = D.shapes.length - 1; changed(); renderProps(); C.toast('Aussenkontur des Fräsbereichs eingefügt (Tiefe ' + dp + ' mm, bitte anpassen)');
 };
@@ -2054,8 +2055,18 @@ function raised3d(g, P2, dep, s) {
 }
 function stock3d(g, P2, dep, T) {
   // Rohling: Quader auf dem Tisch (Oberseite Z=0), nur im Bereich der Formen
-  const sb = shapesBox(), m = mach(); if (!sb) return;
-  const x0 = Math.max(0, sb[0] - 5), y0 = Math.max(0, sb[1] - 5), x1 = Math.min(m.x, sb[2] + 5), y1 = Math.min(m.y, sb[3] + 5);
+  const z = D.zone && D.zone.kind ? D.zone : null;
+  if (z && z.kind === 'circle') {   // rundes Plättchen: Seitenflächen + Oberseite
+    const N = 72, r = z.w / 2, ring = (zz) => Array.from({ length: N }, (_, i) => [z.x + r * Math.cos(2 * Math.PI * i / N), z.y + r * Math.sin(2 * Math.PI * i / N), zz]);
+    const top = ring(0), bot = ring(-T), faces = [];
+    for (let i = 0; i < N; i++) { const k = (i + 1) % N; faces.push([[top[i], top[k], bot[k], bot[i]], '#97835f', dep((top[i][0] + top[k][0]) / 2, (top[i][1] + top[k][1]) / 2, -T / 2)]); }
+    faces.sort((a, b) => b[2] - a[2]);
+    faces.push([top, '#c9a87a', 1e9]);
+    faces.forEach(([pts, col, d]) => { g.beginPath(); pts.forEach(([x, y, zz], i) => { const p = P2(x, y, zz); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.fillStyle = col; g.fill(); if (d === 1e9) { g.strokeStyle = 'rgba(60,45,25,0.6)'; g.lineWidth = 0.8; g.stroke(); } });
+    return;
+  }
+  const sb = z ? [z.x, z.y, z.x + z.w, z.y + z.h] : shapesBox(), m = mach(); if (!sb) return;
+  const pad = z ? 0 : 5, x0 = Math.max(0, sb[0] - pad), y0 = Math.max(0, sb[1] - pad), x1 = Math.min(m.x, sb[2] + pad), y1 = Math.min(m.y, sb[3] + pad);
   const faces = [
     [[[x0, y0, 0], [x1, y0, 0], [x1, y0, -T], [x0, y0, -T]], '#8d7a5c', dep((x0 + x1) / 2, y0, -T / 2)],
     [[[x0, y1, 0], [x1, y1, 0], [x1, y1, -T], [x0, y1, -T]], '#a08a68', dep((x0 + x1) / 2, y1, -T / 2)],
@@ -2099,7 +2110,7 @@ function draw3d() {
   g.fillStyle = '#0d1014'; g.fillRect(0, 0, r.width, r.height);
   const m = mach(), cx = m.x / 2, cy = m.y / 2, R = V3.R, below = R[8] < 0;
   const DC = Math.hypot(m.x, m.y) * 2.2;
-  const T = Math.max(V3.t || 10, ...D.shapes.map(q => (q.op === 'none' || q.hidden ? 0 : (q.depth || 0)) + 0.1)), anaOnly = D.shapes.length > 0 && D.shapes.every(s => s.type === 'solid'), recessed = D.shapes.some(s => s.type === 'solid' && !s.hidden && !SOLID_RAISED.includes(s.kind) && !onHost(s)), body = $('#d3dBody').checked && (anaOnly || D.path);
+  const T = D.zone && D.zone.kind && D.zone.t > 0 ? D.zone.t : Math.max(V3.t || 10, ...D.shapes.map(q => (q.op === 'none' || q.hidden ? 0 : (q.depth || 0)) + 0.1)), anaOnly = D.shapes.length > 0 && D.shapes.every(s => s.type === 'solid'), recessed = D.shapes.some(s => s.type === 'solid' && !s.hidden && !SOLID_RAISED.includes(s.kind) && !onHost(s)), body = $('#d3dBody').checked && (anaOnly || D.path);
   const vw = (x, y, z) => { const p = x - cx, q = y - cy; return [R[0] * p + R[1] * q + R[2] * z, R[3] * p + R[4] * q + R[5] * z, R[6] * p + R[7] * q + R[8] * z]; };
   const proj = (x, y, z) => { const v = vw(x, y, z), f = DC / Math.max(DC * 0.2, DC - v[2]); return [v[0] * f, v[1] * f]; };   // Zentralperspektive
   const dep = (x, y, z) => -vw(x, y, z)[2];
@@ -2113,7 +2124,17 @@ function draw3d() {
     if (Ts) stock3d(g, P2, dep, Ts);
     V3.map = { ox, oy, sc, cx, cy, DC };
     if (below) { rings3d(g, P2, dep, cx, cy, Math.hypot(m.x, m.y) * 0.56); return; }
-  if (body && (!anaOnly || recessed)) body3d(g, P2, dep);
+  if (body && (!anaOnly || recessed)) {
+    const z = D.zone && D.zone.kind ? D.zone : null;
+    g.save();
+    if (z) {   // Oberfläche nur im Fräsbereich zeigen
+      g.beginPath();
+      if (z.kind === 'circle') for (let i = 0; i <= 72; i++) { const a = 2 * Math.PI * i / 72, p = P2(z.x + z.w / 2 * Math.cos(a), z.y + z.w / 2 * Math.sin(a), 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }
+      else [[z.x, z.y], [z.x + z.w, z.y], [z.x + z.w, z.y + z.h], [z.x, z.y + z.h]].forEach(([x, y], i) => { const p = P2(x, y, 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); });
+      g.closePath(); g.clip();
+    }
+    body3d(g, P2, dep); g.restore();
+  }
   if (body && anaOnly) D.shapes.filter(q => !q.hidden && SOLID_RAISED.includes(q.kind)).map(q => [dep(q.x + q.w / 2, q.y + q.h / 2, 0), q]).sort((p, q) => q[0] - p[0]).forEach(([, q]) => raised3d(g, P2, dep, q));
   const o0 = P2(0, 0, 0), ax = P2(25, 0, 0), ay = P2(0, 25, 0);
     g.lineWidth = 2; g.strokeStyle = '#e5534b'; g.beginPath(); g.moveTo(o0[0], o0[1]); g.lineTo(ax[0], ax[1]); g.stroke();

@@ -2048,12 +2048,19 @@ function raised3d(g, P2, dep, s) {
     let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; const nl = Math.hypot(n[0], n[1], n[2]) || 1; n = n.map(v => v / nl);
     if (n[2] < 0) n = n.map(v => -v);
     const sh = Math.max(0.35, Math.min(1.2, 0.55 + 0.5 * (n[0] * -0.5 + n[1] * 0.6 + n[2] * 0.62)));
-    const col = 'rgb(' + (214 * sh | 0) + ',' + (170 * sh | 0) + ',' + (110 * sh | 0) + ')';
+    const col = rgbs(matC()[1], sh);
     g.beginPath(); [i0, i1, i2, i3].forEach((id, t) => { const p = P2(PX[id], PY[id], Z[id]); t ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath();
     g.fillStyle = col; g.strokeStyle = col; g.fill(); g.stroke();
   });
 }
 // Material in 3D: der Fräsbereich, sonst automatisch die äusserste Kontur (Kreis oder Rechteck), die alle anderen Formen umschliesst
+// Materialfarben der 3D-Ansicht: Oberfläche (c0) und Farbe in der Tiefe (c1)
+const MATS = { nuss: ['Nussbaum', [132, 90, 60], [46, 29, 20]], ahorn: ['Ahorn hell', [226, 198, 152], [128, 96, 62]], eiche: ['Eiche', [196, 152, 98], [96, 64, 38]], alu: ['Aluminium', [178, 186, 196], [72, 80, 92]], messing: ['Messing', [204, 164, 62], [96, 70, 22]], schwarz: ['Acryl schwarz', [56, 60, 68], [176, 182, 194]], weiss: ['Kunststoff weiss', [234, 236, 240], [118, 128, 148]], blau: ['Alu blau eloxiert', [62, 112, 192], [18, 38, 88]] };
+V3.mat = C.load('cnc-draw-mat', 'nuss'); if (!MATS[V3.mat]) V3.mat = 'nuss';
+const matC = () => MATS[V3.mat];
+const rgbs = (c, f) => 'rgb(' + Math.min(255, c[0] * f | 0) + ',' + Math.min(255, c[1] * f | 0) + ',' + Math.min(255, c[2] * f | 0) + ')';
+$('#d3dMat').innerHTML = Object.entries(MATS).map(([k, v]) => '<option value="' + k + '">' + v[0] + '</option>').join(''); $('#d3dMat').value = V3.mat;
+$('#d3dMat').onchange = () => { V3.mat = $('#d3dMat').value; C.store('cnc-draw-mat', V3.mat); redraw(); };
 function matZone() {
   if (D.zone && D.zone.kind) return D.zone;
   const L = D.shapes.filter(s => !s.hidden && s.type !== 'solid');
@@ -2075,20 +2082,20 @@ function stock3d(g, P2, dep, T) {
   if (z && z.kind === 'circle') {   // rundes Plättchen: Seitenflächen + Oberseite
     const N = 72, r = z.w / 2, ring = (zz) => Array.from({ length: N }, (_, i) => [z.x + r * Math.cos(2 * Math.PI * i / N), z.y + r * Math.sin(2 * Math.PI * i / N), zz]);
     const top = ring(0), bot = ring(-T), faces = [];
-    for (let i = 0; i < N; i++) { const k = (i + 1) % N; faces.push([[top[i], top[k], bot[k], bot[i]], '#97835f', dep((top[i][0] + top[k][0]) / 2, (top[i][1] + top[k][1]) / 2, -T / 2)]); }
+    for (let i = 0; i < N; i++) { const k = (i + 1) % N; faces.push([[top[i], top[k], bot[k], bot[i]], rgbs(matC()[1], 0.75), dep((top[i][0] + top[k][0]) / 2, (top[i][1] + top[k][1]) / 2, -T / 2)]); }
     faces.sort((a, b) => b[2] - a[2]);
-    faces.push([top, '#c9a87a', 1e9]);
+    faces.push([top, rgbs(matC()[1], 1), 1e9]);
     faces.forEach(([pts, col, d]) => { g.beginPath(); pts.forEach(([x, y, zz], i) => { const p = P2(x, y, zz); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath(); g.fillStyle = col; g.fill(); if (d === 1e9) { g.strokeStyle = 'rgba(60,45,25,0.6)'; g.lineWidth = 0.8; g.stroke(); } });
     return;
   }
   const sb = z ? [z.x, z.y, z.x + z.w, z.y + z.h] : shapesBox(), m = mach(); if (!sb) return;
   const pad = z ? 0 : 5, x0 = Math.max(0, sb[0] - pad), y0 = Math.max(0, sb[1] - pad), x1 = Math.min(m.x, sb[2] + pad), y1 = Math.min(m.y, sb[3] + pad);
   const faces = [
-    [[[x0, y0, 0], [x1, y0, 0], [x1, y0, -T], [x0, y0, -T]], '#8d7a5c', dep((x0 + x1) / 2, y0, -T / 2)],
-    [[[x0, y1, 0], [x1, y1, 0], [x1, y1, -T], [x0, y1, -T]], '#a08a68', dep((x0 + x1) / 2, y1, -T / 2)],
-    [[[x0, y0, 0], [x0, y1, 0], [x0, y1, -T], [x0, y0, -T]], '#97835f', dep(x0, (y0 + y1) / 2, -T / 2)],
-    [[[x1, y0, 0], [x1, y1, 0], [x1, y1, -T], [x1, y0, -T]], '#97835f', dep(x1, (y0 + y1) / 2, -T / 2)],
-    [[[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], '#c9a87a', dep((x0 + x1) / 2, (y0 + y1) / 2, 0)]];
+    [[[x0, y0, 0], [x1, y0, 0], [x1, y0, -T], [x0, y0, -T]], rgbs(matC()[1], 0.68), dep((x0 + x1) / 2, y0, -T / 2)],
+    [[[x0, y1, 0], [x1, y1, 0], [x1, y1, -T], [x0, y1, -T]], rgbs(matC()[1], 0.78), dep((x0 + x1) / 2, y1, -T / 2)],
+    [[[x0, y0, 0], [x0, y1, 0], [x0, y1, -T], [x0, y0, -T]], rgbs(matC()[1], 0.72), dep(x0, (y0 + y1) / 2, -T / 2)],
+    [[[x1, y0, 0], [x1, y1, 0], [x1, y1, -T], [x1, y0, -T]], rgbs(matC()[1], 0.72), dep(x1, (y0 + y1) / 2, -T / 2)],
+    [[[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0]], rgbs(matC()[1], 1), dep((x0 + x1) / 2, (y0 + y1) / 2, 0)]];
   faces.sort((a, b) => b[2] - a[2]).forEach(([pts, col]) => {
     g.beginPath(); pts.forEach(([x, y, z], i) => { const p = P2(x, y, z); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath();
     g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(60,45,25,0.6)'; g.lineWidth = 0.8; g.stroke();
@@ -2115,7 +2122,7 @@ function body3d(g, P2, dep) {
     const z00 = Z[j * W + i], z10 = Z[j * W + i + 1], z01 = Z[(j + 1) * W + i], z11 = Z[(j + 1) * W + i + 1], x = i * cs, y = j * cs;
     const dx = ((z10 + z11) - (z00 + z01)) / (2 * cs), dy = ((z01 + z11) - (z00 + z10)) / (2 * cs);
     const sh = Math.max(0.3, Math.min(1.25, (-dx * L[0] - dy * L[1] + L[2]) / Math.hypot(dx, dy, 1) * 1.15)), d = Math.min(1, -((z00 + z10 + z01 + z11) / 4) / -zm);
-    const col = 'rgb(' + Math.min(255, (214 - 150 * d) * sh | 0) + ',' + Math.min(255, (170 - 90 * d) * sh | 0) + ',' + Math.min(255, (110 + 60 * d) * sh | 0) + ')';
+    const c0 = matC()[1], c1 = matC()[2], col = rgbs([c0[0] + (c1[0] - c0[0]) * d, c0[1] + (c1[1] - c0[1]) * d, c0[2] + (c1[2] - c0[2]) * d], sh);
     const a = P2(x, y, z00), b = P2(x + cs, y, z10), c = P2(x + cs, y + cs, z11), e = P2(x, y + cs, z01);
     g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(e[0], e[1]); g.closePath();
     g.fillStyle = col; g.strokeStyle = col; g.fill(); g.stroke();

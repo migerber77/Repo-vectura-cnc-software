@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.10.5). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.11.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -376,3 +376,6 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.10.5
 - 3D-Ansicht: Auch ohne gesetzten Fräsbereich nimmt das Material automatisch die Form der äussersten Kontur an, wenn ein Kreis oder ein Rechteck alle anderen Formen umschliesst (und nicht als Tasche, Loch oder Innenkontur gedacht ist). Dicke = Tiefe dieser Kontur. Ein gesetzter Fräsbereich hat Vorrang.
+
+## Neu in 4.11.0
+- 3D-Ansicht: neue Auswahl «Material» mit Nussbaum (neu als Standard statt Hellbraun), Ahorn hell, Eiche, Aluminium, Messing, Acryl schwarz, Kunststoff weiss und Alu blau eloxiert. Die Wahl wird im Browser gemerkt. Gefräste Stellen erscheinen je nach Tiefe dunkler (bei Acryl schwarz heller, wie eine Gravur).

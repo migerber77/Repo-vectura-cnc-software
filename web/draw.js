@@ -376,7 +376,7 @@ function redraw() {
 }
 // ------------------------------------------------------------------ Frästisch-Grösse
 // ------------------------------------------------------------------ Spannmittel (Schrauben/Klemmen)
-let FX = [], fxPlace = '';
+let FX = [], fxPlace = '', FXSEL = -1;
 function fxLoad() { FX = JSON.parse(JSON.stringify((C.getCfg() || {}).fixtures || [])); fxRender(); }
 function toolR() { return Math.max(0.2, (getSettings().tool_dia || 1) / 2); }
 function drawFixtures() {
@@ -392,7 +392,13 @@ function drawFixtures() {
       ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(X(f.x), Y(f.y), (f.r + tr) * D.view.s, 0, 7); ctx.stroke(); lx = X(f.x) + f.r * D.view.s + 3; ly = Y(f.y) - 3;
       ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(X(f.x) - 4, Y(f.y)); ctx.lineTo(X(f.x) + 4, Y(f.y)); ctx.moveTo(X(f.x), Y(f.y) - 4); ctx.lineTo(X(f.x), Y(f.y) + 4); ctx.stroke();
     }
-    ctx.setLineDash([]); ctx.fillStyle = '#ff9aa2'; ctx.font = '10px sans-serif'; ctx.fillText((f.name || 'Spannmittel') + ' ↑' + f.z, lx, ly); ctx.restore();
+    ctx.setLineDash([]); ctx.fillStyle = '#ff9aa2'; ctx.font = '10px sans-serif'; ctx.fillText((f.name || 'Spannmittel') + ' ↑' + f.z, lx, ly);
+    if (FX.indexOf(f) === FXSEL) {
+      ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 2; ctx.setLineDash([]);
+      if (f.type === 'rect') ctx.strokeRect(...RC(f.x, f.y, f.w, f.h)); else { ctx.beginPath(); ctx.arc(X(f.x), Y(f.y), f.r * D.view.s, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = '#ffd166'; fxHandles(f).forEach(([, hx, hy]) => ctx.fillRect(X(hx) - 4, Y(hy) - 4, 8, 8));
+    }
+    ctx.restore();
   });
   (D.coll || []).forEach(([x, y]) => { ctx.strokeStyle = '#ff2030'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X(x) - 6, Y(y) - 6); ctx.lineTo(X(x) + 6, Y(y) + 6); ctx.moveTo(X(x) + 6, Y(y) - 6); ctx.lineTo(X(x) - 6, Y(y) + 6); ctx.stroke(); });
 }
@@ -403,11 +409,55 @@ function fxRender() {
     const fld = (k, lab, w) => '<label class="inl">' + lab + ' <input data-k="' + k + '" type="' + (k === 'name' ? 'text' : 'number') + '" step="any" value="' + (f[k] != null ? String(f[k]).replace(/"/g, '&quot;') : '') + '" style="width:' + (w || 64) + 'px"></label>';
     li.innerHTML = fld('name', f.type === 'rect' ? 'Klemme' : 'Schraube', 110) + fld('x', 'X') + fld('y', 'Y') + (f.type === 'rect' ? fld('w', 'Breite') + fld('h', 'Tiefe') : fld('r', 'Radius')) + fld('z', 'Höhe');
     li.querySelectorAll('input').forEach(inp => inp.onchange = () => { const k = inp.dataset.k; f[k] = k === 'name' ? inp.value : (parseFloat(inp.value) || 0); D.coll = null; redraw(); });
-    const b = document.createElement('button'); b.textContent = 'Löschen'; b.className = 'b-danger'; b.onclick = () => { FX.splice(i, 1); fxRender(); redraw(); }; li.appendChild(b);
+    const b = document.createElement('button'); b.textContent = 'Löschen'; b.className = 'b-danger'; b.onclick = () => { FX.splice(i, 1); FXSEL = -1; fxRender(); redraw(); }; li.appendChild(b);
     ul.appendChild(li);
   });
   if (!FX.length) ul.innerHTML = '<li class="muted">Keine Spannmittel eingetragen.</li>';
 }
+function fxHandles(f) { return f.type === 'rect' ? [['sw', f.x, f.y], ['se', f.x + f.w, f.y], ['ne', f.x + f.w, f.y + f.h], ['nw', f.x, f.y + f.h]] : [['r', f.x + f.r, f.y]]; }
+function fxHit(p, tol) {
+  for (let i = FX.length - 1; i >= 0; i--) {
+    const f = FX[i];
+    if (f.type === 'rect' ? (p[0] >= f.x - tol && p[0] <= f.x + f.w + tol && p[1] >= f.y - tol && p[1] <= f.y + f.h + tol) : Math.hypot(p[0] - f.x, p[1] - f.y) <= f.r + tol) return i;
+  }
+  return -1;
+}
+let fxDrag = null;
+const fxSnap = v => (D.snap > 0 ? Math.round(v / D.snap) * D.snap : v);
+cv.addEventListener('pointerdown', ev => {
+  if (fxPlace || V3.on || D.tool !== 'select' || ev.button !== 0 || !FX.length) return;
+  const r = cv.getBoundingClientRect(), p = [wx(ev.clientX - r.left), wy(ev.clientY - r.top)], tol = 8 / D.view.s;
+  let mode = null, idx = -1;
+  if (FXSEL >= 0 && FX[FXSEL]) { const h = fxHandles(FX[FXSEL]).find(([, hx, hy]) => Math.hypot(hx - p[0], hy - p[1]) <= tol * 1.3); if (h) { mode = h[0]; idx = FXSEL; } }
+  if (!mode) {
+    const i = fxHit(p, 0), onShape = D.shapes.some(s => !s.hidden && !s.locked && hit(s, p, tol));
+    if (i >= 0 && (!onShape || i === FXSEL)) { mode = 'move'; idx = i; }
+  }
+  if (!mode) { if (FXSEL >= 0) { FXSEL = -1; redraw(); } return; }
+  ev.stopImmediatePropagation(); ev.preventDefault();
+  FXSEL = idx; D.sel = -1; renderProps(); updateButtons();
+  fxDrag = { idx, mode, p0: p, o: clone(FX[idx]), moved: false };
+  try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
+  redraw();
+}, true);
+cv.addEventListener('pointermove', ev => {
+  if (!fxDrag) return; ev.stopImmediatePropagation();
+  const r = cv.getBoundingClientRect(), p = [wx(ev.clientX - r.left), wy(ev.clientY - r.top)], f = FX[fxDrag.idx], o = fxDrag.o, m = fxDrag.mode;
+  fxDrag.moved = true;
+  if (m === 'move') { f.x = r3(fxSnap(o.x + p[0] - fxDrag.p0[0])); f.y = r3(fxSnap(o.y + p[1] - fxDrag.p0[1])); }
+  else if (m === 'r') f.r = Math.max(0.5, r3(fxSnap(Math.hypot(p[0] - o.x, p[1] - o.y))));
+  else {
+    const ax = m.includes('w') ? o.x + o.w : o.x, ay = m.includes('s') ? o.y + o.h : o.y, bx = fxSnap(p[0]), by = fxSnap(p[1]);
+    f.x = r3(Math.min(ax, bx)); f.y = r3(Math.min(ay, by)); f.w = Math.max(1, r3(Math.abs(bx - ax))); f.h = Math.max(1, r3(Math.abs(by - ay)));
+  }
+  D.coll = null; redraw();
+}, true);
+const fxEnd = ev => { if (!fxDrag) return; const d = fxDrag; fxDrag = null; if (d.moved) { fxRender(); C.toast('Spannmittel geändert. Zum Behalten unten «Speichern» tippen.'); } redraw(); };
+cv.addEventListener('pointerup', fxEnd, true); cv.addEventListener('pointercancel', fxEnd, true);
+document.addEventListener('keydown', ev => {
+  if (FXSEL < 0 || !FX[FXSEL] || !$('#tab-draw').classList.contains('active') || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (ev.key === 'Delete' || ev.key === 'Backspace') { ev.preventDefault(); FX.splice(FXSEL, 1); FXSEL = -1; fxRender(); redraw(); }
+});
 C.fxLoad = fxLoad;
 function fxAdd(type) { fxPlace = type; $('#dHint').textContent = 'Tippe auf den Tisch, wo das Spannmittel liegt.'; C.toast('Auf den Tisch tippen'); }
 $('#fxAddC').onclick = () => fxAdd('circle'); $('#fxAddR').onclick = () => fxAdd('rect');
@@ -1796,7 +1846,7 @@ function openCtx(x, y, raw) {
   if (D.poly) items.push(['Polygon abbrechen', () => { D.poly = null; updateButtons(); redraw(); }]);
   if (D.sel >= 0 && ['rect', 'ellipse', 'polygon'].includes(D.shapes[D.sel].type)) items.push(['Material …', () => openMatMenu(x, y, D.sel)]);
   if (D.sel >= 0) items.push(['Duplizieren', dup], ['Löschen', del], ['Auswahl aufheben', () => { D.sel = -1; renderProps(); updateButtons(); redraw(); }]);
-  items.push(['Rückgängig', undo], ['Wiederholen', redo], ['Ansicht einpassen', () => { fit(); redraw(); }], [V3.on ? 'Zurück zu 2D' : '3D-Ansicht', toggle3d]);
+  items.push(['Rückgängig', undo], ['Wiederholen', redo], ['Ansicht einpassen', () => { fit(); redraw(); }]);
   const m = document.createElement('div'); m.id = 'dCtx'; m.className = 'ctxmenu';
   items.forEach(([t, f]) => { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { closeCtx(); f(); }; m.appendChild(b); });
   document.body.appendChild(m);
@@ -2182,6 +2232,30 @@ function body3d(g, P2, dep) {
     g.fillStyle = col; g.strokeStyle = col; g.fill(); g.stroke();
   });
 }
+function fixtures3d(g, P2, dep, zb, part, ref) {   // Spannmittel als Quader/Zylinder von der Tischoberfläche (zb) bis zur Höhe z
+  const dRef = dep(ref[0], ref[1], 0), faces = [];
+  FX.forEach((f, i) => {
+    const cx = f.type === 'rect' ? f.x + f.w / 2 : f.x, cy = f.type === 'rect' ? f.y + f.h / 2 : f.y, far = dep(cx, cy, 0) > dRef;
+    if ((part === 'far') !== far) return;
+    const zt = Math.max(zb + 0.5, +f.z || 0), sel = i === FXSEL;
+    const side = (pts, k) => faces.push([pts, k, dep((pts[0][0] + pts[2][0]) / 2, (pts[0][1] + pts[2][1]) / 2, (zb + zt) / 2), sel]);
+    if (f.type === 'rect') {
+      const x0 = f.x, x1 = f.x + f.w, y0 = f.y, y1 = f.y + f.h;
+      side([[x0, y0, zb], [x1, y0, zb], [x1, y0, zt], [x0, y0, zt]], 0.62); side([[x0, y1, zb], [x1, y1, zb], [x1, y1, zt], [x0, y1, zt]], 0.8);
+      side([[x0, y0, zb], [x0, y1, zb], [x0, y1, zt], [x0, y0, zt]], 0.7); side([[x1, y0, zb], [x1, y1, zb], [x1, y1, zt], [x1, y0, zt]], 0.7);
+      faces.push([[[x0, y0, zt], [x1, y0, zt], [x1, y1, zt], [x0, y1, zt]], 1, dep(cx, cy, zt) - 1e-3, sel]);
+    } else {
+      const N = 36, r = f.r, ring = z => Array.from({ length: N }, (_, k) => [f.x + r * Math.cos(2 * Math.PI * k / N), f.y + r * Math.sin(2 * Math.PI * k / N), z]);
+      const b = ring(zb), t = ring(zt);
+      for (let k = 0; k < N; k++) { const n = (k + 1) % N, a = 2 * Math.PI * (k + 0.5) / N; faces.push([[b[k], b[n], t[n], t[k]], 0.62 + 0.3 * Math.cos(a - 2.2), dep((b[k][0] + b[n][0]) / 2, (b[k][1] + b[n][1]) / 2, (zb + zt) / 2), sel]); }
+      faces.push([t, 1, dep(f.x, f.y, zt) - 1e-3, sel]);
+    }
+  });
+  faces.sort((a, b) => b[2] - a[2]).forEach(([pts, k, , sel]) => {
+    g.beginPath(); pts.forEach(([x, y, z], i) => { const p = P2(x, y, z); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); }); g.closePath();
+    g.fillStyle = 'rgb(' + (210 * k | 0) + ',' + (70 * k | 0) + ',' + (78 * k | 0) + ')'; g.fill(); g.strokeStyle = sel ? '#ffd166' : 'rgba(60,20,24,0.7)'; g.lineWidth = sel ? 1.6 : 0.8; g.stroke();
+  });
+}
 function draw3d() {
   const r = { width: W, height: H }, g = ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.setLineDash([]); g.globalAlpha = 1; g.textAlign = 'start'; g.lineCap = 'butt';
   g.fillStyle = '#0d1014'; g.fillRect(0, 0, r.width, r.height);
@@ -2198,6 +2272,9 @@ function draw3d() {
   { // Tischplatte / Rohling (Oberseite)
     const Ts = body && !below && (!anaOnly || recessed) ? T : 0;      // Rohling liegt auf dem Tisch: Tischoberfläche bei Z = -Materialdicke
     table3d(g, Ts ? (x, y, z) => P2(x, y, z - Ts) : P2, Ts ? (x, y, z) => dep(x, y, z - Ts) : dep, below);
+    const sbx = shapesBox(), refC = sbx ? [(sbx[0] + sbx[2]) / 2, (sbx[1] + sbx[3]) / 2] : [m.x / 2, m.y / 2];
+    V3.fx = { zb: -Ts, ref: refC };
+    if (!below) fixtures3d(g, P2, dep, -Ts, 'far', refC);
     if (Ts) stock3d(g, P2, dep, Ts);
     V3.map = { ox, oy, sc, cx, cy, DC };
     if (below) { rings3d(g, P2, dep, cx, cy, Math.hypot(m.x, m.y) * 0.56); return; }
@@ -2212,6 +2289,7 @@ function draw3d() {
     }
     body3d(g, P2, dep); g.restore();
   }
+  fixtures3d(g, P2, dep, V3.fx.zb, 'near', V3.fx.ref);
   if (body && anaOnly) D.shapes.filter(q => !q.hidden && SOLID_RAISED.includes(q.kind)).map(q => [dep(q.x + q.w / 2, q.y + q.h / 2, 0), q]).sort((p, q) => q[0] - p[0]).forEach(([, q]) => raised3d(g, P2, dep, q));
   const o0 = P2(0, 0, 0), ax = P2(25, 0, 0), ay = P2(0, 25, 0);
     g.lineWidth = 2; g.strokeStyle = '#e5534b'; g.beginPath(); g.moveTo(o0[0], o0[1]); g.lineTo(ax[0], ax[1]); g.stroke();

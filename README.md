@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.12.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.13.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -388,6 +388,11 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.13.0
+- Spannmittel (Klemme/Schraube) lassen sich im 2D mit der Maus verschieben; angeklickt erscheinen Griffe zum Vergrössern/Verkleinern (Klemme: Ecken, Schraube: Rand). «Entf» löscht. Danach unten «Speichern» tippen.
+- In der 3D-Ansicht erscheinen die Spannmittel als Quader/Zylinder mit ihrer Höhe und drehen mit.
+- «3D-Ansicht» aus dem Rechtsklick-Menü entfernt (Knopf in der Werkzeugleiste bleibt).
 
 ## Neu in 4.12.0
 - **Material pro Form:** Rechtsklick (am Handy langer Druck) auf eine Form → «Material …» und eine Farbe wählen, oder in den Eigenschaften das Feld «Material (Farbe)». Die Form behält diese Farbe in 2D und, wenn sie das Plättchen ist, auch in 3D. «Standard» nimmt wieder die Auswahl «Material» der Werkzeugleiste. Zur Auswahl stehen die Darstellungsfarben und alle Materialien aus dem Reiter Fräsen (Holz, Alu, Messing, Kupfer, Acryl usw.). Die Farbe wird mit der Zeichnung gespeichert und ändert den G-Code nicht.

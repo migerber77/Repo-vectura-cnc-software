@@ -46,7 +46,7 @@ const D = {
   shapes: [], sel: -1, tool: 'select', snap: 1,
   view: { s: 3, ox: 30, oy: 300 },
   undo: [], redo: [], temp: null, poly: null, hover: null,
-  path: null, showPath: true, showRapid: false, gcode: '', drag: null,
+  path: null, showPath: true, showRapid: false, showRoute: true, gcode: '', drag: null,
   stock: { w: 300, h: 180, t: 10 }
 };
 const cv = $('#dCanvas'), ctx = cv.getContext('2d');
@@ -490,8 +490,26 @@ function machPos() {
   if (!st || !st.wpos || !cn || !cn.connected) return null;
   return st.wpos;
 }
+function drawRoute(w) {   // Fräsbahn in Rot, mit Anfahrt vom grünen Kreuz zum ersten Schnitt
+  const s = D.path.segs, n = Math.floor(s.length / 7); let first = -1;
+  for (let i = 0; i < n; i++) if (s[i * 7 + 6] !== 0) { first = i * 7; break; }
+  if (first < 0) return;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let i = 0; i < n; i++) { const o = i * 7; if (s[o + 6] === 0) continue; ctx.moveTo(X(s[o]), Y(s[o + 1])); ctx.lineTo(X(s[o + 2]), Y(s[o + 3])); }
+  ctx.strokeStyle = '#ff3b3b'; ctx.lineWidth = Math.max(1.6, Math.min(3, (C.getSettings().tool_dia || 1) * D.view.s)); ctx.stroke();
+  const ax = X(w[0]), ay = Y(w[1]), bx = X(s[first]), by = Y(s[first + 1]);
+  if (Math.hypot(bx - ax, by - ay) > 3) {   // Anfahrt
+    ctx.setLineDash([7, 5]); ctx.lineWidth = 2; ctx.strokeStyle = '#ff7a3b'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke(); ctx.setLineDash([]);
+    const a = Math.atan2(by - ay, bx - ax); ctx.fillStyle = '#ff7a3b'; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - 10 * Math.cos(a - 0.4), by - 10 * Math.sin(a - 0.4)); ctx.lineTo(bx - 10 * Math.cos(a + 0.4), by - 10 * Math.sin(a + 0.4)); ctx.closePath(); ctx.fill();
+    ctx.font = '11px sans-serif'; ctx.fillText('Anfahrt', (ax + bx) / 2 + 6, (ay + by) / 2 - 6);
+  }
+  ctx.fillStyle = '#ff3b3b'; ctx.beginPath(); ctx.arc(bx, by, 4, 0, 7); ctx.fill(); ctx.font = '11px sans-serif'; ctx.fillText('Start Fräsbahn', bx + 7, by - 7);
+  ctx.restore();
+}
 function drawMachine() {
   const w = machPos();
+  if (w && D.path && D.showPath && D.showRoute) drawRoute(w);
   if (D.pick) {
     const x = X(D.pick[0]), y = Y(D.pick[1]);
     ctx.save(); ctx.strokeStyle = '#ffb020'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.moveTo(x - 13, y); ctx.lineTo(x + 13, y); ctx.moveTo(x, y - 13); ctx.lineTo(x, y + 13); ctx.stroke();
@@ -1951,6 +1969,7 @@ $('#dFit').onclick = fit;
 $('#dSnap').onchange = () => { D.snap = parseFloat($('#dSnap').value) || 0; C.store('cnc-draw-snap', D.snap); };
 $('#dZoomIn').onclick = () => zoomAt(W / 2, H / 2, 1.3); $('#dZoomOut').onclick = () => zoomAt(W / 2, H / 2, 1 / 1.3);
 $('#dPathToggle').onchange = () => { D.showPath = $('#dPathToggle').checked; redraw(); };
+$('#dRouteToggle').onchange = () => { D.showRoute = $('#dRouteToggle').checked; redraw(); };
 $('#dRapidToggle').onchange = () => { D.showRapid = $('#dRapidToggle').checked; redraw(); };
 
 // ------------------------------------------------------------------ Fräs-Einstellungen

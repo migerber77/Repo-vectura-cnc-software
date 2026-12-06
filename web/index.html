@@ -222,7 +222,7 @@
 <section id="tab-draw" class="tab">
   <div class="seg fmode" role="tablist" aria-label="Fräsen"><button data-go="draw" class="on">Zeichnen &amp; Formen</button><button data-go="cam" class="">Datei / Bild importieren</button></div>
   <div class="card wide drawcard">
-    <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="norm">Norm-Teile</button><button data-p="parts">Fertigteile</button><button data-p="edit">Bearbeiten</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
+    <div class="ptabs" id="dPalTabs" role="tablist"><button data-p="shapes" class="on">Formen</button><button data-p="text">Schrift</button><button data-p="solid">3D-Körper</button><button data-p="norm">Norm-Teile</button><button data-p="motive">Motive</button><button data-p="parts">Fertigteile</button><button data-p="edit">Bearbeiten</button><button data-p="image">Bild &amp; QR</button><button data-p="work">Wenden</button></div>
     <div class="ppanel" data-p="shapes">
       <div class="solidgrid"><div class="sgsep">Formen einfügen (Symbol anklicken, Mass eingeben)</div></div>
     <div id="dFoGrid" class="solidgrid fgrid"></div>
@@ -315,6 +315,18 @@
       </div>
       <div id="dNoInfo" class="small muted"></div>
       <div class="dtools"><button id="dNoAdd" class="b-ok">Norm-Teil einfügen</button></div>
+    </div>
+    <div class="ppanel hidden" data-p="motive">
+      <div class="small muted">Galerie mit Motiven zum Gravieren oder Ausfräsen. Motiv anklicken, Breite eingeben, einfügen. Das Motiv kommt in die Tischmitte, die Höhe folgt dem Seitenverhältnis. Innenlinien (zum Beispiel Fenster, Augen) werden nur bei «Kontur fräsen» gefräst.</div>
+      <div id="dMtGrid" class="solidgrid fgrid"></div>
+      <div class="dtools">
+        <label class="inl">Breite mm <input id="dMtW" type="number" value="40" min="2" step="1" style="width:70px"></label>
+        <label class="inl">Drehung ° <input id="dMtR" type="number" value="0" step="15" style="width:60px"></label>
+        <label class="inl"><input id="dMtMir" type="checkbox"> Spiegeln</label>
+        <label class="inl">Tiefe mm <input id="dMtD" type="number" value="" placeholder="Standard" min="0.05" step="0.1" style="width:80px"></label>
+        <label class="inl">Bearbeitung <select id="dMtOp"><option value="on">Kontur fräsen</option><option value="pocket">Fläche ausfräsen</option></select></label>
+        <button id="dMtAdd" class="b-ok">Pfote einfügen</button>
+      </div>
     </div>
     <div class="ppanel hidden" data-p="parts">
       <div class="small muted">Fertige Teile mit Parametern: Zahnrad (Evolvente), Zahnstange, Fingerzinken, Schwalbenschwanz, Gewinde, T-Nut, Nutenstein, Platte, Flansch. Das Teil kommt in die Tischmitte. Alle Werte sind Richtwerte, bitte vor dem Fräsen prüfen.</div>

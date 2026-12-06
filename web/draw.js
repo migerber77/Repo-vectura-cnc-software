@@ -922,6 +922,109 @@ $('#dFoAdd').onclick = () => {
   changed();
   if (op === 'pocket' && t.type !== 'drill' && t.type !== 'line') { C.toast('Fläche ausfräsen: Bahn wird berechnet …'); setTimeout(() => { const g = $('#dGo'); if (g && !g.disabled) g.click(); }, 60); }
 };
+// ------------------------------------------------------------------ Motive (Galerie): Umrisse aus Grundformen, per Marching Squares in Polygone verwandelt
+const MOT_C = (n, cx, cy, R, r, rot) => { const p = []; for (let i = 0; i < 2 * n; i++) { const a = (rot + i * 180 / n) * Math.PI / 180, rr = i % 2 ? r : R; p.push([cx + rr * Math.cos(a), cy + rr * Math.sin(a)]); } return p; };
+const MOT_FLAKE = () => { const L = []; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, c = Math.cos(a), s = Math.sin(a), pt = (t, o, q) => [50 + c * t - s * o * q, 50 + s * t + c * o * q];
+  L.push([pt(0, 0, 1), pt(46, 0, 1)]); [[30, 12], [18, 8]].forEach(([t, b]) => { L.push([pt(t, 0, 1), pt(t + b, b, 1)]); L.push([pt(t, 0, 1), pt(t + b, b, -1)]); }); L.push([pt(46, 0, 1), pt(52, 5, 1)], [pt(46, 0, 1), pt(52, 5, -1)]); } return L; };
+const MOT = [
+  ['pfote', 'Pfote', [0, 0, 100, 100], [['+', ['e', 50, 30, 25, 20, 0]], ['+', ['e', 15, 58, 9, 14, -22]], ['+', ['e', 37, 77, 9, 14, -8]], ['+', ['e', 63, 77, 9, 14, 8]], ['+', ['e', 85, 58, 9, 14, 22]]]],
+  ['knochen', 'Knochen', [0, 15, 100, 85], [['+', ['r', 50, 50, 64, 22, 0]], ['+', ['c', 17, 36, 12]], ['+', ['c', 17, 64, 12]], ['+', ['c', 83, 36, 12]], ['+', ['c', 83, 64, 12]]]],
+  ['katze', 'Katze', [0, 5, 100, 100], [['+', ['e', 50, 42, 40, 34, 0]], ['+', ['p', [[12, 55], [14, 100], [44, 72]]]], ['+', ['p', [[88, 55], [86, 100], [56, 72]]]], ['-', ['e', 33, 48, 6, 8, 0]], ['-', ['e', 67, 48, 6, 8, 0]], ['+', ['p', [[50, 36], [43, 42], [57, 42]]]]], [[[8, 40], [28, 36]], [[8, 30], [28, 32]], [[92, 40], [72, 36]], [[92, 30], [72, 32]]]],
+  ['hase', 'Hase', [0, 0, 100, 100], [['+', ['e', 50, 32, 32, 30, 0]], ['+', ['e', 35, 76, 9, 24, 8]], ['+', ['e', 65, 76, 9, 24, -8]], ['-', ['e', 38, 38, 4, 5, 0]], ['-', ['e', 62, 38, 4, 5, 0]], ['+', ['e', 50, 28, 5, 3.5, 0]]]],
+  ['baer', 'Bär', [0, 5, 100, 100], [['+', ['c', 50, 45, 36]], ['+', ['c', 20, 80, 13]], ['+', ['c', 80, 80, 13]], ['-', ['c', 50, 33, 15]], ['+', ['e', 50, 37, 6, 4.5, 0]], ['-', ['c', 36, 55, 4]], ['-', ['c', 64, 55, 4]]]],
+  ['fisch', 'Fisch', [0, 25, 100, 78], [['+', ['e', 42, 50, 40, 22, 0]], ['+', ['p', [[70, 50], [100, 76], [100, 24]]]], ['-', ['c', 22, 56, 3.5]]]],
+  ['schmetterling', 'Schmetterling', [0, 5, 100, 100], [['+', ['e', 27, 66, 25, 20, 28]], ['+', ['e', 73, 66, 25, 20, -28]], ['+', ['e', 32, 33, 17, 13, -28]], ['+', ['e', 68, 33, 17, 13, 28]], ['+', ['e', 50, 48, 4, 28, 0]], ['-', ['c', 27, 66, 8]], ['-', ['c', 73, 66, 8]]], [[[50, 74], [38, 96]], [[50, 74], [62, 96]]]],
+  ['eule', 'Eule', [0, 0, 100, 100], [['+', ['e', 50, 44, 34, 44, 0]], ['+', ['p', [[20, 66], [24, 98], [44, 84]]]], ['+', ['p', [[80, 66], [76, 98], [56, 84]]]], ['-', ['c', 36, 60, 12]], ['+', ['c', 36, 60, 5]], ['-', ['c', 64, 60, 12]], ['+', ['c', 64, 60, 5]], ['+', ['p', [[50, 52], [44, 42], [56, 42]]]]]],
+  ['haus', 'Haus', [5, 5, 95, 100], [['+', ['p', [[10, 10], [90, 10], [90, 52], [50, 90], [10, 52]]]], ['+', ['r', 76, 80, 10, 22, 0]], ['-', ['r', 50, 26, 16, 32, 0]], ['-', ['r', 26, 56, 12, 12, 0]], ['-', ['r', 74, 56, 12, 12, 0]]]],
+  ['tanne', 'Tannenbaum', [0, 0, 100, 100], [['+', ['p', [[50, 100], [28, 70], [72, 70]]]], ['+', ['p', [[50, 82], [20, 48], [80, 48]]]], ['+', ['p', [[50, 62], [10, 22], [90, 22]]]], ['+', ['r', 50, 11, 14, 22, 0]]]],
+  ['laubbaum', 'Laubbaum', [0, 0, 100, 100], [['+', ['c', 50, 70, 26]], ['+', ['c', 30, 58, 20]], ['+', ['c', 70, 58, 20]], ['+', ['p', [[44, 10], [56, 10], [54, 52], [46, 52]]]], ['+', ['p', [[36, 4], [64, 4], [60, 14], [40, 14]]]]]],
+  ['schneemann', 'Schneemann', [0, 0, 100, 106], [['+', ['c', 50, 20, 20]], ['+', ['c', 50, 51, 15]], ['+', ['c', 50, 75, 11]], ['+', ['r', 50, 89, 24, 3.5, 0]], ['+', ['r', 50, 98, 14, 14, 0]], ['-', ['c', 46, 77, 1.6]], ['-', ['c', 54, 77, 1.6]], ['-', ['c', 50, 56, 2]], ['-', ['c', 50, 49, 2]], ['-', ['c', 50, 42, 2]]], [[[50, 74], [64, 72.5], [50, 71.5]], [[37, 54], [14, 66], [10, 74]], [[63, 54], [86, 66], [90, 74]]]],
+  ['schneestern', 'Schneestern', [0, 0, 100, 100], [['+', ['s', 6, 50, 50, 50, 16, 90]], ['-', ['c', 50, 50, 5]]]],
+  ['schneeflocke', 'Schneeflocke', [0, 0, 100, 100], [], MOT_FLAKE],
+  ['stern5', 'Stern', [0, 0, 100, 100], [['+', ['s', 5, 50, 50, 49, 20, 90]]]],
+  ['stern8', 'Weihnachtsstern', [0, 0, 100, 100], [['+', ['s', 8, 50, 50, 50, 20, 90]], ['-', ['c', 50, 50, 5]]]],
+  ['mond', 'Mond', [0, 0, 100, 100], [['+', ['c', 50, 50, 46]], ['-', ['c', 68, 56, 38]]]],
+  ['sonne', 'Sonne', [0, 0, 100, 100], [['+', ['c', 50, 50, 24]], ['+', ['s', 16, 50, 50, 50, 33, 0]]]],
+  ['wolke', 'Wolke', [5, 15, 100, 85], [['+', ['c', 30, 40, 18]], ['+', ['c', 52, 52, 24]], ['+', ['c', 75, 42, 17]], ['+', ['r', 52, 33, 64, 22, 0]]]],
+  ['blume', 'Blume', [0, 0, 100, 100], [].concat([0, 1, 2, 3, 4, 5].map(i => ['+', ['e', 50 + 26 * Math.cos(i * Math.PI / 3), 50 + 26 * Math.sin(i * Math.PI / 3), 22, 11, i * 60]]), [['+', ['c', 50, 50, 12]]])],
+  ['kleeblatt', 'Kleeblatt', [0, 0, 100, 100], [['+', ['c', 36, 64, 17]], ['+', ['c', 64, 64, 17]], ['+', ['c', 36, 38, 17]], ['+', ['c', 64, 38, 17]], ['+', ['p', [[48, 36], [52, 36], [60, 2], [54, 2]]]]]],
+  ['tropfen', 'Tropfen', [0, 0, 100, 100], [['+', ['c', 50, 34, 30]], ['+', ['p', [[50, 100], [22, 44], [78, 44]]]]]],
+  ['blatt', 'Blatt', [0, 0, 100, 100], [['+', ['c', 14, 50, 50]], ['&', ['c', 86, 50, 50]]], [[[50, 2], [50, 22]]]],
+  ['pilz', 'Pilz', [0, 0, 100, 100], [['+', ['e', 50, 56, 48, 42, 0]], ['&', ['r', 50, 75, 110, 50, 0]], ['+', ['r', 50, 30, 24, 40, 0]], ['-', ['c', 30, 70, 6]], ['-', ['c', 56, 80, 5]], ['-', ['c', 72, 64, 5]]]],
+  ['glocke', 'Glocke', [0, 0, 100, 100], [['+', ['e', 50, 62, 30, 36, 0]], ['+', ['r', 50, 34, 62, 10, 0]], ['+', ['c', 50, 14, 8]], ['+', ['c', 50, 98, 3]]]],
+  ['geschenk', 'Geschenk', [0, 0, 100, 100], [['+', ['r', 50, 36, 74, 56, 0]], ['+', ['r', 50, 70, 86, 14, 0]], ['-', ['r', 50, 36, 10, 56, 0]], ['-', ['r', 50, 70, 10, 14, 0]], ['+', ['e', 36, 86, 14, 7, 25]], ['+', ['e', 64, 86, 14, 7, -25]]]],
+  ['lebkuchen', 'Lebkuchenmann', [0, 0, 100, 100], [['+', ['c', 50, 84, 13]], ['+', ['r', 50, 56, 28, 40, 0]], ['+', ['r', 50, 64, 80, 14, 0]], ['+', ['r', 38, 22, 14, 34, 0]], ['+', ['r', 62, 22, 14, 34, 0]], ['-', ['c', 45, 86, 2]], ['-', ['c', 55, 86, 2]], ['-', ['c', 50, 62, 2.4]], ['-', ['c', 50, 52, 2.4]]]],
+  ['kerze', 'Kerze', [0, 0, 100, 100], [['+', ['r', 50, 36, 26, 66, 0]], ['+', ['e', 50, 82, 8, 14, 0]], ['+', ['r', 50, 4, 44, 6, 0]]]],
+  ['schluessel', 'Schlüssel', [0, 20, 100, 80], [['+', ['c', 24, 50, 22]], ['-', ['c', 24, 50, 10]], ['+', ['r', 62, 50, 70, 10, 0]], ['+', ['r', 80, 40, 7, 14, 0]], ['+', ['r', 92, 42, 7, 10, 0]]]],
+  ['auto', 'Auto', [0, 10, 100, 70], [['+', ['r', 50, 36, 94, 20, 0]], ['+', ['p', [[24, 44], [34, 64], [68, 64], [80, 44]]]], ['-', ['p', [[30, 46], [37, 60], [48, 60], [48, 46]]]], ['-', ['p', [[52, 46], [52, 60], [65, 60], [74, 46]]]], ['+', ['c', 25, 26, 11]], ['+', ['c', 75, 26, 11]], ['-', ['c', 25, 26, 5]], ['-', ['c', 75, 26, 5]]]]
+];
+const MOT_CACHE = {};
+function motField(ops, x, y) {
+  const sd = (pts, x, y) => { let inside = false, d = 1e9; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [x1, y1] = pts[j], [x2, y2] = pts[i]; if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) inside = !inside; const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy || 1))); d = Math.min(d, Math.hypot(x - x1 - t * dx, y - y1 - t * dy)); } return inside ? d : -d; };
+  const val = pr => {
+    const k = pr[0];
+    if (k === 'c') return pr[3] - Math.hypot(x - pr[1], y - pr[2]);
+    if (k === 'e' || k === 'r') {
+      const a = -(pr[5] || 0) * Math.PI / 180, dx = x - pr[1], dy = y - pr[2], u = dx * Math.cos(a) - dy * Math.sin(a), v = dx * Math.sin(a) + dy * Math.cos(a);
+      if (k === 'e') return (1 - Math.hypot(u / pr[3], v / pr[4])) * Math.min(pr[3], pr[4]);
+      return Math.min(pr[3] / 2 - Math.abs(u), pr[4] / 2 - Math.abs(v));
+    }
+    return sd(k === 's' ? MOT_C(pr[1], pr[2], pr[3], pr[4], pr[5], pr[6]) : pr[1], x, y);
+  };
+  let f = -1e9;
+  for (const [o, pr] of ops) { const g = val(pr); f = o === '+' ? Math.max(f, g) : o === '-' ? Math.min(f, -g) : Math.min(f, g); }
+  return f;
+}
+function motGeom(key) {
+  if (MOT_CACHE[key]) return MOT_CACHE[key];
+  const m = MOT.find(q => q[0] === key), [x0, y0, x1, y1] = m[2], N = 150, sx = (x1 - x0) / N, sy = (y1 - y0) / N, ex = x0 - 2 * sx, ey = y0 - 2 * sy, M = N + 4, F = [];
+  for (let j = 0; j <= M; j++) { const row = []; for (let i = 0; i <= M; i++) row.push(m[3].length ? motField(m[3], ex + i * sx, ey + j * sy) : -1); F.push(row); }
+  const segs = [], pt = (kind, i, j) => { const a = kind === 'h' ? [F[j][i], F[j][i + 1]] : [F[j][i], F[j + 1][i]], t = a[0] / (a[0] - a[1]); return kind === 'h' ? [ex + (i + t) * sx, ey + j * sy] : [ex + i * sx, ey + (j + t) * sy]; };
+  const T = { 1: [[3, 0]], 2: [[0, 1]], 3: [[3, 1]], 4: [[1, 2]], 6: [[0, 2]], 7: [[3, 2]], 8: [[2, 3]], 9: [[0, 2]], 11: [[1, 2]], 12: [[1, 3]], 13: [[0, 1]], 14: [[3, 0]] };
+  for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+    const a = F[j][i] > 0, b = F[j][i + 1] > 0, c = F[j + 1][i + 1] > 0, d = F[j + 1][i] > 0, id = a | b << 1 | c << 2 | d << 3; if (id === 0 || id === 15) continue;
+    const keyOf = e => e === 0 ? 'h' + i + ',' + j : e === 1 ? 'v' + (i + 1) + ',' + j : e === 2 ? 'h' + i + ',' + (j + 1) : 'v' + i + ',' + j;
+    const ptOf = e => e === 0 ? pt('h', i, j) : e === 1 ? pt('v', i + 1, j) : e === 2 ? pt('h', i, j + 1) : pt('v', i, j);
+    let list = T[id]; if (id === 5 || id === 10) { const cen = (F[j][i] + F[j][i + 1] + F[j + 1][i + 1] + F[j + 1][i]) > 0; list = id === 5 ? (cen ? [[0, 1], [2, 3]] : [[3, 0], [1, 2]]) : (cen ? [[3, 0], [1, 2]] : [[0, 1], [2, 3]]); }
+    list.forEach(([e1, e2]) => segs.push([keyOf(e1), keyOf(e2), ptOf(e1), ptOf(e2)]));
+  }
+  const by = new Map(); segs.forEach((s, n) => { [s[0], s[1]].forEach(k => { if (!by.has(k)) by.set(k, []); by.get(k).push(n); }); });
+  const used = new Array(segs.length).fill(false), loops = [];
+  for (let n = 0; n < segs.length; n++) {
+    if (used[n]) continue; used[n] = true; const pts = [segs[n][2]]; let cur = segs[n][3], ck = segs[n][1];
+    for (;;) { pts.push(cur); const nx = (by.get(ck) || []).find(q => !used[q]); if (nx === undefined) break; used[nx] = true; const s = segs[nx]; if (s[0] === ck) { cur = s[3]; ck = s[1]; } else { cur = s[2]; ck = s[0]; } }
+    if (pts.length > 4) loops.push(pts);
+  }
+  const dp = (p, e) => { if (p.length < 3) return p; let md = 0, mi = 0; const [a, b] = [p[0], p[p.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-9; for (let i = 1; i < p.length - 1; i++) { const d = Math.abs(dy * p[i][0] - dx * p[i][1] + b[0] * a[1] - b[1] * a[0]) / L; if (d > md) { md = d; mi = i; } } return md > e ? dp(p.slice(0, mi + 1), e).slice(0, -1).concat(dp(p.slice(mi), e)) : [a, b]; };
+  const simp = p => { const q = p.slice(0, -1), h = Math.floor(q.length / 2), e = 0.12 * (x1 - x0) / 100, A = dp(q.slice(0, h + 1), e), B = dp(q.slice(h).concat([q[0]]), e); return A.slice(0, -1).concat(B.slice(0, -1)); };
+  const polys = loops.map(l => simp(l)).filter(p => p.length >= 3);
+  const inside = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) if ((poly[i][1] > p[1]) !== (poly[j][1] > p[1]) && p[0] < (poly[j][0] - poly[i][0]) * (p[1] - poly[i][1]) / (poly[j][1] - poly[i][1]) + poly[i][0]) c = !c; return c; };
+  const out = polys.map((p, i) => ({ pts: p, hole: polys.filter((q, k) => k !== i && inside(p[0], q)).length % 2 === 1 }));
+  const lines = m[4] ? (typeof m[4] === 'function' ? m[4]() : m[4]) : [];
+  return (MOT_CACHE[key] = { polys: out, lines, box: m[2] });
+}
+function motSvg(key) {
+  const g = motGeom(key), [x0, y0, x1, y1] = g.box, w = x1 - x0, h = y1 - y0, d = g.polys.map(p => 'M' + p.pts.map(([x, y]) => (x - x0).toFixed(1) + ' ' + (y1 - y).toFixed(1)).join('L') + 'Z').join('') ;
+  const ln = g.lines.map(l => '<path d="M' + l.map(([x, y]) => (x - x0).toFixed(1) + ' ' + (y1 - y).toFixed(1)).join('L') + '" fill="none" stroke="currentColor" stroke-width="' + (w / 45).toFixed(2) + '" stroke-linecap="round"/>').join('');
+  return '<svg class="ti" viewBox="-2 -2 ' + (w + 4) + ' ' + (h + 4) + '" style="width:54px;height:54px"><path d="' + d + '" fill="currentColor" fill-rule="evenodd" fill-opacity=".85"/>' + ln + '</svg>';
+}
+let motKind = 'pfote', motBuilt = false;
+function motBuild() {
+  if (motBuilt) return; motBuilt = true; const g = $('#dMtGrid');
+  MOT.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sg'; b.dataset.k = m[0]; b.title = m[1]; b.innerHTML = motSvg(m[0]) + m[1];
+    b.onclick = () => { motKind = m[0]; $$('#dMtGrid .sg').forEach(x => x.classList.toggle('on', x === b)); $('#dMtAdd').textContent = m[1] + ' einfügen'; }; if (m[0] === motKind) b.classList.add('on'); g.appendChild(b); });
+}
+$('#dMtAdd').onclick = () => {
+  motBuild(); const g = motGeom(motKind), [x0, y0, x1, y1] = g.box, W = Math.max(2, +$('#dMtW').value || 40), s = W / (x1 - x0), rot = (+$('#dMtR').value || 0) * Math.PI / 180, op = $('#dMtOp').value, depthIn = +$('#dMtD').value || 0, mir = $('#dMtMir').checked, m = mach();
+  const cx = m.x / 2, cy = m.y / 2, c = Math.cos(rot), sn = Math.sin(rot), mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  const tf = ([x, y]) => { let u = (x - mx) * s, v = (y - my) * s; if (mir) u = -u; return [r3(cx + u * c - v * sn), r3(cy + u * sn + v * c)]; };
+  const made = []; pushUndo();
+  g.polys.forEach(p => { if (p.hole && op !== 'on') return; made.push({ type: 'polygon', pts: p.pts.map(tf), op: p.hole ? 'on' : op }); });
+  g.lines.forEach(l => made.push({ type: 'polyline', pts: l.map(tf), op: 'on' }));
+  if (!made.length) return;
+  D.area = false; made.forEach(sh => { addShape(sh); const t = D.shapes[D.sel]; t.op = sh.op; if (depthIn > 0) t.depth = depthIn; });
+  changed(); C.toast(made.length > 1 ? made.length + ' Teile eingefügt (jeweils einzeln verschiebbar)' : 'Motiv eingefügt');
+};
 $('#dSoAdd').onclick = () => {
   let kind = $('#dSolid').value, w = Math.max(1, +$('#dSoW').value || 30), h = Math.max(1, +$('#dSoH').value || 30), d = Math.max(0.1, +$('#dSoD').value || 3), m = mach();
   if (kind === 'cube') { kind = 'box'; h = w; d = w; }
@@ -1698,6 +1801,7 @@ function showPalette(p) {
   $$('#dPalTabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
   $$('#tab-draw .ppanel').forEach(e => e.classList.toggle('hidden', e.dataset.p !== p));
   if (p === 'text') fillFonts();
+  if (p === 'motive') motBuild();
   if (p === 'edit') fillRef();
 }
 $$('#dPalTabs button').forEach(b => b.onclick = () => showPalette(b.dataset.p));

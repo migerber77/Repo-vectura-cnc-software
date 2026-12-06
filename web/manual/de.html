@@ -1,0 +1,134 @@
+<h1>Handbuch Vectura CNC Software</h1>
+<p>Web-Steuerung und CAM für GRBL-Fräsen. Die Bedienung läuft im Browser, auf dem PC, Tablet oder Smartphone.</p>
+<div class="warn"><b>Sicherheit zuerst:</b> Die Software ersetzt keinen Hardware-Not-Aus. Den ersten Lauf immer ohne Werkstück, mit angehobenem Z und mit der Hand am Not-Aus machen. Vor jedem Auftrag Vorschau und «Rahmen abfahren» prüfen. Schutzbrille und Absaugung verwenden.</div>
+<div class="toc"><b>Inhalt</b><ol>
+<li><a href="#m1">Erste Schritte</a></li><li><a href="#m2">Reiter Steuerung</a></li><li><a href="#m3">Nullpunkt und Z-Sonde</a></li><li><a href="#m4">Reiter Fräsen &amp; CAM</a></li>
+<li><a href="#m5">Formen, Text und Motive</a></li><li><a href="#m6">Bearbeiten: Gruppen, Ausrichten, Boolesche Operationen</a></li><li><a href="#m7">Werkzeug, Tiefe und Einstellungen</a></li><li><a href="#m8">Berechnen und Fräsen</a></li>
+<li><a href="#m9">Reiter Auftrag</a></li><li><a href="#m10">Werkstatt: Werkzeuge und Wartung</a></li><li><a href="#m11">Einstellungen und Maschinenprofil</a></li><li><a href="#m12">Benutzer und Rollen</a></li>
+<li><a href="#m13">Touch-Bedienung und Tastatur</a></li><li><a href="#m14">Problemlösung</a></li></ol></div>
+
+<h2 id="m1">1. Erste Schritte</h2>
+<ol>
+<li>Fräse per USB mit dem Rechner verbinden, Browser öffnen: <code>http://&lt;IP-des-Rechners&gt;:8080</code>.</li>
+<li>Beim ersten Start den Admin-Benutzer anlegen (Passwort mindestens 8 Zeichen).</li>
+<li>Reiter <b>Einstellungen → Verbindung</b>: Port wählen, Baudrate prüfen (GRBL meist 115200), <b>Verbinden</b>.</li>
+<li>Reiter <b>Einstellungen → Maschinenprofil</b>: Maschine aus der Liste wählen oder Arbeitsbereich (X, Y, Z) selbst eintragen, <b>Speichern</b>.</li>
+<li>Die Sprache wählst du oben rechts. Das Handbuch erscheint immer in der gewählten Sprache.</li>
+</ol>
+<div class="tip">Die Software läuft auf jedem Linux mit Python 3. Getestet ist sie nur gegen einen simulierten GRBL-Controller und im Browser, nicht an jeder echten Fräse.</div>
+
+<h2 id="m2">2. Reiter Steuerung</h2>
+<ul>
+<li><b>Position:</b> Grosse Zahlen = Werkstück-Koordinaten, kleine = Maschinen-Koordinaten. «Alle = 0» und «XY = 0» setzen den Nullpunkt an die aktuelle Stelle.</li>
+<li><b>Referenzfahrt ($H):</b> nur bei Maschinen mit Endschaltern.</li>
+<li><b>Halt (!) / Weiter (~) / Reset:</b> Vorschub anhalten, fortsetzen, Controller zurücksetzen.</li>
+<li><b>Spindel / Laser:</b> Ein (M3), Aus (M5), Drehzahl-Übersteuerung. Bei Laser <code>$32=1</code> im Controller nötig.</li>
+<li><b>Verfahren:</b> Pfeil-Ring für X/Y, Z-Pfeile, Schrittweite oder «Dauer» (fährt, solange gedrückt). Der Regler stellt die Geschwindigkeit ein.</li>
+<li><b>Kamera:</b> Livebild einer USB-Webcam, Fadenkreuz und Foto speichern.</li>
+</ul>
+
+<h2 id="m3">3. Nullpunkt und Z-Sonde</h2>
+<ol>
+<li>Fräser mit den Pfeilen an die Ecke des Materials fahren, <b>XY = 0</b> drücken.</li>
+<li><b>Z mit Sonde:</b> Sonde anschliessen, Klemme an den Fräser, Plattendicke eintragen, «Z antasten und Z=0 setzen». Die Maschine fährt nach unten bis zum Kontakt.</li>
+<li><b>Z von Hand:</b> mit «Z−» ganz langsam absenken (Schritt 0.1 oder 0.01), bis die Spitze das Material gerade berührt, dann «Spitze liegt auf → Z = 0». Ein Papierstreifen dazwischen wird mit der Dicke eingetragen.</li>
+<li><b>Höhenkarte (Auto-Leveling):</b> Bereich und Abstand wählen, «Messen». Der Auftrag folgt danach der gemessenen Oberfläche, nützlich für Platinen und Gravuren.</li>
+</ol>
+<div class="warn">Nach jedem Werkzeugwechsel muss Z neu gesetzt werden.</div>
+
+<h2 id="m4">4. Reiter Fräsen &amp; CAM</h2>
+<p>Hier zeichnest du direkt auf dem Frästisch (die Fläche entspricht dem Maschinenprofil, alle Masse in mm). Der Reiter hat zwei Teile:</p>
+<ul>
+<li><b>Zeichnen &amp; Formen:</b> Formen, Schrift, 3D-Körper, Norm-Teile, Motive, Fertigteile, Bearbeiten, Bild &amp; QR, Wenden, Vorlagen.</li>
+<li><b>Datei / Bild importieren (CAM):</b> Text, SVG/DXF/PDF, Bild, Planfräsen direkt in G-Code umwandeln.</li>
+</ul>
+<p>Objekte ausserhalb des Tisches sind rot gestrichelt. «Auf Tisch zentrieren» schiebt die Zeichnung in die Mitte. Der Frästisch lässt sich über vier Ecken kalibrieren.</p>
+
+<h2 id="m5">5. Formen, Text und Motive</h2>
+<ul>
+<li><b>Formen:</b> Rechteck, Kreis, Ellipse, Linie, Polygon, Linienzug, Bohrung, freie Fläche, ganzer Tisch. Zeichnen mit der Maus oder Mass eingeben und «einfügen». Zum Ändern anklicken und an den Griffen ziehen, Zahlen exakt eintippen.</li>
+<li><b>Schrift:</b> Schriftart, Höhe, Fett/Kursiv, Ausrichtung, Bogentext. «Gravieren» fährt die Linie ab, «Ausfräsen» räumt die Fläche aus. Text kann in Konturen (Polygone) umgewandelt werden.</li>
+<li><b>3D-Körper:</b> Kugelmulde, Kegel, Rampe, Rinnen, Kugel, Würfel, Pyramide u. a.; erhabene Körper und Höhenbild.</li>
+<li><b>Norm-Teile:</b> Löcher, Senkungen, Lochkreis, Lochraster, Passfedernut (Richtwerte, bitte prüfen).</li>
+<li><b>Motive:</b> Galerie fertiger Zeichnungen; Breite eingeben und einfügen. Innenlinien werden nur bei «Kontur fräsen» gefräst.</li>
+<li><b>Fertigteile:</b> Zahnrad, Zahnstange, Fingerzinken, Schwalbenschwanz, Gewinde, T-Nut, Platte, Flansch.</li>
+<li><b>Bild &amp; QR:</b> QR-Code als Taschen, Bild oder Logo in Konturen umwandeln. QR-Codes immer mit dem Handy testen.</li>
+<li><b>Wenden:</b> Rückseite fräsen mit Passbohrungen und gespiegelter Zeichnung.</li>
+</ul>
+
+<h2 id="m6">6. Bearbeiten: Gruppen, Ausrichten, Boolesche Operationen</h2>
+<ul>
+<li><b>Mehrfach:</b> mehrere Formen wählen (Knopf «Mehrfach», am PC Umschalt-Klick, oder mit dem Rahmen aufziehen).</li>
+<li><b>Gruppieren</b> hält Formen zusammen, <b>Verschmelzen</b> macht aus ihnen eine einzige Form. Gruppen lassen sich skalieren und drehen.</li>
+<li><b>Referenzform:</b> wirkt als zweite Form für Ausrichten, Spiegeln, Kopieren im Kreis und Boolesche Operationen (Vereinigen, Abziehen, Schnittmenge).</li>
+<li><b>Kopieren</b> in Reihe oder im Kreis, <b>Kontur versetzen</b>, Ecken runden oder fasen.</li>
+<li><b>Ebenen:</b> Auge = ein/aus (ausgeblendet wird nicht gefräst), Schloss = sperren, Pfeile = Reihenfolge.</li>
+<li><b>Fräsbereich (Rohteil):</b> legt fest, wo Material liegt. «Am Rand abschneiden» fräst nichts ausserhalb.</li>
+<li><b>Spannmittel:</b> Schrauben und Klemmen eintragen. Der Fräser fährt nicht hinein, Kollisionen werden rot gezeigt und der Start ist gesperrt.</li>
+</ul>
+
+<h2 id="m7">7. Werkzeug, Tiefe und Einstellungen</h2>
+<ul>
+<li><b>Werkzeug:</b> Fräser, Bohrer oder Laser; Werkzeugform flach, Kugel oder V-Spitze. Aus der Bibliothek wählen oder über das Material einen Vorschlag holen.</li>
+<li><b>Bearbeitung pro Form:</b> Kontur fräsen (aussen/innen/auf der Linie), Fläche ausfräsen, Umgebung ausräumen, Loch (Spirale), Gewinde. Tiefe pro Form einzeln einstellbar.</li>
+<li><b>Fräsen-Einstellungen:</b> Zustellung, Vorschub, Eintauchen, Sicherheits-Z, Überlappung, Haltestege, Rampe, Spindel-Drehzahl, Sanftanlauf, Durchgänge.</li>
+<li><b>Pause vor dem ersten Schnitt:</b> Die Maschine hält an, damit du die Spindel prüfen kannst. «Weiter» setzt fort.</li>
+<li><b>Mehrere Werkzeuge:</b> Pro Form lässt sich ein Werkzeug wählen. Im G-Code gibt es eine Pause zum Wechseln, danach Z neu setzen.</li>
+<li><b>V-Stichel:</b> Die Strichbreite hängt von der Tiefe ab; der kleine Rechner bestimmt die passende Tiefe.</li>
+</ul>
+
+<h2 id="m8">8. Berechnen und Fräsen</h2>
+<ol>
+<li><b>Berechnen</b> erzeugt den Werkzeugweg. Die Vorschau zeigt Bahn und Abtrag, die 3D-Ansicht lässt sich drehen.</li>
+<li>Warnungen beachten (Objekte ausserhalb, Spannmittel-Kollision).</li>
+<li><b>Als Auftrag laden</b> schickt den G-Code in den Reiter Auftrag.</li>
+<li>Alternativ <b>Fräser auf der Zeichnung</b>: Punkt wählen, Fräser dorthin fahren, «Hier nullen».</li>
+</ol>
+
+<h2 id="m9">9. Reiter Auftrag</h2>
+<ul>
+<li>G-Code hochladen oder aus der Dateiliste laden. Vorschau mit Live-Fortschritt, Restzeit und Zeilenzähler.</li>
+<li><b>Rahmen abfahren</b> prüft die Ausdehnung in X/Y (Fräser vorher anheben, Spindel aus).</li>
+<li><b>Start, Pause, Fortsetzen, Stopp.</b> Vor dem Start erscheint eine Sicherheitsabfrage mit Prüfliste.</li>
+<li><b>Ab Zeile fortsetzen:</b> nach Abbruch, Stromausfall oder Fräserbruch an einer Stelle weiterfräsen. Nullpunkt und Werkstück dürfen sich nicht verändert haben.</li>
+</ul>
+
+<h2 id="m10">10. Werkstatt: Werkzeuge und Wartung</h2>
+<ul>
+<li><b>Werkzeugbibliothek</b> mit Betriebsstunden und Schnittweg, Standzeit-Warnung und Katalog typischer Werte (nur Startpunkte, am Reststück testen).</li>
+<li><b>Werkzeugwechsel-Assistent</b> führt in drei Schritten durch Wechsel und neues Z.</li>
+<li><b>Wartung &amp; Statistik</b> mit fälligen Aufgaben, <b>Letzte Aufträge</b>.</li>
+<li><b>Hilfe-Assistent</b> unten: Fragen zu Material und Werkzeug (die Wissensbasis ist deutsch).</li>
+</ul>
+
+<h2 id="m11">11. Einstellungen und Maschinenprofil</h2>
+<ul>
+<li><b>Verbindung:</b> Port, GRBL oder Marlin, Baudrate. Ein anderer Dienst (z. B. CNCjs) darf den USB-Port nicht gleichzeitig öffnen.</li>
+<li><b>Maschinenprofil:</b> Liste beliebter Maschinen (Zeichnungen, Masse nach Herstellerangaben) oder eigene Werte: Name, X/Y/Z, Eilgang, Spindel S max und Drehzahl, Nullpunkt.</li>
+<li><b>Meldungen:</b> Push, Webhook oder E-Mail bei Auftrag fertig, Alarm, Not-Halt, Wartung.</li>
+<li><b>Kamera, HTTPS, Software-Update</b> (mit Sicherung zum Zurückrollen) und <b>GRBL-Einstellungen ($$)</b> für Admins.</li>
+</ul>
+
+<h2 id="m12">12. Benutzer und Rollen</h2>
+<table><tr><th>Rolle</th><th>Darf</th></tr>
+<tr><td>Betrachter</td><td>nur zusehen</td></tr>
+<tr><td>Bediener</td><td>fräsen, verfahren, CAM, Dateien</td></tr>
+<tr><td>Admin</td><td>zusätzlich Benutzer, Einstellungen, GRBL-Parameter</td></tr></table>
+
+<h2 id="m13">13. Touch-Bedienung und Tastatur</h2>
+<ul>
+<li><b>Touch:</b> 1 Finger = Form oder Ansicht schieben, 2 Finger = zoomen und schieben, Doppeltipp auf leere Fläche = alles zeigen, lang drücken = Menü, Zwei-Finger-Tipp = Rückgängig, Drei-Finger-Tipp = Wiederholen.</li>
+<li><b>Tastatur:</b> Pfeile = XY verfahren, <kbd>Bild↑</kbd>/<kbd>Bild↓</kbd> = Z, <kbd>Strg</kbd>+<kbd>Z</kbd> rückgängig, <kbd>Strg</kbd>+<kbd>Y</kbd> wiederholen, <kbd>Strg</kbd>+<kbd>G</kbd> gruppieren, <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>G</kbd> Gruppe lösen.</li>
+</ul>
+
+<h2 id="m14">14. Problemlösung</h2>
+<table>
+<tr><th>Problem</th><th>Lösung</th></tr>
+<tr><td>Verbinden geht nicht</td><td>Port neu suchen, Baudrate prüfen, anderen Dienst (CNCjs) beenden, Benutzer in der Gruppe dialout (bei Arch uucp).</td></tr>
+<tr><td>Alarm / gesperrt</td><td>«Entsperren ($X)» oder Referenzfahrt. Bei Not-Halt quittieren.</td></tr>
+<tr><td>Position seitenverkehrt</td><td>Frästisch über vier Ecken kalibrieren oder Ansicht umschalten.</td></tr>
+<tr><td>Gravur zu tief oder flach</td><td>Z neu setzen, Sonde und Plattendicke prüfen, Höhenkarte messen.</td></tr>
+<tr><td>Auftrag startet nicht</td><td>Kollisionswarnung oder Objekte ausserhalb des Tisches prüfen.</td></tr>
+<tr><td>Fräser bricht oder brennt</td><td>Vorschub, Drehzahl und Zustellung nach Katalog senken, Späne absaugen.</td></tr>
+</table>
+<p class="muted small">Version und Hersteller: siehe Menü «Über Vectura CNC Software». © Gerber Backoffice Solutions.</p>

@@ -1,0 +1,134 @@
+<h1>Vectura CNC Software Manual</h1>
+<p>Web control and CAM for GRBL mills. You operate it in the browser, on a PC, tablet or smartphone.</p>
+<div class="warn"><b>Safety first:</b> The software does not replace a hardware emergency stop. Always make the first run without a workpiece, with Z raised and a hand on the E-stop. Check the preview and «Trace frame» before every job. Wear safety glasses and use dust extraction.</div>
+<div class="toc"><b>Contents</b><ol>
+<li><a href="#m1">Getting started</a></li><li><a href="#m2">Control tab</a></li><li><a href="#m3">Zero point and Z probe</a></li><li><a href="#m4">Milling &amp; CAM tab</a></li>
+<li><a href="#m5">Shapes, text and motifs</a></li><li><a href="#m6">Edit: groups, align, boolean operations</a></li><li><a href="#m7">Tool, depth and settings</a></li><li><a href="#m8">Calculate and mill</a></li>
+<li><a href="#m9">Job tab</a></li><li><a href="#m10">Workshop: tools and maintenance</a></li><li><a href="#m11">Settings and machine profile</a></li><li><a href="#m12">Users and roles</a></li>
+<li><a href="#m13">Touch operation and keyboard</a></li><li><a href="#m14">Troubleshooting</a></li></ol></div>
+
+<h2 id="m1">1. Getting started</h2>
+<ol>
+<li>Connect the mill to the computer by USB and open the browser: <code>http://&lt;IP-of-the-computer&gt;:8080</code>.</li>
+<li>On first start create the admin user (password at least 8 characters).</li>
+<li>Tab <b>Settings → Connection</b>: choose the port, check the baud rate (GRBL usually 115200), <b>Connect</b>.</li>
+<li>Tab <b>Settings → Machine profile</b>: pick your machine from the list or enter the work area (X, Y, Z) yourself, <b>Save</b>.</li>
+<li>Choose the language at the top right. The manual is always shown in the selected language.</li>
+</ol>
+<div class="tip">The software runs on any Linux with Python 3. It has only been tested against a simulated GRBL controller and in the browser, not on every real mill.</div>
+
+<h2 id="m2">2. Control tab</h2>
+<ul>
+<li><b>Position:</b> large numbers = workpiece coordinates, small = machine coordinates. «All = 0» and «XY = 0» set the zero point at the current position.</li>
+<li><b>Homing ($H):</b> only for machines with limit switches.</li>
+<li><b>Hold (!) / Resume (~) / Reset:</b> pause motion, continue, reset the controller.</li>
+<li><b>Spindle / Laser:</b> On (M3), Off (M5), speed override. For a laser, <code>$32=1</code> is required in the controller.</li>
+<li><b>Jog:</b> arrow ring for X/Y, Z arrows, step size or «Continuous» (moves while pressed). The slider sets the speed.</li>
+<li><b>Camera:</b> live image of a USB webcam, crosshair and save photo.</li>
+</ul>
+
+<h2 id="m3">3. Zero point and Z probe</h2>
+<ol>
+<li>Move the cutter to the corner of the material with the arrows and press <b>XY = 0</b>.</li>
+<li><b>Z with probe:</b> connect the probe, clamp to the cutter, enter the plate thickness, «Probe Z and set Z=0». The machine moves down until contact.</li>
+<li><b>Z by hand:</b> lower very slowly with «Z−» (step 0.1 or 0.01) until the tip just touches the material, then «Tip touches → Z = 0». A strip of paper in between is entered as its thickness.</li>
+<li><b>Height map (auto-leveling):</b> choose area and spacing, «Measure». The job then follows the measured surface, useful for circuit boards and engraving.</li>
+</ol>
+<div class="warn">After every tool change Z must be set again.</div>
+
+<h2 id="m4">4. Milling &amp; CAM tab</h2>
+<p>Here you draw directly on the milling table (the area matches the machine profile, all dimensions in mm). The tab has two parts:</p>
+<ul>
+<li><b>Draw &amp; shapes:</b> shapes, text, 3D solids, standard parts, motifs, ready-made parts, edit, image &amp; QR, flip, templates.</li>
+<li><b>Import file / image (CAM):</b> convert text, SVG/DXF/PDF, image or face milling directly to G-code.</li>
+</ul>
+<p>Objects outside the table are shown with a red dashed line. «Center on table» moves the drawing to the middle. The milling table can be calibrated with four corners.</p>
+
+<h2 id="m5">5. Shapes, text and motifs</h2>
+<ul>
+<li><b>Shapes:</b> rectangle, circle, ellipse, line, polygon, polyline, drill hole, free area, whole table. Draw with the mouse or enter dimensions and «insert». To change, click and drag the handles, or type exact numbers.</li>
+<li><b>Text:</b> font, height, bold/italic, alignment, arc text. «Engrave» follows the line, «Pocket» clears the area. Text can be converted to contours (polygons).</li>
+<li><b>3D solids:</b> spherical dish, cone, ramp, grooves, sphere, cube, pyramid and more; raised solids and height image.</li>
+<li><b>Standard parts:</b> holes, countersinks, bolt circle, hole grid, keyway (guide values, please check).</li>
+<li><b>Motifs:</b> gallery of ready-made drawings; enter the width and insert. Inner lines are only milled with «Mill contour».</li>
+<li><b>Ready-made parts:</b> gear, rack, finger joints, dovetail, thread, T-slot, plate, flange.</li>
+<li><b>Image &amp; QR:</b> QR code as pockets, convert an image or logo to contours. Always test QR codes with a phone.</li>
+<li><b>Flip:</b> mill the back side with dowel holes and a mirrored drawing.</li>
+</ul>
+
+<h2 id="m6">6. Edit: groups, align, boolean operations</h2>
+<ul>
+<li><b>Multiple:</b> select several shapes (button «Multiple», Shift-click on a PC, or drag a frame).</li>
+<li><b>Group</b> keeps shapes together, <b>Merge</b> turns them into a single shape. Groups can be scaled and rotated.</li>
+<li><b>Reference shape:</b> acts as the second shape for aligning, mirroring, copying in a circle and boolean operations (union, subtract, intersection).</li>
+<li><b>Copy</b> in a row or in a circle, <b>offset contour</b>, round or chamfer corners.</li>
+<li><b>Layers:</b> eye = on/off (hidden is not milled), lock = protect, arrows = order.</li>
+<li><b>Milling area (blank):</b> defines where material lies. «Cut off at the edge» mills nothing outside.</li>
+<li><b>Clamps:</b> enter screws and clamps. The cutter will not move into them; collisions are shown in red and the start is blocked.</li>
+</ul>
+
+<h2 id="m7">7. Tool, depth and settings</h2>
+<ul>
+<li><b>Tool:</b> cutter, drill or laser; tool shape flat, ball or V-tip. Choose from the library or get a suggestion from the material.</li>
+<li><b>Operation per shape:</b> mill contour (outside/inside/on the line), pocket, clear surroundings, hole (spiral), thread. Depth can be set for each shape individually.</li>
+<li><b>Milling settings:</b> step down, feed, plunge, safe Z, overlap, holding tabs, ramp, spindle speed, soft start, passes.</li>
+<li><b>Pause before the first cut:</b> the machine stops so you can check the spindle. «Resume» continues.</li>
+<li><b>Several tools:</b> a tool can be chosen per shape. The G-code pauses for the change; set Z again afterwards.</li>
+<li><b>V-engraver:</b> the line width depends on the depth; the small calculator finds the matching depth.</li>
+</ul>
+
+<h2 id="m8">8. Calculate and mill</h2>
+<ol>
+<li><b>Calculate</b> creates the toolpath. The preview shows path and removal; the 3D view can be rotated.</li>
+<li>Heed warnings (objects outside, clamp collision).</li>
+<li><b>Load as job</b> sends the G-code to the Job tab.</li>
+<li>Alternatively <b>Cutter on the drawing</b>: pick a point, move the cutter there, «Zero here».</li>
+</ol>
+
+<h2 id="m9">9. Job tab</h2>
+<ul>
+<li>Upload G-code or load it from the file list. Preview with live progress, remaining time and line counter.</li>
+<li><b>Trace frame</b> checks the extent in X/Y (lift the cutter first, spindle off).</li>
+<li><b>Start, Pause, Resume, Stop.</b> A safety prompt with a checklist appears before the start.</li>
+<li><b>Resume from line:</b> continue milling from a spot after an abort, power failure or cutter breakage. Zero point and workpiece must not have changed.</li>
+</ul>
+
+<h2 id="m10">10. Workshop: tools and maintenance</h2>
+<ul>
+<li><b>Tool library</b> with operating hours and cutting distance, tool-life warning and a catalog of typical values (starting points only, test on a scrap piece).</li>
+<li><b>Tool change assistant</b> guides you in three steps through the change and the new Z.</li>
+<li><b>Maintenance &amp; statistics</b> with due tasks, <b>Recent jobs</b>.</li>
+<li><b>Help assistant</b> at the bottom: questions about material and tools (its knowledge base is in German).</li>
+</ul>
+
+<h2 id="m11">11. Settings and machine profile</h2>
+<ul>
+<li><b>Connection:</b> port, GRBL or Marlin, baud rate. Another service (e.g. CNCjs) must not open the USB port at the same time.</li>
+<li><b>Machine profile:</b> list of popular machines (drawings, dimensions per manufacturer data) or your own values: name, X/Y/Z, rapid, spindle S max and speed, zero point.</li>
+<li><b>Notifications:</b> push, webhook or email on job finished, alarm, E-stop, maintenance.</li>
+<li><b>Camera, HTTPS, software update</b> (with a backup to roll back) and <b>GRBL settings ($$)</b> for admins.</li>
+</ul>
+
+<h2 id="m12">12. Users and roles</h2>
+<table><tr><th>Role</th><th>Can</th></tr>
+<tr><td>Viewer</td><td>watch only</td></tr>
+<tr><td>Operator</td><td>mill, jog, CAM, files</td></tr>
+<tr><td>Admin</td><td>additionally users, settings, GRBL parameters</td></tr></table>
+
+<h2 id="m13">13. Touch operation and keyboard</h2>
+<ul>
+<li><b>Touch:</b> 1 finger = move shape or pan view, 2 fingers = zoom and pan, double tap on empty area = show all, long press = menu, two-finger tap = undo, three-finger tap = redo.</li>
+<li><b>Keyboard:</b> arrows = jog XY, <kbd>Page Up</kbd>/<kbd>Page Down</kbd> = Z, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo, <kbd>Ctrl</kbd>+<kbd>Y</kbd> redo, <kbd>Ctrl</kbd>+<kbd>G</kbd> group, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd> ungroup.</li>
+</ul>
+
+<h2 id="m14">14. Troubleshooting</h2>
+<table>
+<tr><th>Problem</th><th>Solution</th></tr>
+<tr><td>Cannot connect</td><td>Rescan ports, check baud rate, stop other services (CNCjs), make sure the user is in the group dialout (uucp on Arch).</td></tr>
+<tr><td>Alarm / locked</td><td>«Unlock ($X)» or homing. Acknowledge after an E-stop.</td></tr>
+<tr><td>Position mirrored</td><td>Calibrate the milling table with four corners or switch the view.</td></tr>
+<tr><td>Engraving too deep or too shallow</td><td>Set Z again, check probe and plate thickness, measure a height map.</td></tr>
+<tr><td>Job does not start</td><td>Check collision warnings or objects outside the table.</td></tr>
+<tr><td>Cutter breaks or burns</td><td>Lower feed, speed and step down according to the catalog, remove chips.</td></tr>
+</table>
+<p class="muted small">Version and manufacturer: see menu «About Vectura CNC Software». © Gerber Backoffice Solutions.</p>

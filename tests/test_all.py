@@ -1293,6 +1293,27 @@ async def extras_integration():
             srv.kill()
 
 
+def i18n_tests():
+    import json, re
+    print("== Sprachen und Handbuch")
+    web = os.path.join(ROOT, "web")
+    sets = {}
+    for l in ("en", "fr", "it", "es"):
+        t = open(os.path.join(web, "lang", l + ".js"), encoding="utf-8").read()
+        m = re.search(r"CNC_LANG\.%s=(\{.*\});" % l, t, re.S)
+        check(bool(m), "Sprachdatei %s lesbar" % l)
+        d = json.loads(m.group(1).replace("{exact:", '{"exact":', 1).replace(",frag:", ',"frag":', 1))
+        sets[l] = set(d["exact"])
+        check(all(v.strip() for v in d["exact"].values()), "%s: keine leeren Übersetzungen" % l)
+    check(sets["en"] == sets["fr"] == sets["it"] == sets["es"], "alle Sprachen haben dieselben Schlüssel")
+    ids = {}
+    for l in ("de", "en", "fr", "it", "es"):
+        h = open(os.path.join(web, "manual", l + ".html"), encoding="utf-8").read()
+        ids[l] = re.findall(r'id="(m\d+)"', h)
+        check(len(ids[l]) == 14, "Handbuch %s hat 14 Kapitel" % l)
+    check(all(ids[l] == ids["de"] for l in ids), "Handbuch: gleiche Kapitel in allen Sprachen")
+
+
 if __name__ == "__main__":
     unit_tests()
     auth_tests()
@@ -1308,6 +1329,7 @@ if __name__ == "__main__":
     fixtures_tests()
     assistant_tests()
     extras_tests()
+    i18n_tests()
     if "--quick" not in sys.argv:
         asyncio.run(integration())
         asyncio.run(extras_integration())

@@ -1,0 +1,134 @@
+<h1>Manual de Vectura CNC Software</h1>
+<p>Control web y CAM para fresadoras GRBL. Se usa en el navegador, en PC, tableta o smartphone.</p>
+<div class="warn"><b>La seguridad primero:</b> el software no sustituye un paro de emergencia de hardware. Haga siempre la primera prueba sin pieza, con Z elevado y la mano en el paro de emergencia. Antes de cada trabajo compruebe la vista previa y «Recorrer el marco». Use gafas de protección y aspiración.</div>
+<div class="toc"><b>Contenido</b><ol>
+<li><a href="#m1">Primeros pasos</a></li><li><a href="#m2">Pestaña Control</a></li><li><a href="#m3">Punto cero y sonda Z</a></li><li><a href="#m4">Pestaña Fresado y CAM</a></li>
+<li><a href="#m5">Formas, texto y motivos</a></li><li><a href="#m6">Editar: grupos, alinear, operaciones booleanas</a></li><li><a href="#m7">Herramienta, profundidad y ajustes</a></li><li><a href="#m8">Calcular y fresar</a></li>
+<li><a href="#m9">Pestaña Trabajo</a></li><li><a href="#m10">Taller: herramientas y mantenimiento</a></li><li><a href="#m11">Ajustes y perfil de máquina</a></li><li><a href="#m12">Usuarios y roles</a></li>
+<li><a href="#m13">Uso táctil y teclado</a></li><li><a href="#m14">Solución de problemas</a></li></ol></div>
+
+<h2 id="m1">1. Primeros pasos</h2>
+<ol>
+<li>Conecte la fresadora al ordenador por USB y abra el navegador: <code>http://&lt;IP-del-ordenador&gt;:8080</code>.</li>
+<li>En el primer inicio cree el usuario admin (contraseña de al menos 8 caracteres).</li>
+<li>Pestaña <b>Ajustes → Conexión</b>: elija el puerto, compruebe la velocidad en baudios (GRBL normalmente 115200), <b>Conectar</b>.</li>
+<li>Pestaña <b>Ajustes → Perfil de máquina</b>: elija su máquina de la lista o introduzca usted mismo el área de trabajo (X, Y, Z), <b>Guardar</b>.</li>
+<li>El idioma se elige arriba a la derecha. El manual aparece siempre en el idioma elegido.</li>
+</ol>
+<div class="tip">El software funciona en cualquier Linux con Python 3. Solo se ha probado con un controlador GRBL simulado y en el navegador, no en cada fresadora real.</div>
+
+<h2 id="m2">2. Pestaña Control</h2>
+<ul>
+<li><b>Posición:</b> números grandes = coordenadas de la pieza, pequeños = coordenadas de la máquina. «Todo = 0» y «XY = 0» fijan el punto cero en la posición actual.</li>
+<li><b>Referenciado ($H):</b> solo en máquinas con finales de carrera.</li>
+<li><b>Retener (!) / Reanudar (~) / Reiniciar:</b> detener el movimiento, continuar, reiniciar el controlador.</li>
+<li><b>Husillo / Láser:</b> Encender (M3), Apagar (M5), corrección de velocidad. Para un láser se necesita <code>$32=1</code> en el controlador.</li>
+<li><b>Desplazar:</b> anillo de flechas para X/Y, flechas Z, paso o «Continuo» (se mueve mientras se mantiene pulsado). El control deslizante ajusta la velocidad.</li>
+<li><b>Cámara:</b> imagen en vivo de una webcam USB, retícula y guardar foto.</li>
+</ul>
+
+<h2 id="m3">3. Punto cero y sonda Z</h2>
+<ol>
+<li>Lleve la fresa a la esquina del material con las flechas y pulse <b>XY = 0</b>.</li>
+<li><b>Z con sonda:</b> conecte la sonda, pinza en la fresa, introduzca el grosor de la placa, «Palpar Z y fijar Z=0». La máquina baja hasta el contacto.</li>
+<li><b>Z a mano:</b> baje muy despacio con «Z−» (paso 0.1 o 0.01) hasta que la punta toque justo el material y luego «Punta apoyada → Z = 0». Una tira de papel intermedia se introduce con su grosor.</li>
+<li><b>Mapa de alturas (autonivelación):</b> elija área y separación, «Medir». El trabajo sigue después la superficie medida, útil para circuitos impresos y grabados.</li>
+</ol>
+<div class="warn">Tras cada cambio de herramienta hay que volver a fijar Z.</div>
+
+<h2 id="m4">4. Pestaña Fresado y CAM</h2>
+<p>Aquí dibuja directamente sobre la mesa de fresado (la superficie corresponde al perfil de máquina, todas las medidas en mm). La pestaña tiene dos partes:</p>
+<ul>
+<li><b>Dibujo y formas:</b> formas, texto, sólidos 3D, piezas normalizadas, motivos, piezas listas, editar, imagen y QR, voltear, plantillas.</li>
+<li><b>Importar archivo / imagen (CAM):</b> convertir texto, SVG/DXF/PDF, imagen o planeado directamente en G-code.</li>
+</ul>
+<p>Los objetos fuera de la mesa aparecen en rojo discontinuo. «Centrar en la mesa» lleva el dibujo al centro. La mesa de fresado se puede calibrar con cuatro esquinas.</p>
+
+<h2 id="m5">5. Formas, texto y motivos</h2>
+<ul>
+<li><b>Formas:</b> rectángulo, círculo, elipse, línea, polígono, polilínea, taladro, área libre, toda la mesa. Dibuje con el ratón o introduzca medidas y «insertar». Para cambiar, pulse y arrastre los tiradores, o escriba valores exactos.</li>
+<li><b>Texto:</b> fuente, altura, negrita/cursiva, alineación, texto curvo. «Grabar» sigue la línea, «Vaciado» vacía el área. El texto se puede convertir en contornos (polígonos).</li>
+<li><b>Sólidos 3D:</b> cubeta esférica, cono, rampa, ranuras, esfera, cubo, pirámide y más; sólidos en relieve e imagen de alturas.</li>
+<li><b>Piezas normalizadas:</b> agujeros, avellanados, círculo de agujeros, cuadrícula de agujeros, chavetero (valores orientativos, compruébelos).</li>
+<li><b>Motivos:</b> galería de dibujos listos; introduzca la anchura e inserte. Las líneas interiores solo se fresan con «Fresar contorno».</li>
+<li><b>Piezas listas:</b> engranaje, cremallera, ensamble de dedos, cola de milano, rosca, ranura en T, placa, brida.</li>
+<li><b>Imagen y QR:</b> código QR como vaciados, convertir imagen o logotipo en contornos. Pruebe siempre los códigos QR con el móvil.</li>
+<li><b>Voltear:</b> fresar la cara trasera con agujeros de centrado y dibujo reflejado.</li>
+</ul>
+
+<h2 id="m6">6. Editar: grupos, alinear, operaciones booleanas</h2>
+<ul>
+<li><b>Múltiple:</b> seleccionar varias formas (botón «Múltiple», Mayús-clic en PC, o arrastrar un marco).</li>
+<li><b>Agrupar</b> mantiene las formas juntas, <b>Fusionar</b> las convierte en una sola forma. Los grupos se pueden escalar y girar.</li>
+<li><b>Forma de referencia:</b> actúa como segunda forma para alinear, reflejar, copiar en círculo y operaciones booleanas (unión, resta, intersección).</li>
+<li><b>Copiar</b> en fila o en círculo, <b>desplazar contorno</b>, redondear o achaflanar esquinas.</li>
+<li><b>Capas:</b> ojo = activar/desactivar (oculto no se fresa), candado = bloquear, flechas = orden.</li>
+<li><b>Zona de fresado (pieza en bruto):</b> define dónde está el material. «Cortar en el borde» no fresa nada fuera.</li>
+<li><b>Sujeciones:</b> introduzca tornillos y sujeciones. La fresa no entra en ellos, las colisiones se muestran en rojo y el inicio queda bloqueado.</li>
+</ul>
+
+<h2 id="m7">7. Herramienta, profundidad y ajustes</h2>
+<ul>
+<li><b>Herramienta:</b> fresa, broca o láser; forma plana, de bola o punta en V. Elija de la biblioteca o pida una sugerencia según el material.</li>
+<li><b>Operación por forma:</b> fresar contorno (exterior/interior/sobre la línea), vaciado, despejar alrededor, agujero (espiral), rosca. La profundidad se ajusta para cada forma.</li>
+<li><b>Ajustes de fresado:</b> pasada, avance, penetración, Z de seguridad, solape, puentes, rampa, velocidad del husillo, arranque suave, pasadas.</li>
+<li><b>Pausa antes del primer corte:</b> la máquina se detiene para que compruebe el husillo. «Reanudar» continúa.</li>
+<li><b>Varias herramientas:</b> se puede elegir una herramienta por forma. El G-code hace una pausa para el cambio; después vuelva a fijar Z.</li>
+<li><b>Grabador en V:</b> la anchura de línea depende de la profundidad; la pequeña calculadora halla la profundidad adecuada.</li>
+</ul>
+
+<h2 id="m8">8. Calcular y fresar</h2>
+<ol>
+<li><b>Calcular</b> crea la trayectoria. La vista previa muestra trayecto y arranque; la vista 3D se puede girar.</li>
+<li>Tenga en cuenta los avisos (objetos fuera, colisión con sujeciones).</li>
+<li><b>Cargar como trabajo</b> envía el G-code a la pestaña Trabajo.</li>
+<li>Alternativa: <b>Fresa en el dibujo</b>: elegir un punto, llevar allí la fresa, «Cero aquí».</li>
+</ol>
+
+<h2 id="m9">9. Pestaña Trabajo</h2>
+<ul>
+<li>Subir G-code o cargarlo de la lista de archivos. Vista previa con progreso en vivo, tiempo restante y contador de líneas.</li>
+<li><b>Recorrer el marco</b> comprueba la extensión en X/Y (suba antes la fresa, husillo apagado).</li>
+<li><b>Iniciar, Pausa, Reanudar, Parar.</b> Antes del inicio aparece una consulta de seguridad con lista de comprobación.</li>
+<li><b>Reanudar desde la línea:</b> seguir fresando desde un punto tras cancelación, corte de corriente o rotura de fresa. El punto cero y la pieza no deben haber cambiado.</li>
+</ul>
+
+<h2 id="m10">10. Taller: herramientas y mantenimiento</h2>
+<ul>
+<li><b>Biblioteca de herramientas</b> con horas de funcionamiento y recorrido de corte, aviso de vida útil y catálogo de valores típicos (solo puntos de partida, pruebe en un recorte).</li>
+<li><b>Asistente de cambio de herramienta</b> le guía en tres pasos por el cambio y el nuevo Z.</li>
+<li><b>Mantenimiento y estadísticas</b> con tareas pendientes, <b>Últimos trabajos</b>.</li>
+<li><b>Asistente de ayuda</b> abajo: preguntas sobre material y herramientas (su base de conocimiento está en alemán).</li>
+</ul>
+
+<h2 id="m11">11. Ajustes y perfil de máquina</h2>
+<ul>
+<li><b>Conexión:</b> puerto, GRBL o Marlin, velocidad en baudios. Otro servicio (p. ej. CNCjs) no debe abrir el puerto USB a la vez.</li>
+<li><b>Perfil de máquina:</b> lista de máquinas populares (dibujos, medidas según el fabricante) o valores propios: nombre, X/Y/Z, rápido, husillo S máx y velocidad, punto cero.</li>
+<li><b>Avisos:</b> push, webhook o correo al terminar un trabajo, alarma, paro de emergencia, mantenimiento.</li>
+<li><b>Cámara, HTTPS, actualización del software</b> (con copia de seguridad para revertir) y <b>ajustes GRBL ($$)</b> para admins.</li>
+</ul>
+
+<h2 id="m12">12. Usuarios y roles</h2>
+<table><tr><th>Rol</th><th>Puede</th></tr>
+<tr><td>Observador</td><td>solo mirar</td></tr>
+<tr><td>Operador</td><td>fresar, desplazar, CAM, archivos</td></tr>
+<tr><td>Admin</td><td>además usuarios, ajustes, parámetros GRBL</td></tr></table>
+
+<h2 id="m13">13. Uso táctil y teclado</h2>
+<ul>
+<li><b>Táctil:</b> 1 dedo = mover forma o vista, 2 dedos = zoom y desplazar, doble toque en zona vacía = mostrar todo, pulsación larga = menú, toque con dos dedos = deshacer, toque con tres dedos = rehacer.</li>
+<li><b>Teclado:</b> flechas = desplazar XY, <kbd>Re Pág</kbd>/<kbd>Av Pág</kbd> = Z, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer, <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer, <kbd>Ctrl</kbd>+<kbd>G</kbd> agrupar, <kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>G</kbd> desagrupar.</li>
+</ul>
+
+<h2 id="m14">14. Solución de problemas</h2>
+<table>
+<tr><th>Problema</th><th>Solución</th></tr>
+<tr><td>No se puede conectar</td><td>Buscar puertos de nuevo, comprobar la velocidad en baudios, detener otros servicios (CNCjs), comprobar que el usuario esté en el grupo dialout (uucp en Arch).</td></tr>
+<tr><td>Alarma / bloqueado</td><td>«Desbloquear ($X)» o referenciado. Confirmar tras un paro de emergencia.</td></tr>
+<tr><td>Posición invertida</td><td>Calibrar la mesa de fresado con cuatro esquinas o cambiar la vista.</td></tr>
+<tr><td>Grabado demasiado profundo o superficial</td><td>Volver a fijar Z, comprobar sonda y grosor de placa, medir un mapa de alturas.</td></tr>
+<tr><td>El trabajo no arranca</td><td>Comprobar avisos de colisión u objetos fuera de la mesa.</td></tr>
+<tr><td>La fresa se rompe o quema</td><td>Reducir avance, velocidad y pasada según el catálogo, aspirar las virutas.</td></tr>
+</table>
+<p class="muted small">Versión y fabricante: véase el menú «Acerca de Vectura CNC Software». © Gerber Backoffice Solutions.</p>

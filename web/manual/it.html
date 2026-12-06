@@ -1,0 +1,134 @@
+<h1>Manuale di Vectura CNC Software</h1>
+<p>Controllo web e CAM per fresatrici GRBL. Si usa nel browser, su PC, tablet o smartphone.</p>
+<div class="warn"><b>Prima la sicurezza:</b> il software non sostituisce un arresto di emergenza hardware. Esegui sempre la prima prova senza pezzo, con Z sollevato e la mano sull'arresto di emergenza. Prima di ogni lavoro controlla l'anteprima e «Percorri il riquadro». Usa occhiali protettivi e aspirazione.</div>
+<div class="toc"><b>Indice</b><ol>
+<li><a href="#m1">Primi passi</a></li><li><a href="#m2">Scheda Controllo</a></li><li><a href="#m3">Punto zero e sonda Z</a></li><li><a href="#m4">Scheda Fresatura e CAM</a></li>
+<li><a href="#m5">Forme, testo e motivi</a></li><li><a href="#m6">Modifica: gruppi, allineamento, operazioni booleane</a></li><li><a href="#m7">Utensile, profondità e impostazioni</a></li><li><a href="#m8">Calcolare e fresare</a></li>
+<li><a href="#m9">Scheda Lavoro</a></li><li><a href="#m10">Officina: utensili e manutenzione</a></li><li><a href="#m11">Impostazioni e profilo macchina</a></li><li><a href="#m12">Utenti e ruoli</a></li>
+<li><a href="#m13">Uso touch e tastiera</a></li><li><a href="#m14">Risoluzione dei problemi</a></li></ol></div>
+
+<h2 id="m1">1. Primi passi</h2>
+<ol>
+<li>Collega la fresatrice al computer via USB e apri il browser: <code>http://&lt;IP-del-computer&gt;:8080</code>.</li>
+<li>Al primo avvio crea l'utente admin (password di almeno 8 caratteri).</li>
+<li>Scheda <b>Impostazioni → Connessione</b>: scegli la porta, controlla il baud rate (GRBL di solito 115200), <b>Connetti</b>.</li>
+<li>Scheda <b>Impostazioni → Profilo macchina</b>: scegli la tua macchina dalla lista o inserisci tu l'area di lavoro (X, Y, Z), <b>Salva</b>.</li>
+<li>La lingua si sceglie in alto a destra. Il manuale appare sempre nella lingua scelta.</li>
+</ol>
+<div class="tip">Il software funziona su qualsiasi Linux con Python 3. È stato provato solo con un controller GRBL simulato e nel browser, non su ogni fresatrice reale.</div>
+
+<h2 id="m2">2. Scheda Controllo</h2>
+<ul>
+<li><b>Posizione:</b> numeri grandi = coordinate del pezzo, piccoli = coordinate macchina. «Tutti = 0» e «XY = 0» impostano il punto zero nella posizione attuale.</li>
+<li><b>Homing ($H):</b> solo per macchine con finecorsa.</li>
+<li><b>Pausa (!) / Riprendi (~) / Reset:</b> fermare il movimento, continuare, resettare il controller.</li>
+<li><b>Mandrino / Laser:</b> On (M3), Off (M5), override dei giri. Per un laser serve <code>$32=1</code> nel controller.</li>
+<li><b>Spostamento:</b> anello di frecce per X/Y, frecce Z, passo o «Continuo» (si muove finché è premuto). Il cursore regola la velocità.</li>
+<li><b>Fotocamera:</b> immagine live di una webcam USB, mirino e salvataggio foto.</li>
+</ul>
+
+<h2 id="m3">3. Punto zero e sonda Z</h2>
+<ol>
+<li>Porta la fresa all'angolo del materiale con le frecce e premi <b>XY = 0</b>.</li>
+<li><b>Z con sonda:</b> collega la sonda, pinza sulla fresa, inserisci lo spessore della piastra, «Tasta Z e imposta Z=0». La macchina scende fino al contatto.</li>
+<li><b>Z a mano:</b> abbassa molto lentamente con «Z−» (passo 0.1 o 0.01) finché la punta tocca appena il materiale, poi «Punta appoggiata → Z = 0». Una striscia di carta interposta si inserisce con il suo spessore.</li>
+<li><b>Mappa altezze (auto-livellamento):</b> scegli area e distanza, «Misura». Il lavoro segue poi la superficie misurata, utile per circuiti stampati e incisioni.</li>
+</ol>
+<div class="warn">Dopo ogni cambio utensile Z deve essere reimpostato.</div>
+
+<h2 id="m4">4. Scheda Fresatura e CAM</h2>
+<p>Qui disegni direttamente sul piano di fresatura (l'area corrisponde al profilo macchina, tutte le misure in mm). La scheda ha due parti:</p>
+<ul>
+<li><b>Disegno e forme:</b> forme, testo, solidi 3D, parti normalizzate, motivi, pezzi pronti, modifica, immagine e QR, ribalta, modelli.</li>
+<li><b>Importa file / immagine (CAM):</b> converti testo, SVG/DXF/PDF, immagine o spianatura direttamente in G-code.</li>
+</ul>
+<p>Gli oggetti fuori dal piano sono tratteggiati in rosso. «Centra sul tavolo» sposta il disegno al centro. Il piano di fresatura si può calibrare con quattro angoli.</p>
+
+<h2 id="m5">5. Forme, testo e motivi</h2>
+<ul>
+<li><b>Forme:</b> rettangolo, cerchio, ellisse, linea, poligono, polilinea, foro, area libera, tutto il tavolo. Disegna con il mouse oppure inserisci le misure e «inserisci». Per modificare clicca e trascina le maniglie, o digita valori esatti.</li>
+<li><b>Testo:</b> carattere, altezza, grassetto/corsivo, allineamento, testo ad arco. «Incidi» segue la linea, «Tasca» svuota l'area. Il testo si può convertire in contorni (poligoni).</li>
+<li><b>Solidi 3D:</b> incavo sferico, cono, rampa, scanalature, sfera, cubo, piramide e altro; solidi in rilievo e immagine altezze.</li>
+<li><b>Parti normalizzate:</b> fori, svasature, cerchio di fori, reticolo di fori, cava per linguetta (valori indicativi, da verificare).</li>
+<li><b>Motivi:</b> galleria di disegni pronti; inserisci la larghezza e inserisci. Le linee interne vengono fresate solo con «Fresa contorno».</li>
+<li><b>Pezzi pronti:</b> ingranaggio, cremagliera, giunto a pettine, coda di rondine, filetto, cava a T, piastra, flangia.</li>
+<li><b>Immagine e QR:</b> codice QR come tasche, converti immagine o logo in contorni. Prova sempre i codici QR con lo smartphone.</li>
+<li><b>Ribalta:</b> fresare il retro con fori di centraggio e disegno specchiato.</li>
+</ul>
+
+<h2 id="m6">6. Modifica: gruppi, allineamento, operazioni booleane</h2>
+<ul>
+<li><b>Multipla:</b> selezionare più forme (pulsante «Multipla», Maiusc-clic su PC, o trascinare un riquadro).</li>
+<li><b>Raggruppa</b> tiene insieme le forme, <b>Unisci</b> ne fa una sola. I gruppi si possono ridimensionare e ruotare.</li>
+<li><b>Forma di riferimento:</b> funge da seconda forma per allineare, specchiare, copiare in cerchio e per le operazioni booleane (unione, sottrazione, intersezione).</li>
+<li><b>Copia</b> in fila o in cerchio, <b>contorno offset</b>, arrotonda o smussa gli angoli.</li>
+<li><b>Livelli:</b> occhio = on/off (nascosto non viene fresato), lucchetto = blocca, frecce = ordine.</li>
+<li><b>Area di fresatura (grezzo):</b> stabilisce dove si trova il materiale. «Taglia al bordo» non fresa nulla all'esterno.</li>
+<li><b>Staffaggi:</b> inserisci viti e staffe. La fresa non vi entra, le collisioni sono in rosso e l'avvio è bloccato.</li>
+</ul>
+
+<h2 id="m7">7. Utensile, profondità e impostazioni</h2>
+<ul>
+<li><b>Utensile:</b> fresa, punta o laser; forma piatta, a sfera o punta a V. Scegli dalla libreria o fatti suggerire in base al materiale.</li>
+<li><b>Lavorazione per forma:</b> fresa contorno (esterno/interno/sulla linea), tasca, svuota intorno, foro (spirale), filetto. La profondità si imposta per ogni forma.</li>
+<li><b>Impostazioni di fresatura:</b> incremento, avanzamento, affondo, Z di sicurezza, sovrapposizione, ponticelli, rampa, giri mandrino, avvio graduale, passate.</li>
+<li><b>Pausa prima del primo taglio:</b> la macchina si ferma per controllare il mandrino. «Riprendi» continua.</li>
+<li><b>Più utensili:</b> si può scegliere un utensile per forma. Il G-code fa una pausa per il cambio; poi reimposta Z.</li>
+<li><b>Incisore a V:</b> la larghezza della linea dipende dalla profondità; il piccolo calcolatore trova la profondità adatta.</li>
+</ul>
+
+<h2 id="m8">8. Calcolare e fresare</h2>
+<ol>
+<li><b>Calcola</b> crea il percorso. L'anteprima mostra percorso e asportazione; la vista 3D si può ruotare.</li>
+<li>Osserva gli avvisi (oggetti fuori, collisione con staffaggi).</li>
+<li><b>Carica come lavoro</b> invia il G-code alla scheda Lavoro.</li>
+<li>In alternativa <b>Fresa sul disegno</b>: scegli un punto, porta lì la fresa, «Azzera qui».</li>
+</ol>
+
+<h2 id="m9">9. Scheda Lavoro</h2>
+<ul>
+<li>Carica G-code o aprilo dalla lista file. Anteprima con avanzamento live, tempo rimanente e contatore righe.</li>
+<li><b>Percorri il riquadro</b> controlla l'estensione in X/Y (prima solleva la fresa, mandrino spento).</li>
+<li><b>Avvia, Pausa, Riprendi, Stop.</b> Prima dell'avvio appare una richiesta di sicurezza con lista di controllo.</li>
+<li><b>Riprendi dalla riga:</b> continuare a fresare da un punto dopo interruzione, blackout o rottura della fresa. Punto zero e pezzo non devono essere cambiati.</li>
+</ul>
+
+<h2 id="m10">10. Officina: utensili e manutenzione</h2>
+<ul>
+<li><b>Libreria utensili</b> con ore di funzionamento e percorso di taglio, avviso di durata e catalogo di valori tipici (solo punti di partenza, prova su uno scarto).</li>
+<li><b>Assistente cambio utensile</b> ti guida in tre passi nel cambio e nel nuovo Z.</li>
+<li><b>Manutenzione e statistiche</b> con i compiti in scadenza, <b>Ultimi lavori</b>.</li>
+<li><b>Assistente di aiuto</b> in basso: domande su materiale e utensili (la sua base di conoscenza è in tedesco).</li>
+</ul>
+
+<h2 id="m11">11. Impostazioni e profilo macchina</h2>
+<ul>
+<li><b>Connessione:</b> porta, GRBL o Marlin, baud rate. Un altro servizio (ad es. CNCjs) non deve aprire la porta USB contemporaneamente.</li>
+<li><b>Profilo macchina:</b> lista di macchine diffuse (disegni, misure secondo il produttore) o valori propri: nome, X/Y/Z, rapido, mandrino S max e giri, punto zero.</li>
+<li><b>Notifiche:</b> push, webhook o e-mail a lavoro finito, allarme, arresto di emergenza, manutenzione.</li>
+<li><b>Fotocamera, HTTPS, aggiornamento software</b> (con backup per tornare indietro) e <b>impostazioni GRBL ($$)</b> per gli admin.</li>
+</ul>
+
+<h2 id="m12">12. Utenti e ruoli</h2>
+<table><tr><th>Ruolo</th><th>Può</th></tr>
+<tr><td>Osservatore</td><td>solo guardare</td></tr>
+<tr><td>Operatore</td><td>fresare, spostare, CAM, file</td></tr>
+<tr><td>Admin</td><td>inoltre utenti, impostazioni, parametri GRBL</td></tr></table>
+
+<h2 id="m13">13. Uso touch e tastiera</h2>
+<ul>
+<li><b>Touch:</b> 1 dito = sposta forma o vista, 2 dita = zoom e spostamento, doppio tocco su area vuota = mostra tutto, pressione lunga = menu, tocco a due dita = annulla, tocco a tre dita = ripeti.</li>
+<li><b>Tastiera:</b> frecce = sposta XY, <kbd>Pag↑</kbd>/<kbd>Pag↓</kbd> = Z, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annulla, <kbd>Ctrl</kbd>+<kbd>Y</kbd> ripeti, <kbd>Ctrl</kbd>+<kbd>G</kbd> raggruppa, <kbd>Ctrl</kbd>+<kbd>Maiusc</kbd>+<kbd>G</kbd> separa gruppo.</li>
+</ul>
+
+<h2 id="m14">14. Risoluzione dei problemi</h2>
+<table>
+<tr><th>Problema</th><th>Soluzione</th></tr>
+<tr><td>Impossibile connettersi</td><td>Cerca di nuovo le porte, controlla il baud rate, ferma altri servizi (CNCjs), verifica che l'utente sia nel gruppo dialout (uucp su Arch).</td></tr>
+<tr><td>Allarme / bloccato</td><td>«Sblocca ($X)» oppure homing. Dopo un arresto di emergenza confermare.</td></tr>
+<tr><td>Posizione specchiata</td><td>Calibra il piano di fresatura con quattro angoli o cambia la vista.</td></tr>
+<tr><td>Incisione troppo profonda o troppo leggera</td><td>Reimposta Z, controlla sonda e spessore piastra, misura una mappa altezze.</td></tr>
+<tr><td>Il lavoro non parte</td><td>Controlla gli avvisi di collisione o oggetti fuori dal piano.</td></tr>
+<tr><td>La fresa si rompe o brucia</td><td>Riduci avanzamento, giri e incremento secondo il catalogo, aspira i trucioli.</td></tr>
+</table>
+<p class="muted small">Versione e produttore: vedi menu «Informazioni su Vectura CNC Software». © Gerber Backoffice Solutions.</p>

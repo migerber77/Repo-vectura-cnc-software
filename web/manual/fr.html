@@ -1,0 +1,134 @@
+<h1>Manuel de Vectura CNC Software</h1>
+<p>Commande web et FAO pour fraiseuses GRBL. Elle s'utilise dans le navigateur, sur PC, tablette ou smartphone.</p>
+<div class="warn"><b>La sécurité d'abord :</b> le logiciel ne remplace pas un arrêt d'urgence matériel. Faites toujours le premier essai sans pièce, avec Z relevé et la main sur l'arrêt d'urgence. Vérifiez l'aperçu et « Parcourir le cadre » avant chaque tâche. Portez des lunettes de protection et utilisez une aspiration.</div>
+<div class="toc"><b>Sommaire</b><ol>
+<li><a href="#m1">Premiers pas</a></li><li><a href="#m2">Onglet Commande</a></li><li><a href="#m3">Point zéro et palpeur Z</a></li><li><a href="#m4">Onglet Fraisage et FAO</a></li>
+<li><a href="#m5">Formes, texte et motifs</a></li><li><a href="#m6">Modifier : groupes, alignement, opérations booléennes</a></li><li><a href="#m7">Outil, profondeur et réglages</a></li><li><a href="#m8">Calculer et fraiser</a></li>
+<li><a href="#m9">Onglet Tâche</a></li><li><a href="#m10">Atelier : outils et maintenance</a></li><li><a href="#m11">Réglages et profil de machine</a></li><li><a href="#m12">Utilisateurs et rôles</a></li>
+<li><a href="#m13">Utilisation tactile et clavier</a></li><li><a href="#m14">Dépannage</a></li></ol></div>
+
+<h2 id="m1">1. Premiers pas</h2>
+<ol>
+<li>Reliez la fraiseuse à l'ordinateur par USB et ouvrez le navigateur : <code>http://&lt;IP-de-l-ordinateur&gt;:8080</code>.</li>
+<li>Au premier démarrage, créez l'utilisateur admin (mot de passe d'au moins 8 caractères).</li>
+<li>Onglet <b>Réglages → Connexion</b> : choisissez le port, vérifiez le débit en bauds (GRBL en général 115200), <b>Connecter</b>.</li>
+<li>Onglet <b>Réglages → Profil de machine</b> : choisissez votre machine dans la liste ou saisissez vous-même la zone de travail (X, Y, Z), <b>Enregistrer</b>.</li>
+<li>Choisissez la langue en haut à droite. Le manuel s'affiche toujours dans la langue choisie.</li>
+</ol>
+<div class="tip">Le logiciel fonctionne sur tout Linux avec Python 3. Il n'a été testé qu'avec un contrôleur GRBL simulé et dans le navigateur, pas sur chaque fraiseuse réelle.</div>
+
+<h2 id="m2">2. Onglet Commande</h2>
+<ul>
+<li><b>Position :</b> grands chiffres = coordonnées pièce, petits = coordonnées machine. « Tout = 0 » et « XY = 0 » définissent le point zéro à la position actuelle.</li>
+<li><b>Prise d'origine ($H) :</b> seulement pour les machines avec fins de course.</li>
+<li><b>Arrêt (!) / Reprise (~) / Réinitialiser :</b> suspendre le mouvement, continuer, réinitialiser le contrôleur.</li>
+<li><b>Broche / Laser :</b> Marche (M3), Arrêt (M5), correction de vitesse. Pour un laser, <code>$32=1</code> est nécessaire dans le contrôleur.</li>
+<li><b>Déplacement :</b> anneau de flèches pour X/Y, flèches Z, pas ou « Continu » (se déplace tant qu'on appuie). Le curseur règle la vitesse.</li>
+<li><b>Caméra :</b> image en direct d'une webcam USB, réticule et enregistrement de photo.</li>
+</ul>
+
+<h2 id="m3">3. Point zéro et palpeur Z</h2>
+<ol>
+<li>Amenez la fraise au coin du matériau avec les flèches et appuyez sur <b>XY = 0</b>.</li>
+<li><b>Z avec palpeur :</b> branchez le palpeur, pince sur la fraise, saisissez l'épaisseur de la plaque, « Palper Z et définir Z=0 ». La machine descend jusqu'au contact.</li>
+<li><b>Z à la main :</b> descendez très lentement avec « Z− » (pas 0,1 ou 0,01) jusqu'à ce que la pointe touche juste le matériau, puis « Pointe en contact → Z = 0 ». Une bande de papier intercalée se saisit avec son épaisseur.</li>
+<li><b>Carte de hauteur (auto-nivellement) :</b> choisissez la zone et l'écart, « Mesurer ». La tâche suit ensuite la surface mesurée, utile pour les circuits imprimés et la gravure.</li>
+</ol>
+<div class="warn">Après chaque changement d'outil, Z doit être redéfini.</div>
+
+<h2 id="m4">4. Onglet Fraisage et FAO</h2>
+<p>Ici vous dessinez directement sur la table de fraisage (la surface correspond au profil de machine, toutes les cotes en mm). L'onglet comporte deux parties :</p>
+<ul>
+<li><b>Dessin et formes :</b> formes, texte, solides 3D, pièces normalisées, motifs, pièces prêtes, modifier, image et QR, retourner, modèles.</li>
+<li><b>Importer fichier / image (FAO) :</b> convertir texte, SVG/DXF/PDF, image ou surfaçage directement en G-code.</li>
+</ul>
+<p>Les objets en dehors de la table sont en rouge pointillé. « Centrer sur la table » place le dessin au milieu. La table de fraisage peut être calibrée avec quatre coins.</p>
+
+<h2 id="m5">5. Formes, texte et motifs</h2>
+<ul>
+<li><b>Formes :</b> rectangle, cercle, ellipse, ligne, polygone, polyligne, perçage, surface libre, toute la table. Dessinez à la souris ou saisissez les dimensions puis « insérer ». Pour modifier, cliquez et tirez les poignées, ou tapez des valeurs exactes.</li>
+<li><b>Texte :</b> police, hauteur, gras/italique, alignement, texte courbe. « Graver » suit la ligne, « Poche » évide la surface. Le texte peut être converti en contours (polygones).</li>
+<li><b>Solides 3D :</b> cuvette sphérique, cône, rampe, rainures, sphère, cube, pyramide, etc. ; solides en relief et image de hauteur.</li>
+<li><b>Pièces normalisées :</b> trous, fraisures, cercle de perçage, grille de trous, rainure de clavette (valeurs indicatives, à vérifier).</li>
+<li><b>Motifs :</b> galerie de dessins prêts ; saisissez la largeur et insérez. Les lignes intérieures ne sont fraisées qu'avec « Fraiser le contour ».</li>
+<li><b>Pièces prêtes :</b> engrenage, crémaillère, assemblage à doigts, queue d'aronde, filetage, rainure en T, plaque, bride.</li>
+<li><b>Image et QR :</b> code QR en poches, conversion d'une image ou d'un logo en contours. Testez toujours les codes QR avec un téléphone.</li>
+<li><b>Retourner :</b> fraiser la face arrière avec trous de repérage et dessin reflété.</li>
+</ul>
+
+<h2 id="m6">6. Modifier : groupes, alignement, opérations booléennes</h2>
+<ul>
+<li><b>Multiple :</b> sélectionner plusieurs formes (bouton « Multiple », Maj-clic sur PC, ou tirer un cadre).</li>
+<li><b>Grouper</b> garde les formes ensemble, <b>Fusionner</b> en fait une seule forme. Les groupes peuvent être mis à l'échelle et pivotés.</li>
+<li><b>Forme de référence :</b> sert de seconde forme pour l'alignement, le reflet, la copie en cercle et les opérations booléennes (union, soustraction, intersection).</li>
+<li><b>Copier</b> en ligne ou en cercle, <b>décaler le contour</b>, arrondir ou chanfreiner les coins.</li>
+<li><b>Calques :</b> œil = afficher/masquer (masqué = non fraisé), cadenas = verrouiller, flèches = ordre.</li>
+<li><b>Zone de fraisage (brut) :</b> définit où se trouve le matériau. « Couper au bord » ne fraise rien à l'extérieur.</li>
+<li><b>Brides :</b> saisissez vis et brides. La fraise n'y entre pas, les collisions sont en rouge et le démarrage est bloqué.</li>
+</ul>
+
+<h2 id="m7">7. Outil, profondeur et réglages</h2>
+<ul>
+<li><b>Outil :</b> fraise, foret ou laser ; forme plate, boule ou pointe en V. Choisissez dans la bibliothèque ou obtenez une suggestion selon le matériau.</li>
+<li><b>Opération par forme :</b> fraiser le contour (extérieur/intérieur/sur la ligne), poche, dégager autour, trou (spirale), filetage. La profondeur se règle pour chaque forme.</li>
+<li><b>Réglages de fraisage :</b> passe, avance, plongée, Z de sécurité, chevauchement, pontets, rampe, vitesse de broche, démarrage progressif, passes.</li>
+<li><b>Pause avant la première coupe :</b> la machine s'arrête pour que vous vérifiiez la broche. « Reprendre » continue.</li>
+<li><b>Plusieurs outils :</b> un outil peut être choisi par forme. Le G-code fait une pause pour le changement ; redéfinissez Z ensuite.</li>
+<li><b>Burin en V :</b> la largeur de trait dépend de la profondeur ; le petit calculateur trouve la profondeur adaptée.</li>
+</ul>
+
+<h2 id="m8">8. Calculer et fraiser</h2>
+<ol>
+<li><b>Calculer</b> crée la trajectoire. L'aperçu montre trajet et enlèvement ; la vue 3D peut être pivotée.</li>
+<li>Tenez compte des avertissements (objets à l'extérieur, collision avec une bride).</li>
+<li><b>Charger comme tâche</b> envoie le G-code dans l'onglet Tâche.</li>
+<li>Autre possibilité : <b>Fraise sur le dessin</b> : choisir un point, y amener la fraise, « Zéro ici ».</li>
+</ol>
+
+<h2 id="m9">9. Onglet Tâche</h2>
+<ul>
+<li>Téléverser du G-code ou le charger depuis la liste de fichiers. Aperçu avec progression en direct, temps restant et compteur de lignes.</li>
+<li><b>Parcourir le cadre</b> vérifie l'étendue en X/Y (relever d'abord la fraise, broche arrêtée).</li>
+<li><b>Démarrer, Pause, Reprendre, Arrêt.</b> Une demande de sécurité avec liste de contrôle apparaît avant le démarrage.</li>
+<li><b>Reprendre à partir de la ligne :</b> continuer à fraiser à un endroit après abandon, coupure de courant ou casse de fraise. Point zéro et pièce ne doivent pas avoir changé.</li>
+</ul>
+
+<h2 id="m10">10. Atelier : outils et maintenance</h2>
+<ul>
+<li><b>Bibliothèque d'outils</b> avec heures de fonctionnement et distance de coupe, alerte de durée de vie et catalogue de valeurs typiques (simples points de départ, à tester sur une chute).</li>
+<li><b>Assistant de changement d'outil</b> vous guide en trois étapes dans le changement et le nouveau Z.</li>
+<li><b>Maintenance et statistiques</b> avec les tâches dues, <b>Dernières tâches</b>.</li>
+<li><b>Assistant d'aide</b> en bas : questions sur matériau et outils (sa base de connaissances est en allemand).</li>
+</ul>
+
+<h2 id="m11">11. Réglages et profil de machine</h2>
+<ul>
+<li><b>Connexion :</b> port, GRBL ou Marlin, débit en bauds. Un autre service (p. ex. CNCjs) ne doit pas ouvrir le port USB en même temps.</li>
+<li><b>Profil de machine :</b> liste de machines populaires (dessins, cotes selon le fabricant) ou vos propres valeurs : nom, X/Y/Z, rapide, broche S max et vitesse, point zéro.</li>
+<li><b>Notifications :</b> push, webhook ou e-mail à la fin d'une tâche, en cas d'alarme, d'arrêt d'urgence, de maintenance.</li>
+<li><b>Caméra, HTTPS, mise à jour du logiciel</b> (avec sauvegarde pour revenir en arrière) et <b>réglages GRBL ($$)</b> pour les admins.</li>
+</ul>
+
+<h2 id="m12">12. Utilisateurs et rôles</h2>
+<table><tr><th>Rôle</th><th>Peut</th></tr>
+<tr><td>Observateur</td><td>regarder seulement</td></tr>
+<tr><td>Opérateur</td><td>fraiser, déplacer, FAO, fichiers</td></tr>
+<tr><td>Admin</td><td>en plus utilisateurs, réglages, paramètres GRBL</td></tr></table>
+
+<h2 id="m13">13. Utilisation tactile et clavier</h2>
+<ul>
+<li><b>Tactile :</b> 1 doigt = déplacer la forme ou la vue, 2 doigts = zoom et déplacement, double appui sur zone vide = tout afficher, appui long = menu, appui à deux doigts = annuler, appui à trois doigts = rétablir.</li>
+<li><b>Clavier :</b> flèches = déplacer XY, <kbd>Page ↑</kbd>/<kbd>Page ↓</kbd> = Z, <kbd>Ctrl</kbd>+<kbd>Z</kbd> annuler, <kbd>Ctrl</kbd>+<kbd>Y</kbd> rétablir, <kbd>Ctrl</kbd>+<kbd>G</kbd> grouper, <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>G</kbd> dégrouper.</li>
+</ul>
+
+<h2 id="m14">14. Dépannage</h2>
+<table>
+<tr><th>Problème</th><th>Solution</th></tr>
+<tr><td>Connexion impossible</td><td>Rechercher les ports, vérifier le débit, arrêter les autres services (CNCjs), vérifier que l'utilisateur est dans le groupe dialout (uucp sous Arch).</td></tr>
+<tr><td>Alarme / verrouillé</td><td>« Déverrouiller ($X) » ou prise d'origine. Acquitter après un arrêt d'urgence.</td></tr>
+<tr><td>Position inversée</td><td>Calibrer la table de fraisage avec quatre coins ou changer la vue.</td></tr>
+<tr><td>Gravure trop profonde ou trop faible</td><td>Redéfinir Z, vérifier palpeur et épaisseur de plaque, mesurer une carte de hauteur.</td></tr>
+<tr><td>La tâche ne démarre pas</td><td>Vérifier les avertissements de collision ou les objets hors de la table.</td></tr>
+<tr><td>La fraise casse ou brûle</td><td>Réduire avance, vitesse et passe selon le catalogue, évacuer les copeaux.</td></tr>
+</table>
+<p class="muted small">Version et fabricant : voir le menu « À propos de Vectura CNC Software ». © Gerber Backoffice Solutions.</p>

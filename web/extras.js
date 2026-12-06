@@ -322,7 +322,7 @@ function openMat(apply) {
   $('#matModal').classList.remove('hidden');
 }
 function pickMat(m) {
-  matSel = m; $('#matStep1').classList.add('hidden'); $('#matStep2').classList.remove('hidden'); $('#matName').textContent = m.n;
+  matSel = m; if (window.CNC && CNC.setMaterial) CNC.setMaterial(m.c, m.n); $('#matStep1').classList.add('hidden'); $('#matStep2').classList.remove('hidden'); $('#matName').textContent = m.n;
   matOp = m[matOp] ? matOp : (['engrave', 'cut', 'pocket'].find(k => m[k]) || 'engrave'); renderMat();
 }
 function renderMat() {

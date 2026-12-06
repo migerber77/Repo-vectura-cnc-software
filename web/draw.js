@@ -2071,10 +2071,23 @@ function raised3d(g, P2, dep, s) {
 // Material in 3D: der Fräsbereich, sonst automatisch die äusserste Kontur (Kreis oder Rechteck), die alle anderen Formen umschliesst
 // Materialfarben der 3D-Ansicht: Oberfläche (c0) und Farbe in der Tiefe (c1)
 const MATS = { nuss: ['Nussbaum', [132, 90, 60], [46, 29, 20]], ahorn: ['Ahorn hell', [226, 198, 152], [128, 96, 62]], eiche: ['Eiche', [196, 152, 98], [96, 64, 38]], alu: ['Aluminium', [178, 186, 196], [72, 80, 92]], messing: ['Messing', [204, 164, 62], [96, 70, 22]], schwarz: ['Acryl schwarz', [56, 60, 68], [176, 182, 194]], weiss: ['Kunststoff weiss', [234, 236, 240], [118, 128, 148]], blau: ['Alu blau eloxiert', [62, 112, 192], [18, 38, 88]] };
-V3.mat = C.load('cnc-draw-mat', 'nuss'); if (!MATS[V3.mat]) V3.mat = 'nuss';
-const matC = () => MATS[V3.mat];
+V3.mat = C.load('cnc-draw-mat', 'nuss'); V3.custom = C.load('cnc-draw-matc', null);
+if (V3.mat === 'custom' && !(V3.custom && /^#[0-9a-f]{6}$/i.test(V3.custom.hex))) V3.mat = 'nuss';
+if (V3.mat !== 'custom' && !MATS[V3.mat]) V3.mat = 'nuss';
+function customMat() {   // Farbe eines im Reiter Fräsen gewählten Materials (Hex): Oberfläche = Farbe, Tiefe = dunkler (bei dunklen Materialien heller)
+  const h = V3.custom.hex, c0 = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = 0.3 * c0[0] + 0.59 * c0[1] + 0.11 * c0[2];
+  return [V3.custom.name, c0, lum < 90 ? c0.map(v => Math.min(255, v + 120)) : c0.map(v => v * 0.45)];
+}
+const matC = () => V3.mat === 'custom' ? customMat() : MATS[V3.mat];
+C.setMaterial = (hex, name) => {   // wird beim Wählen eines Materials im Reiter Fräsen aufgerufen
+  if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return;
+  V3.custom = { hex, name: 'Fräsen: ' + name }; V3.mat = 'custom'; C.store('cnc-draw-matc', V3.custom); C.store('cnc-draw-mat', 'custom'); fillMatSel(); redraw();
+};
 const rgbs = (c, f) => 'rgb(' + Math.min(255, c[0] * f | 0) + ',' + Math.min(255, c[1] * f | 0) + ',' + Math.min(255, c[2] * f | 0) + ')';
-$('#d3dMat').innerHTML = Object.entries(MATS).map(([k, v]) => '<option value="' + k + '">' + v[0] + '</option>').join(''); $('#d3dMat').value = V3.mat;
+function fillMatSel() {
+  $('#d3dMat').innerHTML = (V3.custom ? '<option value="custom">' + V3.custom.name + '</option>' : '') + Object.entries(MATS).map(([k, v]) => '<option value="' + k + '">' + v[0] + '</option>').join(''); $('#d3dMat').value = V3.mat;
+}
+fillMatSel();
 $('#d3dMat').onchange = () => { V3.mat = $('#d3dMat').value; C.store('cnc-draw-mat', V3.mat); redraw(); };
 function matZone() {
   if (D.zone && D.zone.kind) return D.zone;

@@ -792,8 +792,8 @@ let foKind = 'rect';
     b.onclick = () => {
       foKind = k; $$('#dFoGrid .sg').forEach(x => x.classList.toggle('on', x === b)); $('#dFoAdd').textContent = t + ' einfügen';
       $('#dFoH').oninput = () => { $('#dFoH').dataset.touched = '1'; };
-      $('#dFoH').disabled = ['drill', 'line', 'hole', 'gear'].includes(k); $('#dFoH').dataset.touched = '';
-      $('#dFoH').title = 'Höhe der Form. Wird nur verwendet, wenn du den Wert änderst; sonst bleibt die Form proportional (Quadrat bzw. Kreis).';
+      $('#dFoH').disabled = ['square', 'circle', 'drill', 'line', 'hole', 'gear'].includes(k); $('#dFoH').dataset.touched = '';
+      $('#dFoH').title = 'Höhe der Form. Höhe der Form in Y-Richtung. Bei Quadrat und Kreis gesperrt (immer gleich wie die Breite). Die Materialdicke gehört ins Feld «Tiefe».';
       if (k === 'gear') $('#dFoN').value = 12; if (k === 'star') $('#dFoN').value = 5; $('#dFoW').disabled = k === 'drill';
       if (k === 'hole') { $('#dFoW').value = 8; $('#dFoD').value = 5; $('#dFoOp').value = 'helix'; }
       if (k === 'pocket') { $('#dFoW').value = 20; $('#dFoH').value = 12; $('#dFoD').value = 3; $('#dFoOp').value = 'pocket'; }
@@ -813,7 +813,7 @@ function rotateSel(deg) {
 $('#d3dRotL').onclick = () => rotateSel(15); $('#d3dRotR').onclick = () => rotateSel(-15);
 $('#dFoAdd').onclick = () => {
   const k = foKind, w = Math.max(0.5, +$('#dFoW').value || 40), hIn = Math.max(0.5, +$('#dFoH').value || 25), n = Math.max(3, Math.min(40, Math.round(+$('#dFoN').value || 5)));
-  const rot = +$('#dFoR').value || 0, op = $('#dFoOp').value, m = mach(), h = ['rect', 'ellipse', 'slot', 'pocket'].includes(k) || (['square', 'circle'].includes(k) && $('#dFoH').dataset.touched) ? hIn : w;
+  const rot = +$('#dFoR').value || 0, op = $('#dFoOp').value, m = mach(), h = ['rect', 'ellipse', 'slot', 'pocket'].includes(k) ? hIn : w;
   const host = ['hole', 'pocket', 'drill'].includes(k) ? hostOfSel() : null, hb = host ? bbox(host) : null, cx = r3(hb ? (hb[0] + hb[2]) / 2 : m.x / 2), cy = r3(hb ? (hb[1] + hb[3]) / 2 : m.y / 2), depthIn = +$('#dFoD').value || 0;
   const rotPts = pts => { const a = rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return pts.map(([x, y]) => [x * c - y * s, x * s + y * c]); };
   let sh;

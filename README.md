@@ -1,17 +1,20 @@
 # Vectura CNC Software
 
-Web-Steuerung für GRBL-Fräsen (gebaut für die **TTC3018 Pro**) mit eingebautem CAM.
-Läuft **ohne Docker** auf einem Raspberry Pi 3B (oder Odroid N2L) unter Debian.
+Web-Steuerung für **GRBL-Fräsen** mit eingebautem CAM, für kleine und mittlere CNC-Maschinen verschiedener Hersteller
+(z. B. 3018, 4040, 6040, Genmitsu, Two Trees, VEVOR, Shapeoko, WorkBee). Entwickelt und getestet mit der TTC3018 Pro.
+Der Arbeitsbereich ist im Maschinenprofil frei einstellbar, eine Liste beliebter Maschinen füllt die Werte automatisch.
+Läuft **ohne Docker** auf jedem Linux mit Python 3 und systemd: Raspberry Pi, Odroid, Mini-PC, Laptop oder Server
+(Debian, Ubuntu, Raspberry Pi OS, Fedora, Arch, openSUSE).
 Ersetzt CNCjs und kann zusätzlich **Text, SVG und Bilder direkt in G-Code umwandeln**.
 
-## Installation (auf dem Pi)
+## Installation (auf dem Linux-Rechner)
 
 1. ZIP entpacken, z. B. nach `/home/pi/cnc-station`.
 2. `cd cnc-station && ./install.sh`
-3. Browser öffnen: `http://<IP-des-Pi>:8080`
+3. Browser öffnen: `http://<IP-des-Rechners>:8080`
 
-Das Skript installiert nur Pakete über `apt` (python3-pil, python3-numpy, python3-fonttools, Schriften),
-legt einen systemd-Dienst an und startet ihn. Es wird nichts aus dem Internet nachgeladen ausser den apt-Paketen.
+Das Skript erkennt den Paketmanager (`apt`, `dnf`, `pacman` oder `zypper`) und installiert nur Python-Pakete (Pillow, numpy, fontTools, Schriften),
+legt einen systemd-Dienst an und startet ihn. Es wird nichts aus dem Internet nachgeladen ausser den Systempaketen. Auf anderen Systemen die Pakete von Hand installieren und `python3 server.py` starten. Voraussetzung: GRBL-Steuerung über USB-Seriell. Getestet wurde nur auf Debian/Raspberry Pi; die anderen Distributionen sind nicht geprüft.
 
 **Wichtig:** CNCjs und Vectura CNC Software dürfen nicht gleichzeitig den USB-Port öffnen.
 `sudo systemctl disable --now cncjs`, falls CNCjs als Dienst läuft.

@@ -354,3 +354,4 @@ img.logo{object-fit:contain}
 .fxi{display:flex;align-items:center;gap:6px}.fxi input{width:100%;min-width:0}.fxi em{font-style:normal;opacity:.6;font-size:12px}
 .fxs{width:100%;max-width:150px;height:auto;margin-top:2px}
 .fxgrp{min-width:0}.fxi input{flex:1 1 0;width:0;min-width:0}.fxc{overflow:hidden}
+#dMtGrid{max-height:420px;overflow:auto}

@@ -11,7 +11,7 @@ def clean(lst):
         try:
             t = "rect" if f.get("type") == "rect" else "circle"
             o = {"id": str(f.get("id") or ("f%d" % i))[:20], "name": str(f.get("name", ""))[:40], "type": t,
-                 "x": float(f["x"]), "y": float(f["y"]), "z": float(f.get("z", 10))}
+                 "x": float(f["x"]), "y": float(f["y"]), "z": float(f.get("z", 10)), "d": max(0.0, min(500.0, float(f.get("d", 0) or 0)))}
             if t == "circle":
                 o["r"] = max(0.5, min(500.0, float(f.get("r", 5))))
             else:

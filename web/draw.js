@@ -407,7 +407,7 @@ function fxRender() {
   FX.forEach((f, i) => {
     const li = document.createElement('li'); li.style.flexWrap = 'wrap';
     const fld = (k, lab, w) => '<label class="inl">' + lab + ' <input data-k="' + k + '" type="' + (k === 'name' ? 'text' : 'number') + '" step="any" value="' + (f[k] != null ? String(f[k]).replace(/"/g, '&quot;') : '') + '" style="width:' + (w || 64) + 'px"></label>';
-    li.innerHTML = fld('name', f.type === 'rect' ? 'Klemme' : 'Schraube', 110) + fld('x', 'X') + fld('y', 'Y') + (f.type === 'rect' ? fld('w', 'Breite') + fld('h', 'Tiefe') : fld('r', 'Radius')) + fld('z', 'Höhe');
+    li.innerHTML = fld('name', f.type === 'rect' ? 'Klemme' : 'Schraube', 110) + fld('x', 'X') + fld('y', 'Y') + (f.type === 'rect' ? fld('w', 'Breite') + fld('h', 'Tiefe') : fld('r', 'Radius')) + fld('z', 'Höhe') + fld('d', 'Dicke');
     li.querySelectorAll('input').forEach(inp => inp.onchange = () => { const k = inp.dataset.k; f[k] = k === 'name' ? inp.value : (parseFloat(inp.value) || 0); D.coll = null; redraw(); });
     const b = document.createElement('button'); b.textContent = 'Löschen'; b.className = 'b-danger'; b.onclick = () => { FX.splice(i, 1); FXSEL = -1; fxRender(); redraw(); }; li.appendChild(b);
     ul.appendChild(li);
@@ -468,7 +468,7 @@ $('#fxSave').onclick = async () => {
 cv.addEventListener('pointerdown', ev => {
   if (!fxPlace) return; ev.stopImmediatePropagation(); ev.preventDefault();
   const r = cv.getBoundingClientRect(), x = r3(wx(ev.clientX - r.left)), y = r3(wy(ev.clientY - r.top));
-  FX.push(fxPlace === 'rect' ? { id: 'f' + Date.now(), name: 'Klemme', type: 'rect', x: r3(x - 10), y: r3(y - 5), w: 20, h: 10, z: 10 } : { id: 'f' + Date.now(), name: 'Schraube', type: 'circle', x, y, r: 5, z: 10 });
+  FX.push(fxPlace === 'rect' ? { id: 'f' + Date.now(), name: 'Klemme', type: 'rect', x: r3(x - 10), y: r3(y - 5), w: 20, h: 10, z: 10, d: 3 } : { id: 'f' + Date.now(), name: 'Schraube', type: 'circle', x, y, r: 5, z: 10 , d: 8 });
   fxPlace = ''; $('#dHint').textContent = 'Zahlen unter «Spannmittel» anpassen, dann «Speichern».'; fxRender(); redraw();
 }, true);
 
@@ -2232,12 +2232,12 @@ function body3d(g, P2, dep) {
     g.fillStyle = col; g.strokeStyle = col; g.fill(); g.stroke();
   });
 }
-function fixtures3d(g, P2, dep, zb, part, ref) {   // Spannmittel als Quader/Zylinder von der Tischoberfläche (zb) bis zur Höhe z
+function fixtures3d(g, P2, dep, zb0, part, ref) {   // Spannmittel als Quader/Zylinder von der Tischoberfläche (zb) bis zur Höhe z
   const dRef = dep(ref[0], ref[1], 0), faces = [];
   FX.forEach((f, i) => {
     const cx = f.type === 'rect' ? f.x + f.w / 2 : f.x, cy = f.type === 'rect' ? f.y + f.h / 2 : f.y, far = dep(cx, cy, 0) > dRef;
     if ((part === 'far') !== far) return;
-    const zt = Math.max(zb + 0.5, +f.z || 0), sel = i === FXSEL;
+    const zt = Math.max(zb0 + 0.5, +f.z || 0), sel = i === FXSEL, zb = +f.d > 0 ? Math.max(zb0, zt - f.d) : zb0;
     const side = (pts, k) => faces.push([pts, k, dep((pts[0][0] + pts[2][0]) / 2, (pts[0][1] + pts[2][1]) / 2, (zb + zt) / 2), sel]);
     if (f.type === 'rect') {
       const x0 = f.x, x1 = f.x + f.w, y0 = f.y, y1 = f.y + f.h;

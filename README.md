@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.9.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.9.1). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -357,3 +357,6 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
   - **T-Nut** (Hals wird gefräst, Hinterschnitt mit T-Nutenfräser von Hand), **Nutenstein** mit Kernloch.
   - **Platte mit Eckbohrungen** (Eckenradius, Randabstand) und **Flansch** (Lochkreis).
 - Hinweis: Zahnräder mit weniger als 17 Zähnen haben Unterschnitt, der nicht korrigiert wird. Alle Werte sind Richtwerte.
+
+## Neu in 4.9.1
+- Im Reiter Fräsen & CAM, Karte «Fräser auf der Zeichnung», gibt es den ein- und ausklappbaren Bereich «Spindel und Nullpunkt»: Spindel ein/aus mit S-Wert, X = 0, Y = 0, Z = 0, XY = 0, Alle = 0, «Fahre X0 Y0» und «Z hoch». So kannst du den Fräser an die echte Ecke fahren und dort nullen, ohne den Reiter zu wechseln.

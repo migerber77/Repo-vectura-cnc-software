@@ -538,7 +538,7 @@ function updateButtons() {
   $('#jobFrame').disabled = !c || !job || running || paused || s !== 'Idle';
   $('#connectBtn').disabled = conn.connected; $('#disconnectBtn').disabled = !conn.connected || running || paused;
   const lock = !c || running || paused;
-  $$('.pad button, [data-zero], #zTouch, #gotoZero, #gotoSafe, #spOn, #spOff, #probeBtn, [data-cmd=home]').forEach(b => b.disabled = lock);
+  $$('.pad button, [data-zero], #zTouch, #gotoZero, #gotoSafe, #spOn, #spOff, #dSpOn, #dSpOff, #dGotoZero, #dGotoSafe, #probeBtn, [data-cmd=home]').forEach(b => b.disabled = lock);
 }
 async function loadPreview() {
   try {
@@ -607,9 +607,12 @@ $$('[data-zero]').forEach(b => b.onclick = () => send({ cmd: 'zero', axes: b.dat
 $$('[data-ov]').forEach(b => b.onclick = () => { const [w, a] = b.dataset.ov.split(':'); send({ cmd: 'override', what: w, action: a }); });
 $('#spOn').onclick = () => send({ cmd: 'spindle', on: true, s: +$('#spindleS').value });
 $('#spOff').onclick = () => send({ cmd: 'spindle', on: false });
+$('#dSpOn').onclick = () => send({ cmd: 'spindle', on: true, s: +$('#dSpS').value });
+$('#dSpOff').onclick = () => send({ cmd: 'spindle', on: false });
 function safeZ() { return +((cfg.cam_defaults || {}).safe_z || 5); }
 $('#gotoSafe').onclick = () => send({ cmd: 'goto', z: safeZ() });
-$('#gotoZero').onclick = () => { send({ cmd: 'goto', z: safeZ() }); send({ cmd: 'goto', x: 0, y: 0 }); };
+$('#gotoZero').onclick = $('#dGotoZero').onclick = () => { send({ cmd: 'goto', z: safeZ() }); send({ cmd: 'goto', x: 0, y: 0 }); };
+$('#dGotoSafe').onclick = () => send({ cmd: 'goto', z: safeZ() });
 $('#probeBtn').onclick = () => {
   if (!confirm('Sonde angeschlossen und Fräser über der Platte? Die Maschine fährt nach unten bis zum Kontakt.')) return;
   send({ cmd: 'probe', plate: +$('#prPlate').value, depth: +$('#prDepth').value, feed: +$('#prFeed').value, lift: +$('#prLift').value });

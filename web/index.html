@@ -457,6 +457,20 @@
         <button class="dj" data-a="Z" data-s="1" style="grid-area:zu">Z&#9650;</button>
         <button class="dj" data-a="Z" data-s="-1" style="grid-area:zd">Z&#9660;</button>
       </div>
+      <details class="dfold" id="dSpFold" open>
+        <summary>Spindel und Nullpunkt (ein-/ausblenden)</summary>
+        <div class="row wrap">
+          <label class="inl">S <input id="dSpS" type="number" value="1000" min="0" step="50" style="width:5.5em"></label>
+          <button id="dSpOn" class="b-ok">Spindel ein (M3)</button>
+          <button id="dSpOff">Spindel aus (M5)</button>
+        </div>
+        <div class="small muted">Nullpunkt: Fräser von Hand an die echte Ecke fahren, dann nullen. Die Zeichnung beginnt unten links bei X0 Y0.</div>
+        <div class="row wrap">
+          <button data-zero="X">X = 0</button><button data-zero="Y">Y = 0</button><button data-zero="Z">Z = 0</button>
+          <button data-zero="XY">XY = 0</button><button data-zero="XYZ">Alle = 0</button>
+        </div>
+        <div class="row wrap"><button id="dGotoZero">Fahre X0 Y0</button><button id="dGotoSafe">Z hoch</button></div>
+      </details>
       <div class="small muted">Beim Fahren hebt der Fräser zuerst auf «Sichere Höhe» (Einstellung Fräsen) und fährt dann seitlich. Z wird hier nicht verändert: Z-Nullpunkt im Reiter Steuerung («Spitze liegt auf → Z = 0»).</div>
     </div>
     </details>

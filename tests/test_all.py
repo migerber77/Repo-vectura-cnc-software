@@ -140,6 +140,11 @@ def text_style_tests():
         _, out = shapes.build(dict(type="text", text="Hallo", height=10, font="DejaVuSans", x=20, y=20, op="on", **k), 0.5, False, [], 0)
         xs = [x for q in out for x, _ in q["pts"]]; ys = [y for q in out for _, y in q["pts"]]
         return max(xs) - min(xs), max(ys) - min(ys)
+    import cam as _cam
+    def tail(m):
+        r = shapes.generate({"shapes": [{"type": "rect", "x": 50, "y": 40, "w": 20, "h": 10, "op": "on", "depth": 0.3}]}, _cam.P({"end_pos": m, "tool_dia": 1, "depth": 0.3, "safe_z": 3, "feed": 300, "plunge": 100, "pass_depth": 0.3, "spindle": 1000}), [])
+        return r.strip().splitlines()
+    check("G-Code: Ende wahlweise X0 Y0 / bleiben / Start", "G0 X0 Y0" in tail(0) and "G0 X0 Y0" not in tail(1) and tail(2)[-2] == "G0 X50 Y40")
     a, b2 = ext(), ext(rot=90)
     check("Text: Drehung 90° tauscht Breite und Höhe", abs(a[0] - b2[1]) < 0.2 and abs(a[1] - b2[0]) < 0.2)
 

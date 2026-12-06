@@ -66,6 +66,7 @@ class GB:
         self.p = p
         self.laser = p.s("tool", "mill") == "laser"
         self.lines = []
+        self.first_xy = None     # erster Fahrweg in XY (für «am Ende zum Start»)
         self.F = None
         self.z = None            # aktuelle Z-Höhe (None = unbekannt)
         self.ox = p.f("x0", 0)
@@ -97,7 +98,11 @@ class GB:
             self.g("G0 Z%s" % fmt(self.safe))
             if self.spindle > 0:
                 self.g("M5")
-        self.g("G0 X0 Y0")
+        mode = int(self.p.f("end_pos", 0, 0, 2))   # 0 = X0 Y0, 1 = stehen bleiben (nur hochfahren), 2 = zurück zum Start der Fräsbahn
+        if mode == 0:
+            self.g("G0 X0 Y0")
+        elif mode == 2 and self.first_xy is not None:
+            self.g("G0 X%s Y%s" % (fmt(self.first_xy[0]), fmt(self.first_xy[1])))
         self.g("M2")
         return "\n".join(self.lines) + "\n"
 
@@ -112,6 +117,8 @@ class GB:
 
     def travel(self, x, y, hop=None):
         self.lift(hop)
+        if self.first_xy is None:
+            self.first_xy = (x + self.ox, y + self.oy)
         self.g("G0 X%s Y%s" % (fmt(x + self.ox), fmt(y + self.oy)))
 
     def down(self, z):

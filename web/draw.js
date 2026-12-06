@@ -40,7 +40,7 @@ const TOOLHINT = {
   polyline: 'Punkte antippen (offene Linie). Fertig: Doppelklick, Enter oder Knopf »Fertig«.',
   text: 'Antippen, wo der Text beginnen soll (Grundlinie links).', drill: 'Antippen: Bohrung setzen.'
 };
-const SETTINGS_KEYS = ['tool', 'tool_dia', 'depth', 'pass_depth', 'feed', 'plunge', 'safe_z', 'spindle', 'stepover', 'power', 'passes', 'tabs', 'tab_width', 'tab_height', 'ramp', 'tool_shape', 'tool_angle'];
+const SETTINGS_KEYS = ['tool', 'tool_dia', 'depth', 'pass_depth', 'feed', 'plunge', 'safe_z', 'spindle', 'stepover', 'power', 'passes', 'tabs', 'tab_width', 'tab_height', 'ramp', 'tool_shape', 'tool_angle', 'end_pos'];
 
 const D = {
   shapes: [], sel: -1, tool: 'select', snap: 1,
@@ -2007,7 +2007,7 @@ function getSettings() {
   return o;
 }
 function initSettings() {
-  const def = Object.assign({ tool: 'mill', tool_shape: 'flat', tool_angle: 60, tool_dia: 1, depth: 1, pass_depth: 0.5, feed: 300, plunge: 100, safe_z: 3, spindle: 1000, stepover: 40, power: 500, passes: 1, tabs: 0, tab_width: 3, tab_height: 1, ramp: 0 }, C.getCfg().cam_defaults || {});
+  const def = Object.assign({ tool: 'mill', tool_shape: 'flat', tool_angle: 60, tool_dia: 1, depth: 1, pass_depth: 0.5, feed: 300, plunge: 100, safe_z: 3, spindle: 1000, stepover: 40, power: 500, passes: 1, tabs: 0, tab_width: 3, tab_height: 1, ramp: 0, end_pos: 0 }, C.getCfg().cam_defaults || {});
   const saved = C.load('cnc-draw-settings', {});
   SETTINGS_KEYS.forEach(k => { const e = $('#ds_' + k); if (e) e.value = saved[k] != null ? saved[k] : def[k]; });
   if (saved.drill) $('#ds_tool').value = 'drill';

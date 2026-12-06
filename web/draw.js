@@ -376,7 +376,7 @@ function redraw() {
     ctx.save(); ctx.fillStyle = 'rgba(59,158,255,0.12)'; ctx.strokeStyle = '#3b9eff'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.fillRect(...q); ctx.strokeRect(...q); ctx.restore();
   }
   if (s) {
-    handlesOf(s).forEach(h => { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3b9eff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(X(h.x) - 5, Y(h.y) - 5, 10, 10); ctx.fill(); ctx.stroke(); });
+    handlesOf(s).forEach(h => { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3b9eff'; ctx.lineWidth = 1.5; ctx.beginPath(); { const q = D.touch ? 9 : 5; ctx.rect(X(h.x) - q, Y(h.y) - q, 2 * q, 2 * q); } ctx.fill(); ctx.stroke(); });
     if (s.type === 'text') { const b = textBox(s); ctx.strokeStyle = '#3b9eff55'; ctx.strokeRect(...RC(b[0], b[1], b[2] - b[0], b[3] - b[1])); }
   }
   // Bemassung der gewählten Form und Messstrecke
@@ -1986,7 +1986,7 @@ cv.addEventListener('pointerdown', ev => {
     return;
   }
   if (ptrs.size > 2) return;
-  const raw = [wx(sp[0]), wy(sp[1])], tol = 8 / D.view.s;
+  const raw = [wx(sp[0]), wy(sp[1])], tol = (D.touch ? 18 : 8) / D.view.s;
   const t = D.tool;
   if (ev.button === 2) {                      // rechte Maustaste: schieben, ohne Bewegung = Kontextmenü
     if (D.poly && D.poly.pts.length >= (D.tool === 'polygon' ? 3 : 2)) { finishPoly(); return; }
@@ -1996,7 +1996,7 @@ cv.addEventListener('pointerdown', ev => {
   if (t === 'select') {
     const SL0 = selList(), s = SL0.length === 1 ? SL0[0] : null, addMode = ev.shiftKey || ev.ctrlKey || ev.metaKey || D.multiMode;
     if (s && !s.locked && !s.hidden) {
-      const h = handlesOf(s).find(h => Math.abs(X(h.x) - sp[0]) <= 9 && Math.abs(Y(h.y) - sp[1]) <= 9);
+      const h = handlesOf(s).find(h => Math.abs(X(h.x) - sp[0]) <= (D.touch ? 22 : 9) && Math.abs(Y(h.y) - sp[1]) <= (D.touch ? 22 : 9));
       if (h) { pushUndo(); D.drag = { mode: 'handle', id: h.id, orig: clone(s) }; return; }
     }
     let idx = -1;
@@ -2142,6 +2142,45 @@ function endDrag(ev) {
   } else if (dr.mode === 'move' || dr.mode === 'handle' || dr.mode === 'mmove') changed();
   D.temp = null; redraw();
 }
+// Touch-Gesten: langes Drücken = Menü, Doppeltipp auf leere Fläche = alles zeigen, Zwei-Finger-Tipp = Rückgängig, Drei-Finger-Tipp = Wiederholen
+const tg = { t: new Map(), maxN: 0, t0: 0, moved: false, lp: null, lpFired: false, last: null };
+cv.addEventListener('pointerdown', ev => {
+  D.touch = ev.pointerType === 'touch';
+  if (!D.touch) return;
+  const hint = $('#dTouchHint'); if (hint) hint.classList.remove('hidden');
+  if (tg.t.size === 0) { tg.maxN = 0; tg.moved = false; tg.lpFired = false; tg.t0 = performance.now(); }
+  tg.t.set(ev.pointerId, [ev.clientX, ev.clientY]); tg.maxN = Math.max(tg.maxN, tg.t.size);
+  clearTimeout(tg.lp);
+  if (tg.t.size === 1 && D.tool === 'select') {
+    const x = ev.clientX, y = ev.clientY, sp = evPt(ev), raw = [wx(sp[0]), wy(sp[1])];
+    tg.lp = setTimeout(() => {
+      if (tg.moved || tg.t.size !== 1) return;
+      D.drag = null; tg.lpFired = true; if (navigator.vibrate) navigator.vibrate(25); openCtx(x, y, raw);
+    }, 550);
+  }
+}, true);
+cv.addEventListener('pointermove', ev => {
+  const o = tg.t.get(ev.pointerId); if (!o) return;
+  if (Math.hypot(ev.clientX - o[0], ev.clientY - o[1]) > 10) { tg.moved = true; clearTimeout(tg.lp); }
+}, true);
+function tgEnd(ev) {
+  if (!tg.t.has(ev.pointerId)) return;
+  tg.t.delete(ev.pointerId); clearTimeout(tg.lp);
+  if (tg.t.size) return;
+  const tap = !tg.moved && !tg.lpFired && ev.type === 'pointerup' && performance.now() - tg.t0 < 300;
+  if (!tap) return;
+  if (tg.maxN === 2) { C.toast('Rückgängig'); undo(); }
+  else if (tg.maxN === 3) { C.toast('Wiederholen'); redo(); }
+  else if (tg.maxN === 1) {
+    const now = performance.now(), l = tg.last;
+    if (l && now - l.t < 350 && Math.hypot(ev.clientX - l.x, ev.clientY - l.y) < 30 && !D.poly && (D.tool === 'select' || D.tool === 'hand')) {
+      const sp = evPt(ev), raw = [wx(sp[0]), wy(sp[1])];
+      if (!D.shapes.some(o => !o.hidden && hit(o, raw, 18 / D.view.s))) { fit(); redraw(); }
+      tg.last = null;
+    } else tg.last = { t: now, x: ev.clientX, y: ev.clientY };
+  }
+}
+cv.addEventListener('pointerup', tgEnd, true); cv.addEventListener('pointercancel', tgEnd, true);
 cv.addEventListener('contextmenu', ev => ev.preventDefault());
 function openMatMenu(x, y, idx) {
   closeCtx();

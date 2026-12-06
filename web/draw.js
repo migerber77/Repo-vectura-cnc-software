@@ -2053,9 +2053,25 @@ function raised3d(g, P2, dep, s) {
     g.fillStyle = col; g.strokeStyle = col; g.fill(); g.stroke();
   });
 }
+// Material in 3D: der Fräsbereich, sonst automatisch die äusserste Kontur (Kreis oder Rechteck), die alle anderen Formen umschliesst
+function matZone() {
+  if (D.zone && D.zone.kind) return D.zone;
+  const L = D.shapes.filter(s => !s.hidden && s.type !== 'solid');
+  let best = null, ba = 0;
+  L.forEach(s => {
+    if (!(s.type === 'rect' || (s.type === 'ellipse' && Math.abs(s.rx - s.ry) < 1e-6)) || s.rot || (s.r && s.type === 'rect')) return;
+    if (['pocket', 'clear', 'helix', 'thread', 'inside'].includes(s.op)) return;
+    const b = bbox(s);
+    if (!L.every(o => { const c = bbox(o); return c[0] >= b[0] - 0.01 && c[1] >= b[1] - 0.01 && c[2] <= b[2] + 0.01 && c[3] <= b[3] + 0.01; })) return;
+    const a = (b[2] - b[0]) * (b[3] - b[1]); if (a > ba) { ba = a; best = s; }
+  });
+  if (!best) return null;
+  const b = bbox(best), t = best.depth > 0 ? { t: best.depth } : {};
+  return Object.assign(best.type === 'ellipse' ? { kind: 'circle', x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, w: b[2] - b[0] } : { kind: 'rect', x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1] }, t);
+}
 function stock3d(g, P2, dep, T) {
   // Rohling: Quader auf dem Tisch (Oberseite Z=0), nur im Bereich der Formen
-  const z = D.zone && D.zone.kind ? D.zone : null;
+  const z = matZone();
   if (z && z.kind === 'circle') {   // rundes Plättchen: Seitenflächen + Oberseite
     const N = 72, r = z.w / 2, ring = (zz) => Array.from({ length: N }, (_, i) => [z.x + r * Math.cos(2 * Math.PI * i / N), z.y + r * Math.sin(2 * Math.PI * i / N), zz]);
     const top = ring(0), bot = ring(-T), faces = [];
@@ -2110,7 +2126,7 @@ function draw3d() {
   g.fillStyle = '#0d1014'; g.fillRect(0, 0, r.width, r.height);
   const m = mach(), cx = m.x / 2, cy = m.y / 2, R = V3.R, below = R[8] < 0;
   const DC = Math.hypot(m.x, m.y) * 2.2;
-  const T = D.zone && D.zone.kind && D.zone.t > 0 ? D.zone.t : Math.max(V3.t || 10, ...D.shapes.map(q => (q.op === 'none' || q.hidden ? 0 : (q.depth || 0)) + 0.1)), anaOnly = D.shapes.length > 0 && D.shapes.every(s => s.type === 'solid'), recessed = D.shapes.some(s => s.type === 'solid' && !s.hidden && !SOLID_RAISED.includes(s.kind) && !onHost(s)), body = $('#d3dBody').checked && (anaOnly || D.path);
+  const mz = matZone(), T = mz && mz.t > 0 ? mz.t : Math.max(V3.t || 10, ...D.shapes.map(q => (q.op === 'none' || q.hidden ? 0 : (q.depth || 0)) + 0.1)), anaOnly = D.shapes.length > 0 && D.shapes.every(s => s.type === 'solid'), recessed = D.shapes.some(s => s.type === 'solid' && !s.hidden && !SOLID_RAISED.includes(s.kind) && !onHost(s)), body = $('#d3dBody').checked && (anaOnly || D.path);
   const vw = (x, y, z) => { const p = x - cx, q = y - cy; return [R[0] * p + R[1] * q + R[2] * z, R[3] * p + R[4] * q + R[5] * z, R[6] * p + R[7] * q + R[8] * z]; };
   const proj = (x, y, z) => { const v = vw(x, y, z), f = DC / Math.max(DC * 0.2, DC - v[2]); return [v[0] * f, v[1] * f]; };   // Zentralperspektive
   const dep = (x, y, z) => -vw(x, y, z)[2];
@@ -2125,7 +2141,7 @@ function draw3d() {
     V3.map = { ox, oy, sc, cx, cy, DC };
     if (below) { rings3d(g, P2, dep, cx, cy, Math.hypot(m.x, m.y) * 0.56); return; }
   if (body && (!anaOnly || recessed)) {
-    const z = D.zone && D.zone.kind ? D.zone : null;
+    const z = matZone();
     g.save();
     if (z) {   // Oberfläche nur im Fräsbereich zeigen
       g.beginPath();

@@ -1501,6 +1501,30 @@ function renderProps() {
     const st = document.createElement('div'); st.className = 'full row wrap';
     [['bold', '<b>Fett</b>'], ['italic', '<i>Kursiv</i>'], ['upper', 'VERSALIEN']].forEach(([k, t]) => { const l = document.createElement('label'); l.className = 'inl'; l.innerHTML = '<input type="checkbox" data-k="' + k + '"' + (s[k] ? ' checked' : '') + '> ' + t; st.appendChild(l); });
     g.appendChild(st);
+    // Textform: gerade / Bogen oben / Bogen unten (Mitte des Textes bleibt beim Umschalten an Ort und Stelle)
+    const tf = document.createElement('label'); tf.className = 'full'; tf.textContent = 'Textform';
+    const tfs = document.createElement('select');
+    [['straight', 'Gerade'], ['up', 'Bogen oben (aussen lesbar)'], ['down', 'Bogen unten (innen lesbar)']].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; tfs.appendChild(o); });
+    tfs.value = s.arc > 0.5 ? (s.arc_dir === 'down' ? 'down' : 'up') : 'straight'; tf.appendChild(tfs); g.appendChild(tf);
+    tfs.onchange = () => {
+      pushUndo(); const b = textBox(s), cxm = (b[0] + b[2]) / 2, was = s.arc > 0.5, wasDown = s.arc_dir === 'down', R0 = s.arc, v = tfs.value;
+      if (was) { s.y = r3(wasDown ? s.y - R0 : s.y + R0); }   // zurück auf gerade Grundlinie
+      if (v === 'straight') { delete s.arc; delete s.arc_dir; }
+      else { const R = was ? R0 : Math.max(10, Math.round(s.height * 4)); s.arc = R; s.arc_dir = v; s.align = 'center'; s.x = r3(was ? s.x : cxm); s.y = r3(v === 'down' ? s.y + R : s.y - R); }
+      D.path = null; changed(); renderProps();
+    };
+    if (s.arc > 0.5) {
+      const rl = document.createElement('label'); rl.className = 'full'; rl.textContent = 'Krümmung (Radius ' + s.arc + ' mm, kleiner = stärker gebogen)';
+      const rg = document.createElement('input'); rg.type = 'range'; rg.min = Math.max(5, Math.round(s.height)); rg.max = 200; rg.step = 1; rg.value = Math.min(200, s.arc); rl.appendChild(rg); g.appendChild(rl);
+      rg.oninput = () => { const R = +rg.value, d = R - s.arc; s.y = r3(s.arc_dir === 'down' ? s.y + d : s.y - d); s.arc = R; rl.firstChild.textContent = 'Krümmung (Radius ' + R + ' mm, kleiner = stärker gebogen)'; D.path = null; redraw(); fillProps(); };
+      rg.onchange = () => { changed(); renderProps(); };
+    }
+    const ml = document.createElement('label'); ml.className = 'inl full'; ml.innerHTML = '<input type="checkbox"' + (s.mirror ? ' checked' : '') + '> Spiegelverkehrt (links ⇄ rechts)'; g.appendChild(ml);
+    ml.firstChild.onchange = () => {
+      pushUndo(); const cx0 = s.arc > 0.5 ? s.x : (() => { const b = textBox(s); return (b[0] + b[2]) / 2; })();
+      if (s.mirror) { delete s.mirror; delete s.mirror_axis; } else { s.mirror = true; s.mirror_axis = r3(cx0); }
+      D.path = null; changed(); renderProps();
+    };
     g.appendChild(numInput('Bogenradius mm (0 = gerade)', 'arc', s.arc || 0));
     const ad = document.createElement('label'); ad.textContent = 'Auf dem Bogen';
     const ads = document.createElement('select'); ads.dataset.k = 'arc_dir';

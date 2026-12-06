@@ -1482,6 +1482,7 @@ function renderProps() {
   const box = $('#dProps'), s = D.shapes[D.sel];
   box.innerHTML = '';
   if (!s) { box.innerHTML = '<div class="muted small">Keine Form ausgewählt. Wähle eine Form oder zeichne eine neue.</div>'; return; }
+  if (s.type === 'text') txSync(s);
   const names = { rect: 'Rechteck', ellipse: 'Kreis / Ellipse', line: 'Linie', polyline: 'Linienzug', polygon: 'Polygon', text: 'Text', drill: 'Bohrung', solid: '3D-Form' };
   const h = document.createElement('div'); h.className = 'small'; h.innerHTML = (s.type === 'solid' ? solidSvg(s.kind, 22) + ' ' : '') + '<b>' + (s.type === 'solid' ? ((SOLIDS.find(o => o[0] === s.kind) || [0, '3D-Form'])[1]) : names[s.type]) + '</b>'; box.appendChild(h);
   const g = document.createElement('div'); g.className = 'formgrid'; box.appendChild(g);
@@ -1673,6 +1674,32 @@ function fillFonts() {
   list.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o); });
   sel.value = list.includes(cur) ? cur : list[0];
 }
+// Schrift-Reiter zeigt die Werte des markierten Textes und ändert ihn live
+let txLast = -1;
+function txSync(s) {
+  const set = (id, v, chk) => { const e = $(id); if (e) { if (chk) e.checked = !!v; else if (e.value !== String(v)) e.value = v; } };
+  set('#dTxText', s.text || ''); if ($('#dTxFont') && [...$('#dTxFont').options].some(o => o.value === (s.font || 'DejaVuSans'))) set('#dTxFont', s.font || 'DejaVuSans');
+  set('#dTxH', s.height); set('#dTxAlign', s.align || 'left'); set('#dTxOp', s.op || 'on'); set('#dTxSp', s.letter_spacing || 0); set('#dTxLs', s.line_spacing_factor || 1.2); set('#dTxArc', s.arc || 0);
+  set('#dTxB', s.bold, 1); set('#dTxI', s.italic, 1); set('#dTxU', s.upper, 1);
+  if (txLast !== D.sel) { txLast = D.sel; if (typeof showPalette === 'function') showPalette('text'); }
+}
+function txApply(k, v) {
+  const s = D.shapes[D.sel]; if (!s || s.type !== 'text') return;
+  if (k === 'text' && !String(v).trim()) return;
+  if (v === '' || v == null) delete s[k]; else s[k] = v;
+  D.path = null; changed();
+}
+[['#dTxText', 'text', e => e.value], ['#dTxFont', 'font', e => e.value], ['#dTxH', 'height', e => Math.max(0.5, +e.value || 0.5)], ['#dTxAlign', 'align', e => e.value], ['#dTxOp', 'op', e => e.value],
+ ['#dTxSp', 'letter_spacing', e => +e.value || 0], ['#dTxLs', 'line_spacing_factor', e => Math.max(0.5, +e.value || 1.2)], ['#dTxB', 'bold', e => e.checked || ''], ['#dTxI', 'italic', e => e.checked || ''], ['#dTxU', 'upper', e => e.checked || '']]
+  .forEach(([id, k, f]) => { const e = $(id); if (e) e.addEventListener(e.tagName === 'TEXTAREA' || e.type === 'number' ? 'input' : 'change', () => txApply(k, f(e))); });
+$('#dTxArc').addEventListener('input', () => {
+  const s = D.shapes[D.sel]; if (!s || s.type !== 'text') return; const R = +$('#dTxArc').value || 0;
+  if (R > 0.5 && !(s.arc > 0.5)) { const b = textBox(s); s.arc_dir = 'up'; s.align = 'center'; s.x = r3((b[0] + b[2]) / 2); s.y = r3(s.y - R); $('#dTxAlign').value = 'center'; }
+  else if (R <= 0.5 && s.arc > 0.5) { s.y = r3(s.arc_dir === 'down' ? s.y - s.arc : s.y + s.arc); delete s.arc_dir; }
+  else if (R > 0.5) s.y = r3(s.arc_dir === 'down' ? s.y + (R - s.arc) : s.y - (R - s.arc));
+  if (R > 0.5) s.arc = R; else delete s.arc;
+  D.path = null; changed(); renderProps();
+});
 $('#dTxAdd').onclick = () => {
   const text = $('#dTxText').value; if (!text.trim()) return C.toast('Bitte zuerst einen Text eingeben', true);
   const m = mach(), s = { type: 'text', x: 0, y: 0, text, height: Math.max(0.5, +$('#dTxH').value || 10), font: $('#dTxFont').value || 'DejaVuSans', align: $('#dTxAlign').value,

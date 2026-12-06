@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.17.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.18.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -388,6 +388,9 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.18.0
+- Sanftanlauf der Spindel: Die Drehzahl fährt in 5 Stufen (20/40/60/80/100 %) hoch, verteilt auf die Zeit «Sanftanlauf s» (Standard 4 s, 0 = aus; Feld im Bereich Fräsen neben «Spindel S»). Gilt für den G-Code beim Start und für die Schalter «Spindel ein» in der Steuerung und im Reiter Fräsen. Grund: Der plötzliche Stromstoss kann die Steuerung zurücksetzen.
 
 ## Neu in 4.17.0
 - Neue Einstellung «Am Ende» (im Bereich Fräsen, bei «Sicherheits-Z»): «Zu X0 Y0 fahren» (wie bisher), «Stehen bleiben (nur hochfahren)» oder «Zum Start der Fräsbahn». So fährt der Fräser am Ende nicht über eine Schraube/Klemme am Nullpunkt.

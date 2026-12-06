@@ -1247,7 +1247,14 @@ async def command(app, m, client):
     elif cmd == "spindle":
         need_idle(g, "Spindel")
         if m.get("on"):
-            g.send("M3 S%g" % fnum(m.get("s", 1000), 0, 100000))
+            sv = fnum(m.get("s", 1000), 0, 100000); soft = fnum(m.get("soft", 4), 0, 60)
+            if soft > 0.05 and sv > 100 and g.proto != "marlin":   # Sanftanlauf in 5 Stufen
+                for i in range(1, 6):
+                    g.send("M3 S%g" % round(sv * i / 5))
+                    if i < 5:
+                        g.send("G4 P%g" % round(soft / 4, 2))
+            else:
+                g.send("M3 S%g" % sv)
             A(who, "Spindel ein")
         else:
             g.send("M5")

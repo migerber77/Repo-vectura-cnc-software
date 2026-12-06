@@ -85,8 +85,17 @@ class GB:
             self.g("G0 Z%s" % fmt(self.safe))
             self.z = self.safe
             if self.spindle > 0:
-                self.g("M3 S%s" % fmt(self.spindle))
-                self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
+                soft = p.f("softstart", 4.0, 0, 60)   # Sanftanlauf: Drehzahl in Stufen hochfahren, schont das Netzteil (Steuerung resettet sonst)
+                if soft > 0.05 and self.spindle > 100:
+                    n = 5
+                    for i in range(1, n + 1):
+                        self.g("M3 S%s" % fmt(round(self.spindle * i / n)))
+                        if i < n:
+                            self.g("G4 P%s" % fmt(round(soft / (n - 1), 2)))
+                    self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
+                else:
+                    self.g("M3 S%s" % fmt(self.spindle))
+                    self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
 
     def g(self, s):
         self.lines.append(s)

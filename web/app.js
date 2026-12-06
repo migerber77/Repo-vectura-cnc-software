@@ -605,9 +605,10 @@ $$('[data-cmd]').forEach(b => b.onclick = () => {
 $('#zTouch').onclick = () => { const o = Math.max(0, +$('#zPaper').value || 0); if (confirm('Spitze liegt jetzt auf dem Material' + (o ? ' (mit ' + o + ' mm Papier)' : '') + '?\nZ wird auf 0 gesetzt.')) send({ cmd: 'zero_z', offset: o }); };
 $$('[data-zero]').forEach(b => b.onclick = () => send({ cmd: 'zero', axes: b.dataset.zero }));
 $$('[data-ov]').forEach(b => b.onclick = () => { const [w, a] = b.dataset.ov.split(':'); send({ cmd: 'override', what: w, action: a }); });
-$('#spOn').onclick = () => send({ cmd: 'spindle', on: true, s: +$('#spindleS').value });
+const softV = () => { const e = document.querySelector('#ds_softstart'); return e && e.value !== '' ? +e.value : 4; };
+$('#spOn').onclick = () => send({ cmd: 'spindle', on: true, s: +$('#spindleS').value, soft: softV() });
 $('#spOff').onclick = () => send({ cmd: 'spindle', on: false });
-$('#dSpOn').onclick = () => send({ cmd: 'spindle', on: true, s: +$('#dSpS').value });
+$('#dSpOn').onclick = () => send({ cmd: 'spindle', on: true, s: +$('#dSpS').value, soft: softV() });
 $('#dSpOff').onclick = () => send({ cmd: 'spindle', on: false });
 function safeZ() { return +((cfg.cam_defaults || {}).safe_z || 5); }
 $('#gotoSafe').onclick = () => send({ cmd: 'goto', z: safeZ() });

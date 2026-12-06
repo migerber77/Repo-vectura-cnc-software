@@ -314,6 +314,7 @@ const MATERIALS = [
     cut: [['Spiral aufwärts 3.175 mm', { feed: 1000, pass_depth: 1 }], ['Schaftfräser 2 mm', { feed: 800, pass_depth: 0.8 }]],
     engrave: [['V-Stichel 90°', { depth: 0.5, feed: 900, plunge: 200 }]] },
 ];
+CNC.materials = MATERIALS;
 let matApply = null, matSel = null, matOp = 'engrave';
 function openMat(apply) {
   matApply = apply; matSel = null; $('#matStep1').classList.remove('hidden'); $('#matStep2').classList.add('hidden');

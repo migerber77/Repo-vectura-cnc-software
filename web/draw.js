@@ -943,6 +943,7 @@ function drawMat() {   // Geschlossene Formen (Kontur / Aussen) und der Fräsber
   D.shapes.forEach(s => {
     if (s.hidden || !['rect', 'ellipse', 'polygon'].includes(s.type) || !['on', 'outside', 'none', undefined].includes(s.op)) return;
     const g = polyOf(s); if (!g || !g.closed || g.pts.length < 3) return;
+    ctx.fillStyle = s.mat ? s.mat.hex : rgbs(matC()[1], 1);
     ctx.beginPath(); g.pts.forEach((p, i) => { i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); }); ctx.closePath(); ctx.fill();
   });
   ctx.restore();
@@ -1479,6 +1480,12 @@ function renderProps() {
     const pl = numInput('Steigung mm', 'pitch', s.pitch == null ? 1 : s.pitch, 0.05); pl.title = 'Gewindesteigung, z. B. M6 = 1.0, M8 = 1.25. Kreis-Ø = Nenn-Ø des Gewindes. Braucht einen Gewindefräser (Fräser-Ø im Menü einstellen). Innengewinde: Kernloch vorher bohren.'; g.appendChild(pl);
     const el = document.createElement('label'); el.className = 'inl full'; el.innerHTML = '<span><input type="checkbox" data-k="ext"' + (s.ext ? ' checked' : '') + '> Aussengewinde (Bolzen)</span>'; g.appendChild(el);
   }
+  if (['rect', 'ellipse', 'polygon'].includes(s.type)) {
+    const ml = document.createElement('label'); ml.className = 'full'; ml.innerHTML = '<span>Material (Farbe)</span>';
+    const sel = document.createElement('select'); sel.innerHTML = '<option value="">Standard</option>' + matList().map((o, i) => '<option value="' + i + '">' + o.name + '</option>').join('');
+    const cur = s.mat ? matList().findIndex(o => o.hex === s.mat.hex) : -1; sel.value = cur >= 0 ? String(cur) : '';
+    sel.onchange = () => setShapeMat(D.sel, sel.value === '' ? null : matList()[+sel.value]); ml.appendChild(sel); g.appendChild(ml);
+  }
   g.appendChild(numInput(s.type === 'solid' ? 'Tiefe / Höhe mm' : 'Tiefe mm', 'depth', s.depth == null ? 0.3 : s.depth, 0.05));
   if (['rect', 'ellipse', 'polygon'].includes(s.type) && (s.op || 'on') !== 'none') {
     const fw = numInput('Fase / Abschrägung Breite mm (0 = aus)', 'fase', s.fase || 0, 0.1); fw.title = 'Schräge Kante rund um die Form (45° bei gleicher Tiefe). Braucht V-Stichel oder Kugelfräser für saubere Kante.'; g.appendChild(fw);
@@ -1770,6 +1777,16 @@ function endDrag(ev) {
   D.temp = null; redraw();
 }
 cv.addEventListener('contextmenu', ev => ev.preventDefault());
+function openMatMenu(x, y, idx) {
+  closeCtx();
+  const m = document.createElement('div'); m.id = 'dCtx'; m.className = 'ctxmenu';
+  const add = (t, f, hex) => { const b = document.createElement('button'); b.innerHTML = (hex ? '<i style="display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;background:' + hex + '"></i>' : '') + t; b.onclick = () => { closeCtx(); f(); }; m.appendChild(b); };
+  add('Standard (wie «Material» oben)', () => setShapeMat(idx, null));
+  matList().forEach(o => add(o.name, () => setShapeMat(idx, o), o.hex));
+  document.body.appendChild(m); m.style.maxHeight = (innerHeight - 20) + 'px'; m.style.overflowY = 'auto';
+  m.style.left = Math.min(x, innerWidth - m.offsetWidth - 6) + 'px'; m.style.top = Math.max(4, Math.min(y, innerHeight - m.offsetHeight - 6)) + 'px';
+  setTimeout(() => document.addEventListener('pointerdown', function h(e) { if (!m.contains(e.target)) { closeCtx(); } document.removeEventListener('pointerdown', h, true); }, true), 0);
+}
 function closeCtx() { const m = $('#dCtx'); if (m) m.remove(); }
 function openCtx(x, y, raw) {
   closeCtx();
@@ -1777,6 +1794,7 @@ function openCtx(x, y, raw) {
   if (idx >= 0) { D.sel = idx; renderProps(); updateButtons(); redraw(); }
   const items = [];
   if (D.poly) items.push(['Polygon abbrechen', () => { D.poly = null; updateButtons(); redraw(); }]);
+  if (D.sel >= 0 && ['rect', 'ellipse', 'polygon'].includes(D.shapes[D.sel].type)) items.push(['Material …', () => openMatMenu(x, y, D.sel)]);
   if (D.sel >= 0) items.push(['Duplizieren', dup], ['Löschen', del], ['Auswahl aufheben', () => { D.sel = -1; renderProps(); updateButtons(); redraw(); }]);
   items.push(['Rückgängig', undo], ['Wiederholen', redo], ['Ansicht einpassen', () => { fit(); redraw(); }], [V3.on ? 'Zurück zu 2D' : '3D-Ansicht', toggle3d]);
   const m = document.createElement('div'); m.id = 'dCtx'; m.className = 'ctxmenu';
@@ -2078,7 +2096,15 @@ function customMat() {   // Farbe eines im Reiter Fräsen gewählten Materials (
   const h = V3.custom.hex, c0 = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), lum = 0.3 * c0[0] + 0.59 * c0[1] + 0.11 * c0[2];
   return [V3.custom.name, c0, lum < 90 ? c0.map(v => Math.min(255, v + 120)) : c0.map(v => v * 0.45)];
 }
-const matC = () => V3.mat === 'custom' ? customMat() : MATS[V3.mat];
+const matC = () => V3.ov ? [V3.ov.name, hexRgb(V3.ov.hex), hexRgb(V3.ov.hex).map(v => v * 0.45)] : (V3.mat === 'custom' ? customMat() : MATS[V3.mat]);
+const hex2 = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+function matList() {   // alle wählbaren Materialien: Darstellungsfarben + Materialien aus dem Reiter Fräsen
+  const a = Object.values(MATS).map(v => ({ name: v[0], hex: hex2(v[1]) })), seen = new Set(a.map(x => x.name));
+  (C.materials || []).forEach(m => { if (!seen.has(m.n)) a.push({ name: m.n, hex: m.c }); });
+  return a;
+}
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+function setShapeMat(i, m) { const s = D.shapes[i]; if (!s) return; pushUndo(); if (m) s.mat = { hex: m.hex, name: m.name }; else delete s.mat; changed(); }
 C.setMaterial = (hex, name) => {   // wird beim Wählen eines Materials im Reiter Fräsen aufgerufen
   if (!/^#[0-9a-f]{6}$/i.test(hex || '')) return;
   V3.custom = { hex, name: 'Fräsen: ' + name }; V3.mat = 'custom'; C.store('cnc-draw-matc', V3.custom); C.store('cnc-draw-mat', 'custom'); fillMatSel(); redraw();
@@ -2101,7 +2127,7 @@ function matZone() {
     const a = (b[2] - b[0]) * (b[3] - b[1]); if (a > ba) { ba = a; best = s; }
   });
   if (!best) return null;
-  const b = bbox(best), t = best.depth > 0 ? { t: best.depth } : {};
+  const b = bbox(best), t = Object.assign(best.depth > 0 ? { t: best.depth } : {}, best.mat ? { mat: best.mat } : {});
   return Object.assign(best.type === 'ellipse' ? { kind: 'circle', x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, w: b[2] - b[0] } : { kind: 'rect', x: b[0], y: b[1], w: b[2] - b[0], h: b[3] - b[1] }, t);
 }
 function stock3d(g, P2, dep, T) {
@@ -2161,7 +2187,7 @@ function draw3d() {
   g.fillStyle = '#0d1014'; g.fillRect(0, 0, r.width, r.height);
   const m = mach(), cx = m.x / 2, cy = m.y / 2, R = V3.R, below = R[8] < 0;
   const DC = Math.hypot(m.x, m.y) * 2.2;
-  const mz = matZone(), T = mz && mz.t > 0 ? mz.t : Math.max(V3.t || 10, ...D.shapes.map(q => (q.op === 'none' || q.hidden ? 0 : (q.depth || 0)) + 0.1)), anaOnly = D.shapes.length > 0 && D.shapes.every(s => s.type === 'solid'), recessed = D.shapes.some(s => s.type === 'solid' && !s.hidden && !SOLID_RAISED.includes(s.kind) && !onHost(s)), body = $('#d3dBody').checked && (anaOnly || D.path);
+  const mz = matZone(); V3.ov = mz && mz.mat ? mz.mat : null; const T = mz && mz.t > 0 ? mz.t : Math.max(V3.t || 10, ...D.shapes.map(q => (q.op === 'none' || q.hidden ? 0 : (q.depth || 0)) + 0.1)), anaOnly = D.shapes.length > 0 && D.shapes.every(s => s.type === 'solid'), recessed = D.shapes.some(s => s.type === 'solid' && !s.hidden && !SOLID_RAISED.includes(s.kind) && !onHost(s)), body = $('#d3dBody').checked && (anaOnly || D.path);
   const vw = (x, y, z) => { const p = x - cx, q = y - cy; return [R[0] * p + R[1] * q + R[2] * z, R[3] * p + R[4] * q + R[5] * z, R[6] * p + R[7] * q + R[8] * z]; };
   const proj = (x, y, z) => { const v = vw(x, y, z), f = DC / Math.max(DC * 0.2, DC - v[2]); return [v[0] * f, v[1] * f]; };   // Zentralperspektive
   const dep = (x, y, z) => -vw(x, y, z)[2];

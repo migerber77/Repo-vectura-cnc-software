@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.10.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.10.1). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -364,3 +364,6 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 ## Neu in 4.10.0
 - **Fräsbereich (Rohteil)** als Karte im Reiter Fräsen & CAM: Rechteck oder Kreis, gelb gestrichelt in der Zeichnung. «Aus gewählter Form» übernimmt die Grösse eines Plättchens (Kreis bleibt Kreis), «Auf Tischmitte» zentriert, «Zeichnung hineinschieben» zentriert die Zeichnung im Bereich, «Rand ausschneiden» fügt die Aussenkontur zum Ausschneiden ein.
 - Formen ausserhalb des Fräsbereichs werden rot markiert, vor dem Berechnen kommt eine Rückfrage. Der Bereich wird in der Zeichnung gespeichert.
+
+## Neu in 4.10.1
+- Formen einfügen: Das Feld «Höhe» ist jetzt auch bei Dreieck, Sechseck, Achteck, Stern, Herz, Pfeil und Kreuz aktiv. Ändert man die Höhe, bekommt die Form genau diese Breite und Höhe. Bleibt der Wert unberührt, bleibt die Form proportional wie bisher. Bei Quadrat, Kreis (dort gilt der Durchmesser), Loch, Bohrung, Linie und Zahnrad bleibt es gesperrt.

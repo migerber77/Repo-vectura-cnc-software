@@ -791,7 +791,9 @@ let foKind = 'rect';
     b.innerHTML = '<svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SP_ICON[k] || '') + '</svg>' + t;
     b.onclick = () => {
       foKind = k; $$('#dFoGrid .sg').forEach(x => x.classList.toggle('on', x === b)); $('#dFoAdd').textContent = t + ' einfügen';
-      $('#dFoH').disabled = ['square', 'circle', 'drill', 'line', 'hole', 'tri', 'hex', 'oct', 'star', 'heart', 'arrow', 'cross', 'gear'].includes(k);
+      $('#dFoH').oninput = () => { $('#dFoH').dataset.touched = '1'; };
+      $('#dFoH').disabled = ['square', 'circle', 'drill', 'line', 'hole', 'gear'].includes(k); $('#dFoH').dataset.touched = '';
+      $('#dFoH').title = 'Höhe der Form. Wird nur verwendet, wenn du den Wert änderst; sonst bleibt die Form proportional zur Breite.';
       if (k === 'gear') $('#dFoN').value = 12; if (k === 'star') $('#dFoN').value = 5; $('#dFoW').disabled = k === 'drill';
       if (k === 'hole') { $('#dFoW').value = 8; $('#dFoD').value = 5; $('#dFoOp').value = 'helix'; }
       if (k === 'pocket') { $('#dFoW').value = 20; $('#dFoH').value = 12; $('#dFoD').value = 3; $('#dFoOp').value = 'pocket'; }
@@ -820,7 +822,7 @@ $('#dFoAdd').onclick = () => {
   else if (k === 'circle' || k === 'ellipse' || k === 'hole') sh = { type: 'ellipse', cx, cy, rx: r3(w / 2), ry: r3(h / 2) };
   else if (k === 'line') sh = { type: 'line', pts: rotPts([[-w / 2, 0], [w / 2, 0]]).map(([x, y]) => [r3(cx + x), r3(cy + y)]) };
   else if (k === 'drill') sh = { type: 'drill', x: cx, y: cy };
-  else sh = { type: 'polygon', pts: rotPts(specialPts(k, w, n)).map(([x, y]) => [r3(cx + x), r3(cy + y)]) };
+  else sh = { type: 'polygon', pts: rotPts(fitBox(specialPts(k, w, n), w, hIn, !!$('#dFoH').dataset.touched)).map(([x, y]) => [r3(cx + x), r3(cy + y)]) };
   if (rot && (sh.type === 'rect' || sh.type === 'ellipse')) sh.rot = rot;
   if (host) { if (!host.uid) host.uid = newUid(); sh.parent = host.uid; }
   D.area = false; addShape(sh);
@@ -1366,6 +1368,12 @@ function updateButtons() {
   $('#dDup').disabled = $('#dDel').disabled = D.sel < 0;
   $('#dCount').textContent = D.shapes.length + ' Form' + (D.shapes.length === 1 ? '' : 'en');
   $('#dFinish').classList.toggle('hidden', !D.poly);
+}
+function fitBox(pts, w, h, on) {
+  if (!on) return pts;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const sx = (x1 - x0) > 1e-9 ? w / (x1 - x0) : 1, sy = (y1 - y0) > 1e-9 ? h / (y1 - y0) : 1, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  return pts.map(([x, y]) => [(x - mx) * sx, (y - my) * sy]);
 }
 function addShape(s) {
   pushUndo();

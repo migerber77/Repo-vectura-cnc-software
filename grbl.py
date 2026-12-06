@@ -443,6 +443,8 @@ class Grbl:
             self.job.t_end = time.time()
         self.emit("line", dir="rx", text=line)
         self.emit("conn", **self.public_state())
+        if not first:   # Steuerung hat neu gestartet (z.B. Spannungseinbruch beim Spindelstart): Maschinenposition ist verloren
+            self.emit("error", text="Die Steuerung wurde zurückgesetzt. Die Position ist verloren: Fräser neu ausrichten und X/Y/Z neu nullen, bevor du startest!")
         if first:
             self.manual.extend(["$$", "$#", "$G"])
         self._pump()

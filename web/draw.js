@@ -312,6 +312,7 @@ function redraw() {
   ctx.fillStyle = '#7c8a99'; ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
   ctx.fillText('Frästisch ' + r3(m.x) + ' × ' + r3(m.y) + ' mm', X(m.x) - 4, Y(m.y) + 13); ctx.textAlign = 'left';
   drawFixtures();
+  drawMat();
   drawZone();
   // Formen
   ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 3;   // dunkler Rand, damit Formen auf dem hellen Tisch lesbar bleiben
@@ -936,6 +937,13 @@ function outOfZone() {
     if (pts.some(p => !inZone(p, z))) out.push(i);
   });
   return out;
+}
+function drawMat() {   // Das Material (Fräsbereich oder umschliessende Form) in der Farbe des gewählten Materials
+  const z = matZone(); if (!z) return;
+  ctx.save(); ctx.fillStyle = rgbs(matC()[1], 1); ctx.globalAlpha = 0.92; ctx.beginPath();
+  if (z.kind === 'circle') ctx.arc(X(z.x), Y(z.y), z.w / 2 * D.view.s, 0, 7);
+  else ctx.rect(Math.min(X(z.x), X(z.x + z.w)), Math.min(Y(z.y), Y(z.y + z.h)), Math.abs(X(z.x + z.w) - X(z.x)), Math.abs(Y(z.y + z.h) - Y(z.y)));
+  ctx.fill(); ctx.restore();
 }
 function drawZone() {
   const z = D.zone; if (!z || !z.kind) return;

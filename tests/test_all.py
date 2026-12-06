@@ -1305,6 +1305,11 @@ def i18n_tests():
         d = json.loads(m.group(1).replace("{exact:", '{"exact":', 1).replace(",frag:", ',"frag":', 1))
         sets[l] = set(d["exact"])
         check(all(v.strip() for v in d["exact"].values()), "%s: keine leeren Übersetzungen" % l)
+    import assistant as _as
+    _r = _as.manual_search("Wie setze ich Z mit der Sonde", web, "de")
+    check(any(x["anchor"] == "m3" for x in _r), "Assistent findet Handbuch (DE): " + str([x["anchor"] for x in _r]))
+    _r = _as.manual_search("height map measure", web, "en")
+    check(len(_r) > 0, "Assistent findet Handbuch (EN)")
     check(sets["en"] == sets["fr"] == sets["it"] == sets["es"], "alle Sprachen haben dieselben Schlüssel")
     ids = {}
     for l in ("de", "en", "fr", "it", "es"):

@@ -879,6 +879,11 @@ async def api(app, method, p, body, user, ip):
             if not q:
                 raise ValueError("Bitte eine Frage eingeben")
             hits = assistant.search(q)
+            try:
+                mh = assistant.manual_search(q, WEB_DIR, str(req.get("lang", "de")))
+            except Exception:
+                mh = []
+            hits = hits + mh
             acfg = app.config.get("assistant", {})
             ai_text, note = None, ""
             if acfg.get("ai_key") and (req.get("ai") or not hits):
@@ -888,7 +893,7 @@ async def api(app, method, p, body, user, ip):
                     ai_text = await loop.run_in_executor(None, assistant.ask_ai, acfg, q, ctx_text, kb_text, req.get("history"))
                 except ValueError as e:
                     note = str(e)
-            return jresp({"answers": [{"id": h["id"], "t": h["t"], "text": h["a"], "tab": h.get("tab")} for h in hits], "ai": ai_text, "note": note,
+            return jresp({"answers": [{"id": h["id"], "t": h["t"], "text": h["a"], "tab": h.get("tab"), "anchor": h.get("anchor")} for h in hits], "ai": ai_text, "note": note,
                           "ai_available": bool(acfg.get("ai_key"))})
     if p == "fixtures" and method == "POST":
         need(user, "operator")

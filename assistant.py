@@ -328,6 +328,69 @@ def search(q, limit=3):
     return [e for sc, e in scored[:limit] if sc >= max(min_sc, top * 0.6)]
 
 
+_MCACHE = {}
+
+
+def _manual_chunks(web_dir, lang):
+    """Handbuch-Abschnitte (Listenpunkte, Absätze, Bildlegenden) je Sprache, mit Kapitel-Überschrift."""
+    import os
+    lang = lang if lang in ("de", "en", "fr", "it", "es") else "de"
+    fp = os.path.join(web_dir, "manual", lang + ".html")
+    try:
+        mt = os.path.getmtime(fp)
+    except OSError:
+        return []
+    c = _MCACHE.get(lang)
+    if c and c[0] == mt:
+        return c[1]
+    html = open(fp, encoding="utf-8").read()
+    chunks = []
+    for part in re.split(r'(?=<h2 id=")', html):
+        m = re.match(r'<h2 id="(m\d+)">(.*?)</h2>', part, re.S)
+        if not m:
+            continue
+        cid, title = m.group(1), re.sub(r"<[^>]+>", "", m.group(2)).strip()
+        body = part[m.end():]
+        for f in re.findall(r"<figcaption>(.*?)</figcaption>", body, re.S):
+            cap = re.sub(r"<[^>]+>", "", re.search(r"<b>(.*?)</b>", f, re.S).group(1)) if "<b>" in f else ""
+            items = [re.sub(r"<[^>]+>", "", i).strip() for i in re.findall(r"<li>(.*?)</li>", f, re.S)]
+            chunks.append((cid, title, cap, cap + ": " + "; ".join("%d) %s" % (n + 1, i) for n, i in enumerate(items))))
+        body = re.sub(r"<figure>.*?</figure>", "", body, flags=re.S)
+        for blk in re.findall(r"<(?:li|p)[^>]*>(.*?)</(?:li|p)>", body, re.S):
+            t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", blk)).strip()
+            t = t.replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">")
+            if len(t) > 25:
+                chunks.append((cid, title, title, t))
+    _MCACHE[lang] = (mt, chunks)
+    return chunks
+
+
+def manual_search(q, web_dir, lang="de", limit=2):
+    toks = [t for t in re.findall(r"[a-z0-9$]+", fold(q)) if len(t) >= 3 and t not in STOP]
+    if not toks:
+        return []
+    scored = []
+    for cid, title, cap, text in _manual_chunks(web_dir, lang):
+        words = set(re.findall(r"[a-z0-9$]+", fold(cap + " " + text)))
+        sc = 0
+        for t in toks:
+            if t in words:
+                sc += 3
+            elif len(t) >= 5 and any(w.startswith(t[:5]) or (len(w) >= 5 and t.startswith(w[:5])) for w in words):
+                sc += 2
+        if sc:
+            scored.append((sc, cid, title, cap, text))
+    scored.sort(key=lambda x: -x[0])
+    need = max(3, scored[0][0] * 0.6) if scored else 3
+    out, seen = [], set()
+    for sc, cid, title, cap, text in scored:
+        if sc < need or (cid, cap) in seen or len(out) >= limit:
+            continue
+        seen.add((cid, cap))
+        out.append({"id": "manual-" + cid, "t": "📖 " + title, "tab": "manual", "anchor": cid, "a": text[:700]})
+    return out
+
+
 def topics():
     return [{"id": e["id"], "t": e["t"]} for e in KB]
 

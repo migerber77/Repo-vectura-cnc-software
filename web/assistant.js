@@ -3,7 +3,7 @@
 'use strict';
 const C = window.CNC, $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TABN = { control: 'Steuerung', job: 'Auftrag', draw: 'Fräsen & CAM', cam: 'Fräsen & CAM', console: 'Konsole', shop: 'Werkstatt', settings: 'Einstellungen' };
+const TABN = { control: 'Steuerung', job: 'Auftrag', draw: 'Fräsen & CAM', cam: 'Fräsen & CAM', console: 'Konsole', shop: 'Werkstatt', settings: 'Einstellungen', manual: 'Handbuch' };
 let hist = [], aiOn = false, lastQ = '', inited = false;
 function md(t) {
   const lines = esc(t).split('\n'); let out = '', ul = false;
@@ -14,9 +14,9 @@ function md(t) {
   });
   return out + (ul ? '</ul>' : '');
 }
-function add(cls, html, tab) {
+function add(cls, html, tab, anchor) {
   const box = $('#asMsgs'), d = document.createElement('div'); d.className = 'asm ' + cls; d.innerHTML = html;
-  if (tab && TABN[tab]) { const b = document.createElement('button'); b.className = 'asopen'; b.textContent = 'Reiter «' + TABN[tab] + '» öffnen'; b.onclick = () => C.showTab(tab); d.appendChild(b); }
+  if (tab && TABN[tab]) { const b = document.createElement('button'); b.className = 'asopen'; b.textContent = 'Reiter «' + TABN[tab] + '» öffnen'; b.onclick = () => { C.showTab(tab); if (anchor) setTimeout(() => { const t = document.querySelector('#manualBox [id="' + anchor + '"]'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 400); }; if (anchor) b.textContent = 'Im Handbuch öffnen'; d.appendChild(b); }
   box.appendChild(d); box.scrollTop = box.scrollHeight; return d;
 }
 // Maskottchen: Pupillen folgen dem Zeiger, Mund bewegt sich beim Antworten
@@ -34,9 +34,9 @@ async function ask(q, ai) {
   lastQ = q; add('u', esc(q)); hist.push({ role: 'user', text: q });
   const wait = add('b', '<p class="muted">Ich suche …</p>'); talk(0);
   try {
-    const r = await C.api('POST', 'assistant', { q, ai: !!ai, history: hist.slice(0, -1) });
+    const r = await C.api('POST', 'assistant', { q, ai: !!ai, history: hist.slice(0, -1), lang: (window.CNC_I18N && window.CNC_I18N.lang) || 'de' });
     wait.remove(); talk(Math.min(6000, 1200 + (r.ai ? r.ai.length : (r.answers[0] ? r.answers[0].text.length : 0)) * 15)); aiOn = r.ai_available; $('#asAi').classList.toggle('hidden', !aiOn);
-    r.answers.forEach(a => add('b', '<h4>' + esc(a.t) + '</h4>' + md(a.text), a.tab));
+    r.answers.forEach(a => add('b', '<h4>' + esc(a.t) + '</h4>' + md(a.text), a.tab, a.anchor));
     if (r.ai) { add('b ai', '<div class="aitag">KI-Antwort</div>' + md(r.ai)); hist.push({ role: 'assistant', text: r.ai }); }
     else if (r.answers.length) hist.push({ role: 'assistant', text: r.answers[0].text });
     if (r.note) add('b', '<p class="muted">' + esc(r.note) + '</p>');

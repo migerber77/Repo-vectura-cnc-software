@@ -203,6 +203,10 @@ def build(s, tool_r, laser, warnings, idx):
             paths = [{"pts": [(2 * ax - (px + x), py + y) for px, py in q["pts"]], "closed": q["closed"]} for q in paths]
         else:
             paths = [{"pts": [(px + x, py + y) for px, py in q["pts"]], "closed": q["closed"]} for q in paths]
+        trot = num(s, "rot", 0, -3600, 3600)
+        if trot:   # Drehung um den Ankerpunkt (bei Bogentext: Kreismitte)
+            pvx = (2 * num(s, "mirror_axis", 0) - x) if s.get("mirror") else x
+            paths = [{"pts": rotate(q["pts"], trot, pvx, y), "closed": q["closed"]} for q in paths]
         if op in ("inside", "outside"):
             warnings.append(label + ": Text wird auf der Linie gefräst (aussen/innen gibt es nur für Formen).")
             op = "on"

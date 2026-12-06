@@ -135,6 +135,13 @@ def text_style_tests():
     check("Text: Versalien breiter", u > n + 1)
     _, ws = w(bold=1)
     check("Text: Fett ohne Warnung bei DejaVu", not ws)
+    import shapes
+    def ext(**k):
+        _, out = shapes.build(dict(type="text", text="Hallo", height=10, font="DejaVuSans", x=20, y=20, op="on", **k), 0.5, False, [], 0)
+        xs = [x for q in out for x, _ in q["pts"]]; ys = [y for q in out for _, y in q["pts"]]
+        return max(xs) - min(xs), max(ys) - min(ys)
+    a, b2 = ext(), ext(rot=90)
+    check("Text: Drehung 90° tauscht Breite und Höhe", abs(a[0] - b2[1]) < 0.2 and abs(a[1] - b2[0]) < 0.2)
 
 
 def https_tests():

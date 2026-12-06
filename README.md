@@ -153,7 +153,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.15.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.16.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -388,6 +388,9 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.16.0
+- Text lässt sich drehen: im Reiter «Schrift» (bei markiertem Text) Feld «Drehung °» und Knöpfe 0°/90°/180°/270°, in den Eigenschaften zusätzlich ein Schieberegler für freie Winkel. Gedreht wird um die Textmitte; die Fräsbahn, DXF-Export und 3D-Ansicht folgen der Drehung. Bei neuem Text gilt der eingestellte Winkel.
 
 ## Neu in 4.15.0
 - Nach «Berechnen» wird die Fräsbahn rot gezeigt, und vom grünen Fräserkreuz führt eine orange gestrichelte Anfahrtslinie mit Pfeil zum Start der Fräsbahn (nur wenn mit der Fräse verbunden). Ausschalten: Häkchen «Bahn ab Fräser (rot)» unter der Zeichnung.

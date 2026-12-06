@@ -103,7 +103,17 @@ function textPaths(s) {
   }
   return null;
 }
-function textBox(s) {
+function tXf(s) {   // Textpunkt (lokal) -> Welt: Versatz, Spiegeln, Drehen um den Ankerpunkt
+  const ax = +s.mirror_axis || 0, pvx = s.mirror ? 2 * ax - s.x : s.x, a = (+s.rot || 0) * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+  return (x, y) => { let X0 = x + s.x, Y0 = y + s.y; if (s.mirror) X0 = 2 * ax - X0; if (a) { const dx = X0 - pvx, dy = Y0 - s.y; X0 = pvx + dx * c - dy * sn; Y0 = s.y + dx * sn + dy * c; } return [X0, Y0]; };
+}
+function textRotBox(s, b) {
+  if (!s.rot) return b; const f = tXf({ x: s.x, y: s.y, rot: s.rot }), ax = +s.mirror_axis || 0, pvx = s.mirror ? 2 * ax - s.x : s.x, a = s.rot * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a);
+  const cs = [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].map(([x, y]) => [pvx + (x - pvx) * c - (y - s.y) * sn, s.y + (x - pvx) * sn + (y - s.y) * c]);
+  return [Math.min(...cs.map(q => q[0])), Math.min(...cs.map(q => q[1])), Math.max(...cs.map(q => q[0])), Math.max(...cs.map(q => q[1]))];
+}
+function textBox(s) { return textRotBox(s, textBox0(s)); }
+function textBox0(s) {
   const tp = textPaths(s);
   if (tp && tp.paths.length) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -217,14 +227,14 @@ function drawShape(s, sel, temp) {
     ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.moveTo(x - r - 3, y); ctx.lineTo(x + r + 3, y); ctx.moveTo(x, y - r - 3); ctx.lineTo(x, y + r + 3); ctx.stroke();
   } else if (s.type === 'text') {
     const tp = textPaths(s);
-    ctx.save(); if (s.mirror) { ctx.translate(2 * X(s.mirror_axis), 0); ctx.scale(-1, 1); }
+    ctx.save(); const xf = tXf(s);
     if (tp && tp.paths.length) {
       ctx.beginPath();
-      tp.paths.forEach((pts, i) => { pts.forEach(([x, y], k) => k ? ctx.lineTo(X(x + s.x), Y(y + s.y)) : ctx.moveTo(X(x + s.x), Y(y + s.y))); if (tp.closed[i]) ctx.closePath(); });
+      tp.paths.forEach((pts, i) => { pts.forEach(([x, y], k) => { const w = xf(x, y); k ? ctx.lineTo(X(w[0]), Y(w[1])) : ctx.moveTo(X(w[0]), Y(w[1])); }); if (tp.closed[i]) ctx.closePath(); });
       if (s.op === 'pocket') { ctx.save(); ctx.globalAlpha = 0.55; ctx.fill('evenodd'); ctx.restore(); }
       ctx.stroke();
     }
-    if (s.arc > 0.5) { ctx.beginPath(); ctx.setLineDash([2, 4]); ctx.arc(X(s.x), Y(s.y), s.arc * D.view.s, 0, 7); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1; }
+    if (s.arc > 0.5) { ctx.beginPath(); ctx.setLineDash([2, 4]); ctx.arc(X(s.mirror ? 2 * s.mirror_axis - s.x : s.x), Y(s.y), s.arc * D.view.s, 0, 7); ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1; }
     ctx.restore();
   } else {
     const g = polyOf(s);
@@ -276,7 +286,7 @@ function handlesOf(s) {
     return [['nw', b[0], b[3]], ['n', mx, b[3]], ['ne', b[2], b[3]], ['e', b[2], my], ['se', b[2], b[1]], ['s', mx, b[1]], ['sw', b[0], b[1]], ['w', b[0], my]]
       .map(([id, x, y]) => ({ id, x, y }));
   }
-  if (s.type === 'text' && !s.mirror && !s.arc) { const b = textBox(s); return [{ id: 'tsz', x: b[2], y: b[3] }, { id: 'tsz', x: b[2], y: b[1] }]; }
+  if (s.type === 'text' && !s.mirror && !s.arc && !s.rot) { const b = textBox(s); return [{ id: 'tsz', x: b[2], y: b[3] }, { id: 'tsz', x: b[2], y: b[1] }]; }
   if (s.pts) return s.pts.map((p, i) => ({ id: 'v' + i, x: p[0], y: p[1] }));
   return [];
 }
@@ -1538,6 +1548,12 @@ function renderProps() {
       rg.oninput = () => { const R = +rg.value, d = R - s.arc; s.y = r3(s.arc_dir === 'down' ? s.y + d : s.y - d); s.arc = R; rl.firstChild.textContent = 'Krümmung (Radius ' + R + ' mm, kleiner = stärker gebogen)'; D.path = null; redraw(); fillProps(); };
       rg.onchange = () => { changed(); renderProps(); };
     }
+    const rl2 = document.createElement('label'); rl2.className = 'full'; rl2.textContent = 'Drehung ' + Math.round(s.rot || 0) + '°';
+    const rg2 = document.createElement('input'); rg2.type = 'range'; rg2.min = 0; rg2.max = 359; rg2.step = 1; rg2.value = Math.round(s.rot || 0); rl2.appendChild(rg2); g.appendChild(rl2);
+    rg2.oninput = () => { rl2.firstChild.textContent = 'Drehung ' + rg2.value + '°'; };
+    rg2.onchange = () => txSetRot(+rg2.value);
+    const rb = document.createElement('div'); rb.className = 'full row wrap';
+    [0, 90, 180, 270].forEach(d => { const b = document.createElement('button'); b.type = 'button'; b.textContent = d + '°'; if (Math.round(s.rot || 0) === d) b.classList.add('on'); b.onclick = () => txSetRot(d); rb.appendChild(b); }); g.appendChild(rb);
     const ml = document.createElement('label'); ml.className = 'inl full'; ml.innerHTML = '<input type="checkbox"' + (s.mirror ? ' checked' : '') + '> Spiegelverkehrt (links ⇄ rechts)'; g.appendChild(ml);
     ml.firstChild.onchange = () => {
       pushUndo(); const cx0 = s.arc > 0.5 ? s.x : (() => { const b = textBox(s); return (b[0] + b[2]) / 2; })();
@@ -1698,7 +1714,7 @@ function txSync(s) {
   const set = (id, v, chk) => { const e = $(id); if (e) { if (chk) e.checked = !!v; else if (e.value !== String(v)) e.value = v; } };
   set('#dTxText', s.text || ''); if ($('#dTxFont') && [...$('#dTxFont').options].some(o => o.value === (s.font || 'DejaVuSans'))) set('#dTxFont', s.font || 'DejaVuSans');
   set('#dTxH', s.height); set('#dTxAlign', s.align || 'left'); set('#dTxOp', s.op || 'on'); set('#dTxSp', s.letter_spacing || 0); set('#dTxLs', s.line_spacing_factor || 1.2); set('#dTxArc', s.arc || 0);
-  set('#dTxB', s.bold, 1); set('#dTxI', s.italic, 1); set('#dTxU', s.upper, 1);
+  set('#dTxRot', s.rot || 0); set('#dTxB', s.bold, 1); set('#dTxI', s.italic, 1); set('#dTxU', s.upper, 1);
   if (txLast !== D.sel) { txLast = D.sel; if (typeof showPalette === 'function') showPalette('text'); }
 }
 function txApply(k, v) {
@@ -1707,6 +1723,16 @@ function txApply(k, v) {
   if (v === '' || v == null) delete s[k]; else s[k] = v;
   D.path = null; changed();
 }
+function txSetRot(deg) {   // Text um seine Mitte drehen
+  const s = D.shapes[D.sel]; if (!s || s.type !== 'text') return;
+  deg = ((Math.round(deg * 10) / 10) % 360 + 360) % 360;
+  const b0 = textBox(s), c0 = [(b0[0] + b0[2]) / 2, (b0[1] + b0[3]) / 2];
+  pushUndo(); if (deg) s.rot = deg; else delete s.rot;
+  const b1 = textBox(s); moveShape(s, c0[0] - (b1[0] + b1[2]) / 2, c0[1] - (b1[1] + b1[3]) / 2);
+  D.path = null; changed(); renderProps();
+}
+$('#dTxRot').addEventListener('change', () => txSetRot(+$('#dTxRot').value || 0));
+$$('#dTxRotBtns [data-rot]').forEach(b => b.onclick = () => { const s = D.shapes[D.sel]; if (s && s.type === 'text') txSetRot(+b.dataset.rot); else C.toast('Zuerst einen Text anklicken', true); });
 [['#dTxText', 'text', e => e.value], ['#dTxFont', 'font', e => e.value], ['#dTxH', 'height', e => Math.max(0.5, +e.value || 0.5)], ['#dTxAlign', 'align', e => e.value], ['#dTxOp', 'op', e => e.value],
  ['#dTxSp', 'letter_spacing', e => +e.value || 0], ['#dTxLs', 'line_spacing_factor', e => Math.max(0.5, +e.value || 1.2)], ['#dTxB', 'bold', e => e.checked || ''], ['#dTxI', 'italic', e => e.checked || ''], ['#dTxU', 'upper', e => e.checked || '']]
   .forEach(([id, k, f]) => { const e = $(id); if (e) e.addEventListener(e.tagName === 'TEXTAREA' || e.type === 'number' ? 'input' : 'change', () => txApply(k, f(e))); });
@@ -1723,6 +1749,7 @@ $('#dTxAdd').onclick = () => {
   const m = mach(), s = { type: 'text', x: 0, y: 0, text, height: Math.max(0.5, +$('#dTxH').value || 10), font: $('#dTxFont').value || 'DejaVuSans', align: $('#dTxAlign').value,
     letter_spacing: +$('#dTxSp').value || 0, line_spacing_factor: Math.max(0.5, +$('#dTxLs').value || 1.2), bold: $('#dTxB').checked, italic: $('#dTxI').checked, upper: $('#dTxU').checked, op: $('#dTxOp').value };
   const arc = +$('#dTxArc').value || 0; if (arc > 0.5) { s.arc = arc; s.arc_dir = 'up'; }
+  { const rt = ((+$('#dTxRot').value || 0) % 360 + 360) % 360; if (rt) s.rot = rt; }
   ['bold', 'italic', 'upper'].forEach(k => { if (!s[k]) delete s[k]; });
   const b = textBox(s); s.x = r3(arc > 0.5 ? m.x / 2 : m.x / 2 - (b[0] + b[2]) / 2); s.y = r3(arc > 0.5 ? m.y / 2 : m.y / 2 - (b[1] + b[3]) / 2);
   D.area = false; addShape(s); D.shapes[D.sel].op = $('#dTxOp').value; changed();
@@ -2102,7 +2129,7 @@ function dxfText() {
     if (s.type === 'drill') circle(s.x, s.y, (getSettings().tool_dia || 1) / 2, L);
     else if (s.type === 'text') {
       const tp = textPaths(s); if (!tp) return;
-      tp.paths.forEach((pts, i) => poly(pts.map(([x, y]) => [x + s.x, y + s.y]), tp.closed[i], L));
+      { const xf = tXf(s); tp.paths.forEach((pts, i) => poly(pts.map(([x, y]) => xf(x, y)), tp.closed[i], L)); }
     }
     else if (s.type === 'ellipse' && Math.abs(s.rx - s.ry) < 1e-6) circle(s.cx, s.cy, s.rx, L);
     else { const g = polyOf(s); if (g) poly(g.pts, g.closed, L); }
@@ -2389,7 +2416,7 @@ function draw3d() {
     if (sh.type === 'drill') { const q = P2(sh.x, sh.y, 0); g.arc(q[0], q[1], Math.max(2, sc * (getSettings().tool_dia || 1) / 2), 0, 7); }
     else if (sh.type === 'text') {
       const tp = textPaths(sh); if (!tp) return;
-      g.beginPath(); tp.paths.forEach((pts, i) => { pts.forEach(([x, y], k) => { const q = P2(x + sh.x, y + sh.y, 0); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (tp.closed[i]) g.closePath(); });
+      const xf = tXf(sh); g.beginPath(); tp.paths.forEach((pts, i) => { pts.forEach(([x, y], k) => { const w = xf(x, y), q = P2(w[0], w[1], 0); k ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (tp.closed[i]) g.closePath(); });
       g.stroke(); return;
     }
     else { const gm = polyOf(sh); gm.pts.forEach((pt, i) => { const q = P2(pt[0], pt[1], 0); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); if (gm.closed) g.closePath(); }

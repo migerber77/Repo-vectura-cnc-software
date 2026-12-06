@@ -276,6 +276,7 @@ function handlesOf(s) {
     return [['nw', b[0], b[3]], ['n', mx, b[3]], ['ne', b[2], b[3]], ['e', b[2], my], ['se', b[2], b[1]], ['s', mx, b[1]], ['sw', b[0], b[1]], ['w', b[0], my]]
       .map(([id, x, y]) => ({ id, x, y }));
   }
+  if (s.type === 'text' && !s.mirror && !s.arc) { const b = textBox(s); return [{ id: 'tsz', x: b[2], y: b[3] }, { id: 'tsz', x: b[2], y: b[1] }]; }
   if (s.pts) return s.pts.map((p, i) => ({ id: 'v' + i, x: p[0], y: p[1] }));
   return [];
 }
@@ -1785,6 +1786,13 @@ cv.addEventListener('pointermove', ev => {
   }
   if (dr.mode === 'handle') {
     const s = D.shapes[D.sel], p = snapPt(raw, D.sel), o = dr.orig;
+    if (dr.id === 'tsz') {
+      const b = textBox(o), w0 = Math.max(0.01, b[2] - b[0]), h0 = Math.max(0.01, b[3] - b[1]);
+      const ax = o.align === 'center' ? (b[0] + b[2]) / 2 : o.align === 'right' ? b[2] : b[0], dx = o.align === 'right' ? ax - b[0] : b[2] - ax;
+      const k = Math.max(0.05, Math.max(o.align === 'right' ? (ax - p[0]) / Math.max(0.01, dx) : (p[0] - ax) / Math.max(0.01, dx), Math.abs(p[1] - b[1]) / h0 * 0));
+      s.height = Math.max(0.5, r3(o.height * k)); if (o.letter_spacing) s.letter_spacing = r3(o.letter_spacing * k);
+      D.path = null; redraw(); fillProps(); return;
+    }
     if (dr.id[0] === 'v') s.pts[+dr.id.slice(1)] = [r3(p[0]), r3(p[1])];
     else {
       const b = bbox(o); let [x0, y0, x1, y1] = b; const id = dr.id;

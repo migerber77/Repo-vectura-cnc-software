@@ -87,7 +87,7 @@
     try {
       const r = await fetch('manual/' + l + '.html', { cache: 'no-cache' });
       if (!r.ok) throw 0;
-      const h = await r.text();
+      const h = (await r.text()).split('{L}').join(l);
       if (l !== cur) return;
       box.innerHTML = h;
       box.querySelectorAll('a[href^="#"]').forEach(a => a.addEventListener('click', ev => {

@@ -16,6 +16,8 @@
 <li>El idioma se elige arriba a la derecha. El manual aparece siempre en el idioma elegido.</li>
 </ol>
 <div class="tip">El software funciona en cualquier Linux con Python 3. Solo se ha probado con un controlador GRBL simulado y en el navegador, no en cada fresadora real.</div>
+<figure><a href="manual/img/{L}/f01.png" target="_blank"><img src="manual/img/{L}/f01.png" loading="lazy" alt="Barra superior"></a><figcaption><b>Fig. 1 – Barra superior</b><ol class="leg"><li>Abrir el menú</li><li>Conexión con la fresadora (verde = conectada)</li><li>Estado de la máquina (Idle, Run, Hold, Alarm)</li><li>Elegir idioma</li><li>Usuario y cerrar sesión</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f01b.png" target="_blank"><img src="manual/img/{L}/f01b.png" loading="lazy" alt="Menú (navegación)"></a><figcaption><b>Fig. 2 – Menú (navegación)</b><ol class="leg"><li>Control</li><li>Trabajo</li><li>Fresado y CAM (dibujo)</li><li>Consola (G-code manual)</li><li>Taller (herramientas, mantenimiento)</li><li>Ajustes</li><li>Usuarios (solo admin)</li><li>Manual</li><li>Cuenta</li></ol></figcaption></figure>
 
 <h2 id="m2">2. Pestaña Control</h2>
 <ul>
@@ -26,6 +28,9 @@
 <li><b>Desplazar:</b> anillo de flechas para X/Y, flechas Z, paso o «Continuo» (se mueve mientras se mantiene pulsado). El control deslizante ajusta la velocidad.</li>
 <li><b>Cámara:</b> imagen en vivo de una webcam USB, retícula y guardar foto.</li>
 </ul>
+<figure><a href="manual/img/{L}/f02.png" target="_blank"><img src="manual/img/{L}/f02.png" loading="lazy" alt="Posición y desplazamientos"></a><figcaption><b>Fig. 3 – Posición y desplazamientos</b><ol class="leg"><li>Indicador de posición (grande = pieza, pequeño = máquina)</li><li>Ir al cero</li><li>Ir a la altura segura</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f03.png" target="_blank"><img src="manual/img/{L}/f03.png" loading="lazy" alt="Husillo y overrides"></a><figcaption><b>Fig. 4 – Husillo y overrides</b><ol class="leg"><li>Husillo encendido (M3)</li><li>Husillo apagado (M5)</li><li>Ajustar las revoluciones</li><li>Override de avance en %</li><li>Override de revoluciones en %</li><li>Override de rápido</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f04.png" target="_blank"><img src="manual/img/{L}/f04.png" loading="lazy" alt="Mover la fresa"></a><figcaption><b>Fig. 5 – Mover la fresa</b><ol class="leg"><li>Elegir el paso</li><li>Anillo de flechas para X e Y</li><li>Flechas para Z</li></ol></figcaption></figure>
 
 <h2 id="m3">3. Punto cero y sonda Z</h2>
 <ol>
@@ -35,6 +40,8 @@
 <li><b>Mapa de alturas (autonivelación):</b> elija área y separación, «Medir». El trabajo sigue después la superficie medida, útil para circuitos impresos y grabados.</li>
 </ol>
 <div class="warn">Tras cada cambio de herramienta hay que volver a fijar Z.</div>
+<figure><a href="manual/img/{L}/f05.png" target="_blank"><img src="manual/img/{L}/f05.png" loading="lazy" alt="Sonda Z y Z manual"></a><figcaption><b>Fig. 6 – Sonda Z y Z manual</b><ol class="leg"><li>Grosor de la placa de la sonda</li><li>Palpar Z y fijar Z = 0</li><li>Introducir el grosor del papel (Z manual)</li><li>«Punta apoyada» fija Z = 0</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f06.png" target="_blank"><img src="manual/img/{L}/f06.png" loading="lazy" alt="Mapa de alturas (autonivelado)"></a><figcaption><b>Fig. 7 – Mapa de alturas (autonivelado)</b><ol class="leg"><li>Punto inicial y zona</li><li>Separación de los puntos</li><li>Iniciar la medición</li><li>Resultado de la medición</li></ol></figcaption></figure>
 
 <h2 id="m4">4. Pestaña Fresado y CAM</h2>
 <p>Aquí dibuja directamente sobre la mesa de fresado (la superficie corresponde al perfil de máquina, todas las medidas en mm). La pestaña tiene dos partes:</p>
@@ -43,6 +50,10 @@
 <li><b>Importar archivo / imagen (CAM):</b> convertir texto, SVG/DXF/PDF, imagen o planeado directamente en G-code.</li>
 </ul>
 <p>Los objetos fuera de la mesa aparecen en rojo discontinuo. «Centrar en la mesa» lleva el dibujo al centro. La mesa de fresado se puede calibrar con cuatro esquinas.</p>
+<figure><a href="manual/img/{L}/f10.png" target="_blank"><img src="manual/img/{L}/f10.png" loading="lazy" alt="Área de dibujo y barra de herramientas"></a><figcaption><b>Fig. 8 – Área de dibujo y barra de herramientas</b><ol class="leg"><li>Herramientas (selección, mano, rectángulo, círculo, línea …)</li><li>Deshacer</li><li>Selección múltiple</li><li>Mostrar todo</li><li>Centrar en la mesa</li><li>Área de dibujo (mesa de fresado)</li><li>Número de objetos y pista</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f19.png" target="_blank"><img src="manual/img/{L}/f19.png" loading="lazy" alt="Mesa de fresado con dibujo (plantilla de placa)"></a><figcaption><b>Fig. 9 – Mesa de fresado con dibujo (plantilla de placa)</b><ol class="leg"><li>Área de dibujo</li><li>Mesa de fresado con ranuras</li><li>Número de objetos</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f28.png" target="_blank"><img src="manual/img/{L}/f28.png" loading="lazy" alt="CAM: importar archivo o imagen"></a><figcaption><b>Fig. 10 – CAM: importar archivo o imagen</b><ol class="leg"><li>Tipo de origen (texto, SVG, DXF, imagen, planeado)</li><li>Forma y operación</li><li>Cargar</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f29.png" target="_blank"><img src="manual/img/{L}/f29.png" loading="lazy" alt="Calcular el grabado en V"></a><figcaption><b>Fig. 11 – Calcular el grabado en V</b><ol class="leg"><li>Ángulo de la fresa en V</li><li>Calcular la profundidad de grabado</li><li>Generar el G-code</li></ol></figcaption></figure>
 
 <h2 id="m5">5. Formas, texto y motivos</h2>
 <ul>
@@ -55,6 +66,13 @@
 <li><b>Imagen y QR:</b> código QR como vaciados, convertir imagen o logotipo en contornos. Pruebe siempre los códigos QR con el móvil.</li>
 <li><b>Voltear:</b> fresar la cara trasera con agujeros de centrado y dibujo reflejado.</li>
 </ul>
+<figure><a href="manual/img/{L}/f09.png" target="_blank"><img src="manual/img/{L}/f09.png" loading="lazy" alt="Paleta «Formas»"></a><figcaption><b>Fig. 12 – Paleta «Formas»</b><ol class="leg"><li>Pestañas de las paletas</li><li>Elegir formas</li><li>Ancho y alto en mm</li><li>Operación (contorno, bolsillo, grabado …)</li><li>Insertar la forma</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f11.png" target="_blank"><img src="manual/img/{L}/f11.png" loading="lazy" alt="Paleta «Texto»"></a><figcaption><b>Fig. 13 – Paleta «Texto»</b><ol class="leg"><li>Escribir el texto</li><li>Fuente</li><li>Altura del texto en mm</li><li>Operación (grabar o vaciar)</li><li>Texto en arco (grados)</li><li>Insertar el texto</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f12.png" target="_blank"><img src="manual/img/{L}/f12.png" loading="lazy" alt="Paleta «Sólidos 3D»"></a><figcaption><b>Fig. 14 – Paleta «Sólidos 3D»</b><ol class="leg"><li>Elegir el sólido</li><li>Ancho</li><li>Largo y profundidad</li><li>Insertar la forma 3D</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f13.png" target="_blank"><img src="manual/img/{L}/f13.png" loading="lazy" alt="Paleta «Piezas normalizadas»"></a><figcaption><b>Fig. 15 – Paleta «Piezas normalizadas»</b><ol class="leg"><li>Tipo (agujero pasante, avellanado, círculo de agujeros …)</li><li>Tamaño (p. ej. M6)</li><li>Diámetro o medida</li><li>Insertar la pieza</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f14.png" target="_blank"><img src="manual/img/{L}/f14.png" loading="lazy" alt="Paleta «Motivos»"></a><figcaption><b>Fig. 16 – Paleta «Motivos»</b><ol class="leg"><li>Galería de motivos</li><li>Ancho en mm</li><li>Operación</li><li>Insertar el motivo</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f15.png" target="_blank"><img src="manual/img/{L}/f15.png" loading="lazy" alt="Paleta «Piezas listas»"></a><figcaption><b>Fig. 17 – Paleta «Piezas listas»</b><ol class="leg"><li>Tipo (engranaje, unión de dedos, ranura en T …)</li><li>Valores numéricos</li><li>Insertar la pieza</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f17.png" target="_blank"><img src="manual/img/{L}/f17.png" loading="lazy" alt="Paleta «Imagen y QR»"></a><figcaption><b>Fig. 18 – Paleta «Imagen y QR»</b><ol class="leg"><li>Texto o dirección web para el código QR</li><li>Insertar el código QR</li><li>Elegir el archivo de imagen</li><li>Umbral (claro/oscuro)</li><li>Convertir la imagen en contornos</li></ol></figcaption></figure>
 
 <h2 id="m6">6. Editar: grupos, alinear, operaciones booleanas</h2>
 <ul>
@@ -66,6 +84,10 @@
 <li><b>Zona de fresado (pieza en bruto):</b> define dónde está el material. «Cortar en el borde» no fresa nada fuera.</li>
 <li><b>Sujeciones:</b> introduzca tornillos y sujeciones. La fresa no entra en ellos, las colisiones se muestran en rojo y el inicio queda bloqueado.</li>
 </ul>
+<figure><a href="manual/img/{L}/f16.png" target="_blank"><img src="manual/img/{L}/f16.png" loading="lazy" alt="Paleta «Editar»"></a><figcaption><b>Fig. 19 – Paleta «Editar»</b><ol class="leg"><li>Objeto de referencia</li><li>Disponer en fila o cuadrícula</li><li>Matriz polar (círculo)</li><li>Reflejar</li><li>Operaciones booleanas (unión, resta, intersección)</li><li>Desplazar el contorno</li><li>Redondear esquinas</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f18.png" target="_blank"><img src="manual/img/{L}/f18.png" loading="lazy" alt="Paleta «Dar la vuelta»"></a><figcaption><b>Fig. 20 – Paleta «Dar la vuelta»</b><ol class="leg"><li>Eje de giro</li><li>Colocar los agujeros de referencia</li><li>Reflejar el dibujo</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f20.png" target="_blank"><img src="manual/img/{L}/f20.png" loading="lazy" alt="Capas"></a><figcaption><b>Fig. 21 – Capas</b><ol class="leg"><li>Por objeto: ojo = mostrar/ocultar, candado = bloquear, flechas = orden, × = borrar</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f21.png" target="_blank"><img src="manual/img/{L}/f21.png" loading="lazy" alt="Propiedades"></a><figcaption><b>Fig. 22 – Propiedades</b><ol class="leg"><li>Medidas exactas (X, Y, ancho, alto, radio, giro) del objeto seleccionado</li></ol></figcaption></figure>
 
 <h2 id="m7">7. Herramienta, profundidad y ajustes</h2>
 <ul>
@@ -76,6 +98,11 @@
 <li><b>Varias herramientas:</b> se puede elegir una herramienta por forma. El G-code hace una pausa para el cambio; después vuelva a fijar Z.</li>
 <li><b>Grabador en V:</b> la anchura de línea depende de la profundidad; la pequeña calculadora halla la profundidad adecuada.</li>
 </ul>
+<figure><a href="manual/img/{L}/f24.png" target="_blank"><img src="manual/img/{L}/f24.png" loading="lazy" alt="Ajustes de fresado"></a><figcaption><b>Fig. 23 – Ajustes de fresado</b><ol class="leg"><li>Herramienta de la biblioteca</li><li>Diámetro de la fresa</li><li>Profundidad total</li><li>Profundidad por pasada</li><li>Avance</li><li>Altura segura</li><li>Puentes</li><li>Pausa antes del primer corte</li><li>Calcular</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f22.png" target="_blank"><img src="manual/img/{L}/f22.png" loading="lazy" alt="Zona de fresado (material en bruto)"></a><figcaption><b>Fig. 24 – Zona de fresado (material en bruto)</b><ol class="leg"><li>Forma del material</li><li>Desde la forma elegida o centro de la mesa</li><li>Recortar el borde</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f23.png" target="_blank"><img src="manual/img/{L}/f23.png" loading="lazy" alt="Sujeciones en la mesa"></a><figcaption><b>Fig. 25 – Sujeciones en la mesa</b><ol class="leg"><li>Añadir tornillo</li><li>Añadir garra</li><li>Guardar</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f26.png" target="_blank"><img src="manual/img/{L}/f26.png" loading="lazy" alt="Calibrar la mesa"></a><figcaption><b>Fig. 26 – Calibrar la mesa</b><ol class="leg"><li>Valor abajo a la izquierda</li><li>Valor arriba a la derecha</li><li>Aplicar</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f27.png" target="_blank"><img src="manual/img/{L}/f27.png" loading="lazy" alt="Fresa sobre el dibujo"></a><figcaption><b>Fig. 27 – Fresa sobre el dibujo</b><ol class="leg"><li>Elegir un punto del dibujo</li><li>Llevar la fresa allí</li><li>Fijar el cero aquí</li></ol></figcaption></figure>
 
 <h2 id="m8">8. Calcular y fresar</h2>
 <ol>
@@ -84,6 +111,7 @@
 <li><b>Cargar como trabajo</b> envía el G-code a la pestaña Trabajo.</li>
 <li>Alternativa: <b>Fresa en el dibujo</b>: elegir un punto, llevar allí la fresa, «Cero aquí».</li>
 </ol>
+<figure><a href="manual/img/{L}/f25.png" target="_blank"><img src="manual/img/{L}/f25.png" loading="lazy" alt="Trayectoria calculada"></a><figcaption><b>Fig. 28 – Trayectoria calculada</b><ol class="leg"><li>Área de dibujo con la trayectoria</li><li>Mostrar/ocultar la trayectoria</li><li>Vista 3D</li><li>Reproducir la simulación</li></ol></figcaption></figure>
 
 <h2 id="m9">9. Pestaña Trabajo</h2>
 <ul>
@@ -92,6 +120,8 @@
 <li><b>Iniciar, Pausa, Reanudar, Parar.</b> Antes del inicio aparece una consulta de seguridad con lista de comprobación.</li>
 <li><b>Reanudar desde la línea:</b> seguir fresando desde un punto tras cancelación, corte de corriente o rotura de fresa. El punto cero y la pieza no deben haber cambiado.</li>
 </ul>
+<figure><a href="manual/img/{L}/f07.png" target="_blank"><img src="manual/img/{L}/f07.png" loading="lazy" alt="Pestaña Trabajo"></a><figcaption><b>Fig. 29 – Pestaña Trabajo</b><ol class="leg"><li>Nombre del archivo cargado</li><li>Barra de progreso</li><li>Inicio</li><li>Recorrer el marco (prueba sin fresar)</li><li>Reanudar desde la línea</li><li>Vista previa de la trayectoria</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f08.png" target="_blank"><img src="manual/img/{L}/f08.png" loading="lazy" alt="Archivos"></a><figcaption><b>Fig. 30 – Archivos</b><ol class="leg"><li>Subir G-code</li><li>Lista de archivos guardados</li></ol></figcaption></figure>
 
 <h2 id="m10">10. Taller: herramientas y mantenimiento</h2>
 <ul>
@@ -100,6 +130,10 @@
 <li><b>Mantenimiento y estadísticas</b> con tareas pendientes, <b>Últimos trabajos</b>.</li>
 <li><b>Asistente de ayuda</b> abajo: preguntas sobre material y herramientas (su base de conocimiento está en alemán).</li>
 </ul>
+<figure><a href="manual/img/{L}/f30.png" target="_blank"><img src="manual/img/{L}/f30.png" loading="lazy" alt="Lista de herramientas"></a><figcaption><b>Fig. 31 – Lista de herramientas</b><ol class="leg"><li>Todas las herramientas con tipo, diámetro y vida útil</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f31.png" target="_blank"><img src="manual/img/{L}/f31.png" loading="lazy" alt="Editar una herramienta"></a><figcaption><b>Fig. 32 – Editar una herramienta</b><ol class="leg"><li>Tipo</li><li>Diámetro</li><li>Avance</li><li>Guardar</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f32.png" target="_blank"><img src="manual/img/{L}/f32.png" loading="lazy" alt="Catálogo de herramientas"></a><figcaption><b>Fig. 33 – Catálogo de herramientas</b><ol class="leg"><li>Filtro</li><li>Catálogo (añadir al almacén)</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f33.png" target="_blank"><img src="manual/img/{L}/f33.png" loading="lazy" alt="Mantenimiento y estadísticas"></a><figcaption><b>Fig. 34 – Mantenimiento y estadísticas</b><ol class="leg"><li>Horas de servicio y estadísticas</li><li>Lista de mantenimiento</li><li>Añadir mantenimiento</li></ol></figcaption></figure>
 
 <h2 id="m11">11. Ajustes y perfil de máquina</h2>
 <ul>
@@ -108,12 +142,19 @@
 <li><b>Avisos:</b> push, webhook o correo al terminar un trabajo, alarma, paro de emergencia, mantenimiento.</li>
 <li><b>Cámara, HTTPS, actualización del software</b> (con copia de seguridad para revertir) y <b>ajustes GRBL ($$)</b> para admins.</li>
 </ul>
+<figure><a href="manual/img/{L}/f34.png" target="_blank"><img src="manual/img/{L}/f34.png" loading="lazy" alt="Conexión"></a><figcaption><b>Fig. 35 – Conexión</b><ol class="leg"><li>Puerto serie</li><li>Protocolo</li><li>Velocidad en baudios</li><li>Conectar</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f35.png" target="_blank"><img src="manual/img/{L}/f35.png" loading="lazy" alt="Perfil de la máquina"></a><figcaption><b>Fig. 36 – Perfil de la máquina</b><ol class="leg"><li>Nombre</li><li>Área de trabajo (X, Y, Z)</li><li>Velocidad rápida</li><li>Origen</li><li>Guardar</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f36.png" target="_blank"><img src="manual/img/{L}/f36.png" loading="lazy" alt="Galería de máquinas"></a><figcaption><b>Fig. 37 – Galería de máquinas</b><ol class="leg"><li>Al tocar una máquina se adoptan sus valores</li><li>Información de la máquina elegida (valores orientativos)</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f37.png" target="_blank"><img src="manual/img/{L}/f37.png" loading="lazy" alt="Notificaciones"></a><figcaption><b>Fig. 38 – Notificaciones</b><ol class="leg"><li>Notificaciones activadas</li><li>Servicio ntfy</li><li>Dirección del servidor</li><li>Enviar prueba</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f38.png" target="_blank"><img src="manual/img/{L}/f38.png" loading="lazy" alt="HTTPS"></a><figcaption><b>Fig. 39 – HTTPS</b><ol class="leg"><li>HTTPS activado</li><li>Introducir el dominio</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f39.png" target="_blank"><img src="manual/img/{L}/f39.png" loading="lazy" alt="Actualización y copias de seguridad"></a><figcaption><b>Fig. 40 – Actualización y copias de seguridad</b><ol class="leg"><li>Buscar actualización</li><li>Subir el archivo de actualización</li><li>Gestionar las copias de seguridad</li></ol></figcaption></figure>
 
 <h2 id="m12">12. Usuarios y roles</h2>
 <table><tr><th>Rol</th><th>Puede</th></tr>
 <tr><td>Observador</td><td>solo mirar</td></tr>
 <tr><td>Operador</td><td>fresar, desplazar, CAM, archivos</td></tr>
 <tr><td>Admin</td><td>además usuarios, ajustes, parámetros GRBL</td></tr></table>
+<figure><a href="manual/img/{L}/f40.png" target="_blank"><img src="manual/img/{L}/f40.png" loading="lazy" alt="Usuarios y roles"></a><figcaption><b>Fig. 41 – Usuarios y roles</b><ol class="leg"><li>Crear usuarios, elegir el rol (admin, operador, observador), restablecer la contraseña</li></ol></figcaption></figure>
 
 <h2 id="m13">13. Uso táctil y teclado</h2>
 <ul>

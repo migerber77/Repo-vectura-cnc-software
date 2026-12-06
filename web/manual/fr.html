@@ -16,6 +16,8 @@
 <li>Choisissez la langue en haut à droite. Le manuel s'affiche toujours dans la langue choisie.</li>
 </ol>
 <div class="tip">Le logiciel fonctionne sur tout Linux avec Python 3. Il n'a été testé qu'avec un contrôleur GRBL simulé et dans le navigateur, pas sur chaque fraiseuse réelle.</div>
+<figure><a href="manual/img/{L}/f01.png" target="_blank"><img src="manual/img/{L}/f01.png" loading="lazy" alt="Barre d'en-tête"></a><figcaption><b>Fig. 1 – Barre d'en-tête</b><ol class="leg"><li>Ouvrir le menu</li><li>Connexion à la fraiseuse (vert = connecté)</li><li>État de la machine (Idle, Run, Hold, Alarm)</li><li>Choisir la langue</li><li>Utilisateur et déconnexion</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f01b.png" target="_blank"><img src="manual/img/{L}/f01b.png" loading="lazy" alt="Menu (navigation)"></a><figcaption><b>Fig. 2 – Menu (navigation)</b><ol class="leg"><li>Commande</li><li>Travail</li><li>Fraisage & FAO (dessin)</li><li>Console (G-code manuel)</li><li>Atelier (outils, maintenance)</li><li>Réglages</li><li>Utilisateurs (admin seulement)</li><li>Manuel</li><li>Compte</li></ol></figcaption></figure>
 
 <h2 id="m2">2. Onglet Commande</h2>
 <ul>
@@ -26,6 +28,9 @@
 <li><b>Déplacement :</b> anneau de flèches pour X/Y, flèches Z, pas ou « Continu » (se déplace tant qu'on appuie). Le curseur règle la vitesse.</li>
 <li><b>Caméra :</b> image en direct d'une webcam USB, réticule et enregistrement de photo.</li>
 </ul>
+<figure><a href="manual/img/{L}/f02.png" target="_blank"><img src="manual/img/{L}/f02.png" loading="lazy" alt="Position et déplacements"></a><figcaption><b>Fig. 3 – Position et déplacements</b><ol class="leg"><li>Affichage de la position (grand = pièce, petit = machine)</li><li>Aller au zéro</li><li>Aller à la hauteur de sécurité</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f03.png" target="_blank"><img src="manual/img/{L}/f03.png" loading="lazy" alt="Broche et correcteurs"></a><figcaption><b>Fig. 4 – Broche et correcteurs</b><ol class="leg"><li>Broche en marche (M3)</li><li>Broche à l'arrêt (M5)</li><li>Régler la vitesse</li><li>Correcteur d'avance en %</li><li>Correcteur de vitesse en %</li><li>Correcteur de rapide</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f04.png" target="_blank"><img src="manual/img/{L}/f04.png" loading="lazy" alt="Déplacer la fraise"></a><figcaption><b>Fig. 5 – Déplacer la fraise</b><ol class="leg"><li>Choisir le pas</li><li>Anneau de flèches X et Y</li><li>Flèches Z</li></ol></figcaption></figure>
 
 <h2 id="m3">3. Point zéro et palpeur Z</h2>
 <ol>
@@ -35,6 +40,8 @@
 <li><b>Carte de hauteur (auto-nivellement) :</b> choisissez la zone et l'écart, « Mesurer ». La tâche suit ensuite la surface mesurée, utile pour les circuits imprimés et la gravure.</li>
 </ol>
 <div class="warn">Après chaque changement d'outil, Z doit être redéfini.</div>
+<figure><a href="manual/img/{L}/f05.png" target="_blank"><img src="manual/img/{L}/f05.png" loading="lazy" alt="Palpeur Z et Z manuel"></a><figcaption><b>Fig. 6 – Palpeur Z et Z manuel</b><ol class="leg"><li>Épaisseur de la plaque du palpeur</li><li>Palper Z et fixer Z = 0</li><li>Saisir l'épaisseur du papier (Z manuel)</li><li>« Pointe posée » fixe Z = 0</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f06.png" target="_blank"><img src="manual/img/{L}/f06.png" loading="lazy" alt="Carte de hauteur (auto-nivellement)"></a><figcaption><b>Fig. 7 – Carte de hauteur (auto-nivellement)</b><ol class="leg"><li>Point de départ et zone</li><li>Espacement des points</li><li>Lancer la mesure</li><li>Résultat de la mesure</li></ol></figcaption></figure>
 
 <h2 id="m4">4. Onglet Fraisage et FAO</h2>
 <p>Ici vous dessinez directement sur la table de fraisage (la surface correspond au profil de machine, toutes les cotes en mm). L'onglet comporte deux parties :</p>
@@ -43,6 +50,10 @@
 <li><b>Importer fichier / image (FAO) :</b> convertir texte, SVG/DXF/PDF, image ou surfaçage directement en G-code.</li>
 </ul>
 <p>Les objets en dehors de la table sont en rouge pointillé. « Centrer sur la table » place le dessin au milieu. La table de fraisage peut être calibrée avec quatre coins.</p>
+<figure><a href="manual/img/{L}/f10.png" target="_blank"><img src="manual/img/{L}/f10.png" loading="lazy" alt="Zone de dessin et barre d'outils"></a><figcaption><b>Fig. 8 – Zone de dessin et barre d'outils</b><ol class="leg"><li>Outils (sélection, main, rectangle, cercle, ligne …)</li><li>Annuler</li><li>Sélection multiple</li><li>Tout afficher</li><li>Centrer sur la table</li><li>Zone de dessin (table de fraisage)</li><li>Nombre d'objets et astuce</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f19.png" target="_blank"><img src="manual/img/{L}/f19.png" loading="lazy" alt="Table de fraisage avec dessin (modèle plaque nominative)"></a><figcaption><b>Fig. 9 – Table de fraisage avec dessin (modèle plaque nominative)</b><ol class="leg"><li>Zone de dessin</li><li>Table de fraisage avec rainures</li><li>Nombre d'objets</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f28.png" target="_blank"><img src="manual/img/{L}/f28.png" loading="lazy" alt="FAO : importer un fichier ou une image"></a><figcaption><b>Fig. 10 – FAO : importer un fichier ou une image</b><ol class="leg"><li>Type de source (texte, SVG, DXF, image, surfaçage)</li><li>Forme et opération</li><li>Charger</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f29.png" target="_blank"><img src="manual/img/{L}/f29.png" loading="lazy" alt="Calculer la gravure en V"></a><figcaption><b>Fig. 11 – Calculer la gravure en V</b><ol class="leg"><li>Angle de la fraise en V</li><li>Calculer la profondeur de gravure</li><li>Générer le G-code</li></ol></figcaption></figure>
 
 <h2 id="m5">5. Formes, texte et motifs</h2>
 <ul>
@@ -55,6 +66,13 @@
 <li><b>Image et QR :</b> code QR en poches, conversion d'une image ou d'un logo en contours. Testez toujours les codes QR avec un téléphone.</li>
 <li><b>Retourner :</b> fraiser la face arrière avec trous de repérage et dessin reflété.</li>
 </ul>
+<figure><a href="manual/img/{L}/f09.png" target="_blank"><img src="manual/img/{L}/f09.png" loading="lazy" alt="Palette « Formes »"></a><figcaption><b>Fig. 12 – Palette « Formes »</b><ol class="leg"><li>Onglets des palettes</li><li>Choisir les formes</li><li>Largeur et hauteur en mm</li><li>Opération (contour, poche, gravure …)</li><li>Insérer la forme</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f11.png" target="_blank"><img src="manual/img/{L}/f11.png" loading="lazy" alt="Palette « Texte »"></a><figcaption><b>Fig. 13 – Palette « Texte »</b><ol class="leg"><li>Saisir le texte</li><li>Police</li><li>Hauteur du texte en mm</li><li>Opération (graver ou évider)</li><li>Texte sur arc (degrés)</li><li>Insérer le texte</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f12.png" target="_blank"><img src="manual/img/{L}/f12.png" loading="lazy" alt="Palette « Solides 3D »"></a><figcaption><b>Fig. 14 – Palette « Solides 3D »</b><ol class="leg"><li>Choisir le solide</li><li>Largeur</li><li>Longueur et profondeur</li><li>Insérer la forme 3D</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f13.png" target="_blank"><img src="manual/img/{L}/f13.png" loading="lazy" alt="Palette « Pièces normalisées »"></a><figcaption><b>Fig. 15 – Palette « Pièces normalisées »</b><ol class="leg"><li>Type (trou débouchant, fraisure, cercle de perçage …)</li><li>Taille (p. ex. M6)</li><li>Diamètre ou cote</li><li>Insérer la pièce</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f14.png" target="_blank"><img src="manual/img/{L}/f14.png" loading="lazy" alt="Palette « Motifs »"></a><figcaption><b>Fig. 16 – Palette « Motifs »</b><ol class="leg"><li>Galerie de motifs</li><li>Largeur en mm</li><li>Opération</li><li>Insérer le motif</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f15.png" target="_blank"><img src="manual/img/{L}/f15.png" loading="lazy" alt="Palette « Pièces prêtes »"></a><figcaption><b>Fig. 17 – Palette « Pièces prêtes »</b><ol class="leg"><li>Type (engrenage, assemblage à doigts, rainure en T …)</li><li>Valeurs numériques</li><li>Insérer la pièce</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f17.png" target="_blank"><img src="manual/img/{L}/f17.png" loading="lazy" alt="Palette « Image & QR »"></a><figcaption><b>Fig. 18 – Palette « Image & QR »</b><ol class="leg"><li>Texte ou adresse web pour le code QR</li><li>Insérer le code QR</li><li>Choisir le fichier image</li><li>Seuil (clair/sombre)</li><li>Convertir l'image en contours</li></ol></figcaption></figure>
 
 <h2 id="m6">6. Modifier : groupes, alignement, opérations booléennes</h2>
 <ul>
@@ -66,6 +84,10 @@
 <li><b>Zone de fraisage (brut) :</b> définit où se trouve le matériau. « Couper au bord » ne fraise rien à l'extérieur.</li>
 <li><b>Brides :</b> saisissez vis et brides. La fraise n'y entre pas, les collisions sont en rouge et le démarrage est bloqué.</li>
 </ul>
+<figure><a href="manual/img/{L}/f16.png" target="_blank"><img src="manual/img/{L}/f16.png" loading="lazy" alt="Palette « Modifier »"></a><figcaption><b>Fig. 19 – Palette « Modifier »</b><ol class="leg"><li>Objet de référence</li><li>Disposer en ligne ou en grille</li><li>Réseau polaire (cercle)</li><li>Miroir</li><li>Opérations booléennes (union, soustraction, intersection)</li><li>Décaler le contour</li><li>Arrondir les angles</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f18.png" target="_blank"><img src="manual/img/{L}/f18.png" loading="lazy" alt="Palette « Retourner »"></a><figcaption><b>Fig. 20 – Palette « Retourner »</b><ol class="leg"><li>Axe de retournement</li><li>Placer les trous de repère</li><li>Refléter le dessin</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f20.png" target="_blank"><img src="manual/img/{L}/f20.png" loading="lazy" alt="Calques"></a><figcaption><b>Fig. 21 – Calques</b><ol class="leg"><li>Par objet : œil = afficher/masquer, cadenas = verrouiller, flèches = ordre, × = supprimer</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f21.png" target="_blank"><img src="manual/img/{L}/f21.png" loading="lazy" alt="Propriétés"></a><figcaption><b>Fig. 22 – Propriétés</b><ol class="leg"><li>Dimensions exactes (X, Y, largeur, hauteur, rayon, rotation) de l'objet sélectionné</li></ol></figcaption></figure>
 
 <h2 id="m7">7. Outil, profondeur et réglages</h2>
 <ul>
@@ -76,6 +98,11 @@
 <li><b>Plusieurs outils :</b> un outil peut être choisi par forme. Le G-code fait une pause pour le changement ; redéfinissez Z ensuite.</li>
 <li><b>Burin en V :</b> la largeur de trait dépend de la profondeur ; le petit calculateur trouve la profondeur adaptée.</li>
 </ul>
+<figure><a href="manual/img/{L}/f24.png" target="_blank"><img src="manual/img/{L}/f24.png" loading="lazy" alt="Réglages de fraisage"></a><figcaption><b>Fig. 23 – Réglages de fraisage</b><ol class="leg"><li>Outil de la bibliothèque</li><li>Diamètre de la fraise</li><li>Profondeur totale</li><li>Profondeur par passe</li><li>Avance</li><li>Hauteur de sécurité</li><li>Ponts de maintien</li><li>Pause avant la première coupe</li><li>Calculer</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f22.png" target="_blank"><img src="manual/img/{L}/f22.png" loading="lazy" alt="Zone de fraisage (brut)"></a><figcaption><b>Fig. 24 – Zone de fraisage (brut)</b><ol class="leg"><li>Forme du brut</li><li>À partir de la forme choisie ou centre de la table</li><li>Découper le bord</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f23.png" target="_blank"><img src="manual/img/{L}/f23.png" loading="lazy" alt="Brides sur la table"></a><figcaption><b>Fig. 25 – Brides sur la table</b><ol class="leg"><li>Ajouter une vis</li><li>Ajouter une bride</li><li>Enregistrer</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f26.png" target="_blank"><img src="manual/img/{L}/f26.png" loading="lazy" alt="Étalonner la table"></a><figcaption><b>Fig. 26 – Étalonner la table</b><ol class="leg"><li>Valeur en bas à gauche</li><li>Valeur en haut à droite</li><li>Appliquer</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f27.png" target="_blank"><img src="manual/img/{L}/f27.png" loading="lazy" alt="Fraise sur le dessin"></a><figcaption><b>Fig. 27 – Fraise sur le dessin</b><ol class="leg"><li>Choisir un point du dessin</li><li>Y amener la fraise</li><li>Fixer le zéro ici</li></ol></figcaption></figure>
 
 <h2 id="m8">8. Calculer et fraiser</h2>
 <ol>
@@ -84,6 +111,7 @@
 <li><b>Charger comme tâche</b> envoie le G-code dans l'onglet Tâche.</li>
 <li>Autre possibilité : <b>Fraise sur le dessin</b> : choisir un point, y amener la fraise, « Zéro ici ».</li>
 </ol>
+<figure><a href="manual/img/{L}/f25.png" target="_blank"><img src="manual/img/{L}/f25.png" loading="lazy" alt="Trajectoire calculée"></a><figcaption><b>Fig. 28 – Trajectoire calculée</b><ol class="leg"><li>Zone de dessin avec trajectoire</li><li>Afficher/masquer la trajectoire</li><li>Vue 3D</li><li>Lancer la simulation</li></ol></figcaption></figure>
 
 <h2 id="m9">9. Onglet Tâche</h2>
 <ul>
@@ -92,6 +120,8 @@
 <li><b>Démarrer, Pause, Reprendre, Arrêt.</b> Une demande de sécurité avec liste de contrôle apparaît avant le démarrage.</li>
 <li><b>Reprendre à partir de la ligne :</b> continuer à fraiser à un endroit après abandon, coupure de courant ou casse de fraise. Point zéro et pièce ne doivent pas avoir changé.</li>
 </ul>
+<figure><a href="manual/img/{L}/f07.png" target="_blank"><img src="manual/img/{L}/f07.png" loading="lazy" alt="Onglet Travail"></a><figcaption><b>Fig. 29 – Onglet Travail</b><ol class="leg"><li>Nom du fichier chargé</li><li>Barre de progression</li><li>Démarrer</li><li>Parcourir le cadre (essai sans fraiser)</li><li>Reprendre à la ligne</li><li>Aperçu de la trajectoire</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f08.png" target="_blank"><img src="manual/img/{L}/f08.png" loading="lazy" alt="Fichiers"></a><figcaption><b>Fig. 30 – Fichiers</b><ol class="leg"><li>Téléverser du G-code</li><li>Liste des fichiers enregistrés</li></ol></figcaption></figure>
 
 <h2 id="m10">10. Atelier : outils et maintenance</h2>
 <ul>
@@ -100,6 +130,10 @@
 <li><b>Maintenance et statistiques</b> avec les tâches dues, <b>Dernières tâches</b>.</li>
 <li><b>Assistant d'aide</b> en bas : questions sur matériau et outils (sa base de connaissances est en allemand).</li>
 </ul>
+<figure><a href="manual/img/{L}/f30.png" target="_blank"><img src="manual/img/{L}/f30.png" loading="lazy" alt="Liste des outils"></a><figcaption><b>Fig. 31 – Liste des outils</b><ol class="leg"><li>Tous les outils avec type, diamètre et durée de vie</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f31.png" target="_blank"><img src="manual/img/{L}/f31.png" loading="lazy" alt="Modifier un outil"></a><figcaption><b>Fig. 32 – Modifier un outil</b><ol class="leg"><li>Type</li><li>Diamètre</li><li>Avance</li><li>Enregistrer</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f32.png" target="_blank"><img src="manual/img/{L}/f32.png" loading="lazy" alt="Catalogue d'outils"></a><figcaption><b>Fig. 33 – Catalogue d'outils</b><ol class="leg"><li>Filtre</li><li>Catalogue (ajouter au stock)</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f33.png" target="_blank"><img src="manual/img/{L}/f33.png" loading="lazy" alt="Maintenance et statistiques"></a><figcaption><b>Fig. 34 – Maintenance et statistiques</b><ol class="leg"><li>Heures de service et statistiques</li><li>Liste de maintenance</li><li>Ajouter une maintenance</li></ol></figcaption></figure>
 
 <h2 id="m11">11. Réglages et profil de machine</h2>
 <ul>
@@ -108,12 +142,19 @@
 <li><b>Notifications :</b> push, webhook ou e-mail à la fin d'une tâche, en cas d'alarme, d'arrêt d'urgence, de maintenance.</li>
 <li><b>Caméra, HTTPS, mise à jour du logiciel</b> (avec sauvegarde pour revenir en arrière) et <b>réglages GRBL ($$)</b> pour les admins.</li>
 </ul>
+<figure><a href="manual/img/{L}/f34.png" target="_blank"><img src="manual/img/{L}/f34.png" loading="lazy" alt="Connexion"></a><figcaption><b>Fig. 35 – Connexion</b><ol class="leg"><li>Port série</li><li>Protocole</li><li>Débit en bauds</li><li>Connecter</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f35.png" target="_blank"><img src="manual/img/{L}/f35.png" loading="lazy" alt="Profil machine"></a><figcaption><b>Fig. 36 – Profil machine</b><ol class="leg"><li>Nom</li><li>Zone de travail (X, Y, Z)</li><li>Vitesse rapide</li><li>Origine</li><li>Enregistrer</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f36.png" target="_blank"><img src="manual/img/{L}/f36.png" loading="lazy" alt="Galerie de machines"></a><figcaption><b>Fig. 37 – Galerie de machines</b><ol class="leg"><li>Toucher une machine reprend ses valeurs</li><li>Infos sur la machine choisie (valeurs indicatives)</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f37.png" target="_blank"><img src="manual/img/{L}/f37.png" loading="lazy" alt="Notifications"></a><figcaption><b>Fig. 38 – Notifications</b><ol class="leg"><li>Notifications activées</li><li>Service ntfy</li><li>Adresse du serveur</li><li>Envoyer un test</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f38.png" target="_blank"><img src="manual/img/{L}/f38.png" loading="lazy" alt="HTTPS"></a><figcaption><b>Fig. 39 – HTTPS</b><ol class="leg"><li>HTTPS activé</li><li>Saisir le domaine</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f39.png" target="_blank"><img src="manual/img/{L}/f39.png" loading="lazy" alt="Mise à jour et sauvegardes"></a><figcaption><b>Fig. 40 – Mise à jour et sauvegardes</b><ol class="leg"><li>Rechercher une mise à jour</li><li>Téléverser le fichier de mise à jour</li><li>Gérer les sauvegardes</li></ol></figcaption></figure>
 
 <h2 id="m12">12. Utilisateurs et rôles</h2>
 <table><tr><th>Rôle</th><th>Peut</th></tr>
 <tr><td>Observateur</td><td>regarder seulement</td></tr>
 <tr><td>Opérateur</td><td>fraiser, déplacer, FAO, fichiers</td></tr>
 <tr><td>Admin</td><td>en plus utilisateurs, réglages, paramètres GRBL</td></tr></table>
+<figure><a href="manual/img/{L}/f40.png" target="_blank"><img src="manual/img/{L}/f40.png" loading="lazy" alt="Utilisateurs et rôles"></a><figcaption><b>Fig. 41 – Utilisateurs et rôles</b><ol class="leg"><li>Créer des utilisateurs, choisir le rôle (admin, opérateur, lecteur), réinitialiser le mot de passe</li></ol></figcaption></figure>
 
 <h2 id="m13">13. Utilisation tactile et clavier</h2>
 <ul>

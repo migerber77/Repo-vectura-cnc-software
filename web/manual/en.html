@@ -16,6 +16,8 @@
 <li>Choose the language at the top right. The manual is always shown in the selected language.</li>
 </ol>
 <div class="tip">The software runs on any Linux with Python 3. It has only been tested against a simulated GRBL controller and in the browser, not on every real mill.</div>
+<figure><a href="manual/img/{L}/f01.png" target="_blank"><img src="manual/img/{L}/f01.png" loading="lazy" alt="Header bar"></a><figcaption><b>Fig. 1 – Header bar</b><ol class="leg"><li>Open menu</li><li>Connection to the mill (green = connected)</li><li>Machine state (Idle, Run, Hold, Alarm)</li><li>Choose language</li><li>User and log out</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f01b.png" target="_blank"><img src="manual/img/{L}/f01b.png" loading="lazy" alt="Menu (navigation)"></a><figcaption><b>Fig. 2 – Menu (navigation)</b><ol class="leg"><li>Control</li><li>Job</li><li>Milling & CAM (drawing)</li><li>Console (manual G-code)</li><li>Workshop (tools, maintenance)</li><li>Settings</li><li>Users (admin only)</li><li>Manual</li><li>Account</li></ol></figcaption></figure>
 
 <h2 id="m2">2. Control tab</h2>
 <ul>
@@ -26,6 +28,9 @@
 <li><b>Jog:</b> arrow ring for X/Y, Z arrows, step size or «Continuous» (moves while pressed). The slider sets the speed.</li>
 <li><b>Camera:</b> live image of a USB webcam, crosshair and save photo.</li>
 </ul>
+<figure><a href="manual/img/{L}/f02.png" target="_blank"><img src="manual/img/{L}/f02.png" loading="lazy" alt="Position and moves"></a><figcaption><b>Fig. 3 – Position and moves</b><ol class="leg"><li>Position display (large = work, small = machine)</li><li>Go to zero</li><li>Go to safe height</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f03.png" target="_blank"><img src="manual/img/{L}/f03.png" loading="lazy" alt="Spindle and overrides"></a><figcaption><b>Fig. 4 – Spindle and overrides</b><ol class="leg"><li>Spindle on (M3)</li><li>Spindle off (M5)</li><li>Set speed</li><li>Feed override in %</li><li>Speed override in %</li><li>Rapid override</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f04.png" target="_blank"><img src="manual/img/{L}/f04.png" loading="lazy" alt="Jogging the cutter"></a><figcaption><b>Fig. 5 – Jogging the cutter</b><ol class="leg"><li>Choose step size</li><li>Arrow ring for X and Y</li><li>Arrows for Z</li></ol></figcaption></figure>
 
 <h2 id="m3">3. Zero point and Z probe</h2>
 <ol>
@@ -35,6 +40,8 @@
 <li><b>Height map (auto-leveling):</b> choose area and spacing, «Measure». The job then follows the measured surface, useful for circuit boards and engraving.</li>
 </ol>
 <div class="warn">After every tool change Z must be set again.</div>
+<figure><a href="manual/img/{L}/f05.png" target="_blank"><img src="manual/img/{L}/f05.png" loading="lazy" alt="Z probe and manual Z"></a><figcaption><b>Fig. 6 – Z probe and manual Z</b><ol class="leg"><li>Probe plate thickness</li><li>Probe Z and set Z = 0</li><li>Enter paper thickness (manual Z)</li><li>"Tip touches" sets Z = 0</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f06.png" target="_blank"><img src="manual/img/{L}/f06.png" loading="lazy" alt="Height map (auto-leveling)"></a><figcaption><b>Fig. 7 – Height map (auto-leveling)</b><ol class="leg"><li>Start point and area</li><li>Spacing of the points</li><li>Start measuring</li><li>Measurement result</li></ol></figcaption></figure>
 
 <h2 id="m4">4. Milling &amp; CAM tab</h2>
 <p>Here you draw directly on the milling table (the area matches the machine profile, all dimensions in mm). The tab has two parts:</p>
@@ -43,6 +50,10 @@
 <li><b>Import file / image (CAM):</b> convert text, SVG/DXF/PDF, image or face milling directly to G-code.</li>
 </ul>
 <p>Objects outside the table are shown with a red dashed line. «Center on table» moves the drawing to the middle. The milling table can be calibrated with four corners.</p>
+<figure><a href="manual/img/{L}/f10.png" target="_blank"><img src="manual/img/{L}/f10.png" loading="lazy" alt="Drawing area and toolbar"></a><figcaption><b>Fig. 8 – Drawing area and toolbar</b><ol class="leg"><li>Tools (select, hand, rectangle, circle, line …)</li><li>Undo</li><li>Multi-select</li><li>Show all</li><li>Center on table</li><li>Drawing area (milling table)</li><li>Object count and hint</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f19.png" target="_blank"><img src="manual/img/{L}/f19.png" loading="lazy" alt="Milling table with drawing (name-plate template)"></a><figcaption><b>Fig. 9 – Milling table with drawing (name-plate template)</b><ol class="leg"><li>Drawing area</li><li>Milling table with slots</li><li>Object count</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f28.png" target="_blank"><img src="manual/img/{L}/f28.png" loading="lazy" alt="CAM: import file or image"></a><figcaption><b>Fig. 10 – CAM: import file or image</b><ol class="leg"><li>Source type (text, SVG, DXF, image, facing)</li><li>Shape and operation</li><li>Load</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f29.png" target="_blank"><img src="manual/img/{L}/f29.png" loading="lazy" alt="Calculate V-engraving"></a><figcaption><b>Fig. 11 – Calculate V-engraving</b><ol class="leg"><li>Angle of the V-bit</li><li>Calculate engraving depth</li><li>Generate G-code</li></ol></figcaption></figure>
 
 <h2 id="m5">5. Shapes, text and motifs</h2>
 <ul>
@@ -55,6 +66,13 @@
 <li><b>Image &amp; QR:</b> QR code as pockets, convert an image or logo to contours. Always test QR codes with a phone.</li>
 <li><b>Flip:</b> mill the back side with dowel holes and a mirrored drawing.</li>
 </ul>
+<figure><a href="manual/img/{L}/f09.png" target="_blank"><img src="manual/img/{L}/f09.png" loading="lazy" alt=""Shapes" palette"></a><figcaption><b>Fig. 12 – "Shapes" palette</b><ol class="leg"><li>Palette tabs</li><li>Choose shapes</li><li>Width and height in mm</li><li>Operation (contour, pocket, engraving …)</li><li>Insert shape</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f11.png" target="_blank"><img src="manual/img/{L}/f11.png" loading="lazy" alt=""Text" palette"></a><figcaption><b>Fig. 13 – "Text" palette</b><ol class="leg"><li>Enter text</li><li>Font</li><li>Text height in mm</li><li>Operation (engrave or pocket)</li><li>Arc text (degrees)</li><li>Insert text</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f12.png" target="_blank"><img src="manual/img/{L}/f12.png" loading="lazy" alt=""3D solids" palette"></a><figcaption><b>Fig. 14 – "3D solids" palette</b><ol class="leg"><li>Choose solid</li><li>Width</li><li>Length and depth</li><li>Insert 3D shape</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f13.png" target="_blank"><img src="manual/img/{L}/f13.png" loading="lazy" alt=""Standard parts" palette"></a><figcaption><b>Fig. 15 – "Standard parts" palette</b><ol class="leg"><li>Kind (through hole, countersink, bolt circle …)</li><li>Size (e.g. M6)</li><li>Diameter or dimension</li><li>Insert part</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f14.png" target="_blank"><img src="manual/img/{L}/f14.png" loading="lazy" alt=""Motifs" palette"></a><figcaption><b>Fig. 16 – "Motifs" palette</b><ol class="leg"><li>Motif gallery</li><li>Width in mm</li><li>Operation</li><li>Insert motif</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f15.png" target="_blank"><img src="manual/img/{L}/f15.png" loading="lazy" alt=""Ready parts" palette"></a><figcaption><b>Fig. 17 – "Ready parts" palette</b><ol class="leg"><li>Kind (gear, finger joint, T-slot …)</li><li>Numeric values</li><li>Insert part</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f17.png" target="_blank"><img src="manual/img/{L}/f17.png" loading="lazy" alt=""Image & QR" palette"></a><figcaption><b>Fig. 18 – "Image & QR" palette</b><ol class="leg"><li>Text or web address for the QR code</li><li>Insert QR code</li><li>Choose image file</li><li>Threshold (light/dark)</li><li>Convert image to contours</li></ol></figcaption></figure>
 
 <h2 id="m6">6. Edit: groups, align, boolean operations</h2>
 <ul>
@@ -66,6 +84,10 @@
 <li><b>Milling area (blank):</b> defines where material lies. «Cut off at the edge» mills nothing outside.</li>
 <li><b>Clamps:</b> enter screws and clamps. The cutter will not move into them; collisions are shown in red and the start is blocked.</li>
 </ul>
+<figure><a href="manual/img/{L}/f16.png" target="_blank"><img src="manual/img/{L}/f16.png" loading="lazy" alt=""Edit" palette"></a><figcaption><b>Fig. 19 – "Edit" palette</b><ol class="leg"><li>Reference object</li><li>Arrange in row or grid</li><li>Polar array (circle)</li><li>Mirror</li><li>Boolean operations (union, subtract, intersect)</li><li>Offset contour</li><li>Round corners</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f18.png" target="_blank"><img src="manual/img/{L}/f18.png" loading="lazy" alt=""Flip" palette"></a><figcaption><b>Fig. 20 – "Flip" palette</b><ol class="leg"><li>Flip axis</li><li>Set alignment holes</li><li>Mirror drawing</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f20.png" target="_blank"><img src="manual/img/{L}/f20.png" loading="lazy" alt="Layers"></a><figcaption><b>Fig. 21 – Layers</b><ol class="leg"><li>Per object: eye = show/hide, lock = lock, arrows = order, × = delete</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f21.png" target="_blank"><img src="manual/img/{L}/f21.png" loading="lazy" alt="Properties"></a><figcaption><b>Fig. 22 – Properties</b><ol class="leg"><li>Exact dimensions (X, Y, width, height, radius, rotation) of the selected object</li></ol></figcaption></figure>
 
 <h2 id="m7">7. Tool, depth and settings</h2>
 <ul>
@@ -76,6 +98,11 @@
 <li><b>Several tools:</b> a tool can be chosen per shape. The G-code pauses for the change; set Z again afterwards.</li>
 <li><b>V-engraver:</b> the line width depends on the depth; the small calculator finds the matching depth.</li>
 </ul>
+<figure><a href="manual/img/{L}/f24.png" target="_blank"><img src="manual/img/{L}/f24.png" loading="lazy" alt="Milling settings"></a><figcaption><b>Fig. 23 – Milling settings</b><ol class="leg"><li>Tool from the library</li><li>Cutter diameter</li><li>Total depth</li><li>Depth per pass</li><li>Feed rate</li><li>Safe height</li><li>Tabs</li><li>Pause before first cut</li><li>Calculate</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f22.png" target="_blank"><img src="manual/img/{L}/f22.png" loading="lazy" alt="Milling area (stock)"></a><figcaption><b>Fig. 24 – Milling area (stock)</b><ol class="leg"><li>Shape of the stock</li><li>From selected shape or table centre</li><li>Cut out margin</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f23.png" target="_blank"><img src="manual/img/{L}/f23.png" loading="lazy" alt="Clamps on the table"></a><figcaption><b>Fig. 25 – Clamps on the table</b><ol class="leg"><li>Add screw</li><li>Add clamp</li><li>Save</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f26.png" target="_blank"><img src="manual/img/{L}/f26.png" loading="lazy" alt="Calibrate the table"></a><figcaption><b>Fig. 26 – Calibrate the table</b><ol class="leg"><li>Value bottom left</li><li>Value top right</li><li>Apply</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f27.png" target="_blank"><img src="manual/img/{L}/f27.png" loading="lazy" alt="Cutter on the drawing"></a><figcaption><b>Fig. 27 – Cutter on the drawing</b><ol class="leg"><li>Pick a point in the drawing</li><li>Move the cutter there</li><li>Set zero here</li></ol></figcaption></figure>
 
 <h2 id="m8">8. Calculate and mill</h2>
 <ol>
@@ -84,6 +111,7 @@
 <li><b>Load as job</b> sends the G-code to the Job tab.</li>
 <li>Alternatively <b>Cutter on the drawing</b>: pick a point, move the cutter there, «Zero here».</li>
 </ol>
+<figure><a href="manual/img/{L}/f25.png" target="_blank"><img src="manual/img/{L}/f25.png" loading="lazy" alt="Computed path"></a><figcaption><b>Fig. 28 – Computed path</b><ol class="leg"><li>Drawing area with tool path</li><li>Show/hide path</li><li>3D view</li><li>Play simulation</li></ol></figcaption></figure>
 
 <h2 id="m9">9. Job tab</h2>
 <ul>
@@ -92,6 +120,8 @@
 <li><b>Start, Pause, Resume, Stop.</b> A safety prompt with a checklist appears before the start.</li>
 <li><b>Resume from line:</b> continue milling from a spot after an abort, power failure or cutter breakage. Zero point and workpiece must not have changed.</li>
 </ul>
+<figure><a href="manual/img/{L}/f07.png" target="_blank"><img src="manual/img/{L}/f07.png" loading="lazy" alt="Job tab"></a><figcaption><b>Fig. 29 – Job tab</b><ol class="leg"><li>Name of the loaded file</li><li>Progress bar</li><li>Start</li><li>Trace frame (dry run, no cutting)</li><li>Resume from line</li><li>Path preview</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f08.png" target="_blank"><img src="manual/img/{L}/f08.png" loading="lazy" alt="Files"></a><figcaption><b>Fig. 30 – Files</b><ol class="leg"><li>Upload G-code</li><li>List of saved files</li></ol></figcaption></figure>
 
 <h2 id="m10">10. Workshop: tools and maintenance</h2>
 <ul>
@@ -100,6 +130,10 @@
 <li><b>Maintenance &amp; statistics</b> with due tasks, <b>Recent jobs</b>.</li>
 <li><b>Help assistant</b> at the bottom: questions about material and tools (its knowledge base is in German).</li>
 </ul>
+<figure><a href="manual/img/{L}/f30.png" target="_blank"><img src="manual/img/{L}/f30.png" loading="lazy" alt="Tool list"></a><figcaption><b>Fig. 31 – Tool list</b><ol class="leg"><li>All tools with type, diameter and tool life</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f31.png" target="_blank"><img src="manual/img/{L}/f31.png" loading="lazy" alt="Edit a tool"></a><figcaption><b>Fig. 32 – Edit a tool</b><ol class="leg"><li>Type</li><li>Diameter</li><li>Feed rate</li><li>Save</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f32.png" target="_blank"><img src="manual/img/{L}/f32.png" loading="lazy" alt="Tool catalog"></a><figcaption><b>Fig. 33 – Tool catalog</b><ol class="leg"><li>Filter</li><li>Catalog (add to stock)</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f33.png" target="_blank"><img src="manual/img/{L}/f33.png" loading="lazy" alt="Maintenance and statistics"></a><figcaption><b>Fig. 34 – Maintenance and statistics</b><ol class="leg"><li>Running hours and statistics</li><li>Maintenance list</li><li>Add maintenance</li></ol></figcaption></figure>
 
 <h2 id="m11">11. Settings and machine profile</h2>
 <ul>
@@ -108,12 +142,19 @@
 <li><b>Notifications:</b> push, webhook or email on job finished, alarm, E-stop, maintenance.</li>
 <li><b>Camera, HTTPS, software update</b> (with a backup to roll back) and <b>GRBL settings ($$)</b> for admins.</li>
 </ul>
+<figure><a href="manual/img/{L}/f34.png" target="_blank"><img src="manual/img/{L}/f34.png" loading="lazy" alt="Connection"></a><figcaption><b>Fig. 35 – Connection</b><ol class="leg"><li>Serial port</li><li>Protocol</li><li>Baud rate</li><li>Connect</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f35.png" target="_blank"><img src="manual/img/{L}/f35.png" loading="lazy" alt="Machine profile"></a><figcaption><b>Fig. 36 – Machine profile</b><ol class="leg"><li>Name</li><li>Work area (X, Y, Z)</li><li>Rapid rate</li><li>Origin</li><li>Save</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f36.png" target="_blank"><img src="manual/img/{L}/f36.png" loading="lazy" alt="Machine gallery"></a><figcaption><b>Fig. 37 – Machine gallery</b><ol class="leg"><li>Tap a machine to adopt its values</li><li>Info on the selected machine (guide values)</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f37.png" target="_blank"><img src="manual/img/{L}/f37.png" loading="lazy" alt="Notifications"></a><figcaption><b>Fig. 38 – Notifications</b><ol class="leg"><li>Notifications on</li><li>ntfy service</li><li>Server address</li><li>Send test</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f38.png" target="_blank"><img src="manual/img/{L}/f38.png" loading="lazy" alt="HTTPS"></a><figcaption><b>Fig. 39 – HTTPS</b><ol class="leg"><li>HTTPS on</li><li>Enter domain</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f39.png" target="_blank"><img src="manual/img/{L}/f39.png" loading="lazy" alt="Update and backups"></a><figcaption><b>Fig. 40 – Update and backups</b><ol class="leg"><li>Check for update</li><li>Upload update file</li><li>Manage backups</li></ol></figcaption></figure>
 
 <h2 id="m12">12. Users and roles</h2>
 <table><tr><th>Role</th><th>Can</th></tr>
 <tr><td>Viewer</td><td>watch only</td></tr>
 <tr><td>Operator</td><td>mill, jog, CAM, files</td></tr>
 <tr><td>Admin</td><td>additionally users, settings, GRBL parameters</td></tr></table>
+<figure><a href="manual/img/{L}/f40.png" target="_blank"><img src="manual/img/{L}/f40.png" loading="lazy" alt="Users and roles"></a><figcaption><b>Fig. 41 – Users and roles</b><ol class="leg"><li>Create users, choose role (admin, operator, viewer), reset password</li></ol></figcaption></figure>
 
 <h2 id="m13">13. Touch operation and keyboard</h2>
 <ul>

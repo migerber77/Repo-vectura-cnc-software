@@ -16,6 +16,8 @@
 <li>Die Sprache wählst du oben rechts. Das Handbuch erscheint immer in der gewählten Sprache.</li>
 </ol>
 <div class="tip">Die Software läuft auf jedem Linux mit Python 3. Getestet ist sie nur gegen einen simulierten GRBL-Controller und im Browser, nicht an jeder echten Fräse.</div>
+<figure><a href="manual/img/{L}/f01.png" target="_blank"><img src="manual/img/{L}/f01.png" loading="lazy" alt="Kopfzeile"></a><figcaption><b>Abb. 1 – Kopfzeile</b><ol class="leg"><li>Menü öffnen</li><li>Verbindung zur Fräse (grün = verbunden)</li><li>Maschinenstatus (Idle, Run, Hold, Alarm)</li><li>Sprache wählen</li><li>Benutzer und Abmelden</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f01b.png" target="_blank"><img src="manual/img/{L}/f01b.png" loading="lazy" alt="Menü (Navigation)"></a><figcaption><b>Abb. 2 – Menü (Navigation)</b><ol class="leg"><li>Steuerung</li><li>Auftrag</li><li>Fräsen & CAM (Zeichnen)</li><li>Konsole (G-Code von Hand)</li><li>Werkstatt (Werkzeuge, Wartung)</li><li>Einstellungen</li><li>Benutzer (nur Admin)</li><li>Handbuch</li><li>Konto</li></ol></figcaption></figure>
 
 <h2 id="m2">2. Reiter Steuerung</h2>
 <ul>
@@ -26,6 +28,9 @@
 <li><b>Verfahren:</b> Pfeil-Ring für X/Y, Z-Pfeile, Schrittweite oder «Dauer» (fährt, solange gedrückt). Der Regler stellt die Geschwindigkeit ein.</li>
 <li><b>Kamera:</b> Livebild einer USB-Webcam, Fadenkreuz und Foto speichern.</li>
 </ul>
+<figure><a href="manual/img/{L}/f02.png" target="_blank"><img src="manual/img/{L}/f02.png" loading="lazy" alt="Position und Fahrten"></a><figcaption><b>Abb. 3 – Position und Fahrten</b><ol class="leg"><li>Positionsanzeige (gross = Werkstück, klein = Maschine)</li><li>Zum Nullpunkt fahren</li><li>Zur sicheren Höhe fahren</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f03.png" target="_blank"><img src="manual/img/{L}/f03.png" loading="lazy" alt="Spindel und Übersteuerung"></a><figcaption><b>Abb. 4 – Spindel und Übersteuerung</b><ol class="leg"><li>Spindel ein (M3)</li><li>Spindel aus (M5)</li><li>Drehzahl einstellen</li><li>Vorschub-Übersteuerung in %</li><li>Drehzahl-Übersteuerung in %</li><li>Eilgang-Übersteuerung</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f04.png" target="_blank"><img src="manual/img/{L}/f04.png" loading="lazy" alt="Fräser verfahren"></a><figcaption><b>Abb. 5 – Fräser verfahren</b><ol class="leg"><li>Schrittweite wählen</li><li>Pfeil-Ring für X und Y</li><li>Pfeile für Z</li></ol></figcaption></figure>
 
 <h2 id="m3">3. Nullpunkt und Z-Sonde</h2>
 <ol>
@@ -35,6 +40,8 @@
 <li><b>Höhenkarte (Auto-Leveling):</b> Bereich und Abstand wählen, «Messen». Der Auftrag folgt danach der gemessenen Oberfläche, nützlich für Platinen und Gravuren.</li>
 </ol>
 <div class="warn">Nach jedem Werkzeugwechsel muss Z neu gesetzt werden.</div>
+<figure><a href="manual/img/{L}/f05.png" target="_blank"><img src="manual/img/{L}/f05.png" loading="lazy" alt="Z-Sonde und Z von Hand"></a><figcaption><b>Abb. 6 – Z-Sonde und Z von Hand</b><ol class="leg"><li>Plattendicke der Sonde</li><li>Z antasten und Z = 0 setzen</li><li>Papierdicke eintragen (Z von Hand)</li><li>«Spitze liegt auf» setzt Z = 0</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f06.png" target="_blank"><img src="manual/img/{L}/f06.png" loading="lazy" alt="Höhenkarte (Auto-Leveling)"></a><figcaption><b>Abb. 7 – Höhenkarte (Auto-Leveling)</b><ol class="leg"><li>Startpunkt und Bereich</li><li>Abstand der Messpunkte</li><li>Messen starten</li><li>Ergebnis der Messung</li></ol></figcaption></figure>
 
 <h2 id="m4">4. Reiter Fräsen &amp; CAM</h2>
 <p>Hier zeichnest du direkt auf dem Frästisch (die Fläche entspricht dem Maschinenprofil, alle Masse in mm). Der Reiter hat zwei Teile:</p>
@@ -43,6 +50,10 @@
 <li><b>Datei / Bild importieren (CAM):</b> Text, SVG/DXF/PDF, Bild, Planfräsen direkt in G-Code umwandeln.</li>
 </ul>
 <p>Objekte ausserhalb des Tisches sind rot gestrichelt. «Auf Tisch zentrieren» schiebt die Zeichnung in die Mitte. Der Frästisch lässt sich über vier Ecken kalibrieren.</p>
+<figure><a href="manual/img/{L}/f10.png" target="_blank"><img src="manual/img/{L}/f10.png" loading="lazy" alt="Zeichenfläche und Werkzeugleiste"></a><figcaption><b>Abb. 8 – Zeichenfläche und Werkzeugleiste</b><ol class="leg"><li>Werkzeuge (Auswahl, Hand, Rechteck, Kreis, Linie …)</li><li>Rückgängig</li><li>Mehrfachauswahl</li><li>Alles zeigen</li><li>Auf Tisch zentrieren</li><li>Zeichenfläche (Frästisch)</li><li>Anzahl Objekte und Hinweis</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f19.png" target="_blank"><img src="manual/img/{L}/f19.png" loading="lazy" alt="Frästisch mit Zeichnung (Vorlage Namensschild)"></a><figcaption><b>Abb. 9 – Frästisch mit Zeichnung (Vorlage Namensschild)</b><ol class="leg"><li>Zeichenfläche</li><li>Frästisch mit Nuten</li><li>Objektzähler</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f28.png" target="_blank"><img src="manual/img/{L}/f28.png" loading="lazy" alt="CAM: Datei oder Bild importieren"></a><figcaption><b>Abb. 10 – CAM: Datei oder Bild importieren</b><ol class="leg"><li>Art der Quelle (Text, SVG, DXF, Bild, Planfräsen)</li><li>Form und Bearbeitung</li><li>Laden</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f29.png" target="_blank"><img src="manual/img/{L}/f29.png" loading="lazy" alt="V-Gravur berechnen"></a><figcaption><b>Abb. 11 – V-Gravur berechnen</b><ol class="leg"><li>Winkel des V-Fräsers</li><li>Gravurtiefe berechnen</li><li>G-Code erzeugen</li></ol></figcaption></figure>
 
 <h2 id="m5">5. Formen, Text und Motive</h2>
 <ul>
@@ -55,6 +66,13 @@
 <li><b>Bild &amp; QR:</b> QR-Code als Taschen, Bild oder Logo in Konturen umwandeln. QR-Codes immer mit dem Handy testen.</li>
 <li><b>Wenden:</b> Rückseite fräsen mit Passbohrungen und gespiegelter Zeichnung.</li>
 </ul>
+<figure><a href="manual/img/{L}/f09.png" target="_blank"><img src="manual/img/{L}/f09.png" loading="lazy" alt="Palette «Formen»"></a><figcaption><b>Abb. 12 – Palette «Formen»</b><ol class="leg"><li>Reiter der Paletten</li><li>Formen wählen</li><li>Breite und Höhe in mm</li><li>Bearbeitung (Kontur, Tasche, Gravur …)</li><li>Form einfügen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f11.png" target="_blank"><img src="manual/img/{L}/f11.png" loading="lazy" alt="Palette «Schrift»"></a><figcaption><b>Abb. 13 – Palette «Schrift»</b><ol class="leg"><li>Text eingeben</li><li>Schriftart</li><li>Texthöhe in mm</li><li>Bearbeitung (Gravieren oder Ausfräsen)</li><li>Bogentext (Grad)</li><li>Text einfügen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f12.png" target="_blank"><img src="manual/img/{L}/f12.png" loading="lazy" alt="Palette «3D-Körper»"></a><figcaption><b>Abb. 14 – Palette «3D-Körper»</b><ol class="leg"><li>Körper wählen</li><li>Breite</li><li>Länge und Tiefe</li><li>3D-Form einfügen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f13.png" target="_blank"><img src="manual/img/{L}/f13.png" loading="lazy" alt="Palette «Norm-Teile»"></a><figcaption><b>Abb. 15 – Palette «Norm-Teile»</b><ol class="leg"><li>Art (Durchgangsloch, Senkung, Lochkreis …)</li><li>Grösse (z. B. M6)</li><li>Durchmesser oder Mass</li><li>Norm-Teil einfügen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f14.png" target="_blank"><img src="manual/img/{L}/f14.png" loading="lazy" alt="Palette «Motive»"></a><figcaption><b>Abb. 16 – Palette «Motive»</b><ol class="leg"><li>Galerie der Motive</li><li>Breite in mm</li><li>Bearbeitung</li><li>Motiv einfügen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f15.png" target="_blank"><img src="manual/img/{L}/f15.png" loading="lazy" alt="Palette «Fertigteile»"></a><figcaption><b>Abb. 17 – Palette «Fertigteile»</b><ol class="leg"><li>Art (Zahnrad, Fingerzinken, T-Nut …)</li><li>Zahlenwerte</li><li>Fertigteil einfügen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f17.png" target="_blank"><img src="manual/img/{L}/f17.png" loading="lazy" alt="Palette «Bild & QR»"></a><figcaption><b>Abb. 18 – Palette «Bild & QR»</b><ol class="leg"><li>Text oder Web-Adresse für den QR-Code</li><li>QR-Code einfügen</li><li>Bilddatei wählen</li><li>Schwelle (hell/dunkel)</li><li>Bild in Konturen umwandeln</li></ol></figcaption></figure>
 
 <h2 id="m6">6. Bearbeiten: Gruppen, Ausrichten, Boolesche Operationen</h2>
 <ul>
@@ -66,6 +84,10 @@
 <li><b>Fräsbereich (Rohteil):</b> legt fest, wo Material liegt. «Am Rand abschneiden» fräst nichts ausserhalb.</li>
 <li><b>Spannmittel:</b> Schrauben und Klemmen eintragen. Der Fräser fährt nicht hinein, Kollisionen werden rot gezeigt und der Start ist gesperrt.</li>
 </ul>
+<figure><a href="manual/img/{L}/f16.png" target="_blank"><img src="manual/img/{L}/f16.png" loading="lazy" alt="Palette «Bearbeiten»"></a><figcaption><b>Abb. 19 – Palette «Bearbeiten»</b><ol class="leg"><li>Referenzobjekt</li><li>Reihe oder Raster anordnen</li><li>Polar-Anordnung (Kreis)</li><li>Spiegeln</li><li>Boolesche Operationen (Vereinigen, Abziehen, Schnittmenge)</li><li>Kontur versetzen</li><li>Ecken runden</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f18.png" target="_blank"><img src="manual/img/{L}/f18.png" loading="lazy" alt="Palette «Wenden»"></a><figcaption><b>Abb. 20 – Palette «Wenden»</b><ol class="leg"><li>Wendeachse</li><li>Passbohrungen setzen</li><li>Zeichnung spiegeln</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f20.png" target="_blank"><img src="manual/img/{L}/f20.png" loading="lazy" alt="Ebenen"></a><figcaption><b>Abb. 21 – Ebenen</b><ol class="leg"><li>Pro Objekt: Auge = ein/aus, Schloss = sperren, Pfeile = Reihenfolge, × = löschen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f21.png" target="_blank"><img src="manual/img/{L}/f21.png" loading="lazy" alt="Eigenschaften"></a><figcaption><b>Abb. 22 – Eigenschaften</b><ol class="leg"><li>Exakte Masse (X, Y, Breite, Höhe, Radius, Drehung) des gewählten Objekts</li></ol></figcaption></figure>
 
 <h2 id="m7">7. Werkzeug, Tiefe und Einstellungen</h2>
 <ul>
@@ -76,6 +98,11 @@
 <li><b>Mehrere Werkzeuge:</b> Pro Form lässt sich ein Werkzeug wählen. Im G-Code gibt es eine Pause zum Wechseln, danach Z neu setzen.</li>
 <li><b>V-Stichel:</b> Die Strichbreite hängt von der Tiefe ab; der kleine Rechner bestimmt die passende Tiefe.</li>
 </ul>
+<figure><a href="manual/img/{L}/f24.png" target="_blank"><img src="manual/img/{L}/f24.png" loading="lazy" alt="Fräs-Einstellungen"></a><figcaption><b>Abb. 23 – Fräs-Einstellungen</b><ol class="leg"><li>Werkzeug aus der Bibliothek</li><li>Fräserdurchmesser</li><li>Gesamttiefe</li><li>Zustelltiefe pro Durchgang</li><li>Vorschub</li><li>Sichere Höhe</li><li>Haltestege</li><li>Pause vor dem ersten Schnitt</li><li>Berechnen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f22.png" target="_blank"><img src="manual/img/{L}/f22.png" loading="lazy" alt="Fräsbereich (Rohteil)"></a><figcaption><b>Abb. 24 – Fräsbereich (Rohteil)</b><ol class="leg"><li>Form des Rohteils</li><li>Aus gewählter Form oder auf Tischmitte</li><li>Rand ausschneiden</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f23.png" target="_blank"><img src="manual/img/{L}/f23.png" loading="lazy" alt="Spannmittel auf dem Tisch"></a><figcaption><b>Abb. 25 – Spannmittel auf dem Tisch</b><ol class="leg"><li>Schraube eintragen</li><li>Klemme eintragen</li><li>Speichern</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f26.png" target="_blank"><img src="manual/img/{L}/f26.png" loading="lazy" alt="Tisch kalibrieren"></a><figcaption><b>Abb. 26 – Tisch kalibrieren</b><ol class="leg"><li>Wert unten links</li><li>Wert oben rechts</li><li>Anwenden</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f27.png" target="_blank"><img src="manual/img/{L}/f27.png" loading="lazy" alt="Fräser auf der Zeichnung"></a><figcaption><b>Abb. 27 – Fräser auf der Zeichnung</b><ol class="leg"><li>Punkt in der Zeichnung wählen</li><li>Fräser dorthin fahren</li><li>Nullpunkt hier setzen</li></ol></figcaption></figure>
 
 <h2 id="m8">8. Berechnen und Fräsen</h2>
 <ol>
@@ -84,6 +111,7 @@
 <li><b>Als Auftrag laden</b> schickt den G-Code in den Reiter Auftrag.</li>
 <li>Alternativ <b>Fräser auf der Zeichnung</b>: Punkt wählen, Fräser dorthin fahren, «Hier nullen».</li>
 </ol>
+<figure><a href="manual/img/{L}/f25.png" target="_blank"><img src="manual/img/{L}/f25.png" loading="lazy" alt="Berechnete Bahn"></a><figcaption><b>Abb. 28 – Berechnete Bahn</b><ol class="leg"><li>Zeichenfläche mit Fräsbahn</li><li>Bahn ein-/ausblenden</li><li>3D-Ansicht</li><li>Simulation abspielen</li></ol></figcaption></figure>
 
 <h2 id="m9">9. Reiter Auftrag</h2>
 <ul>
@@ -92,6 +120,8 @@
 <li><b>Start, Pause, Fortsetzen, Stopp.</b> Vor dem Start erscheint eine Sicherheitsabfrage mit Prüfliste.</li>
 <li><b>Ab Zeile fortsetzen:</b> nach Abbruch, Stromausfall oder Fräserbruch an einer Stelle weiterfräsen. Nullpunkt und Werkstück dürfen sich nicht verändert haben.</li>
 </ul>
+<figure><a href="manual/img/{L}/f07.png" target="_blank"><img src="manual/img/{L}/f07.png" loading="lazy" alt="Reiter Auftrag"></a><figcaption><b>Abb. 29 – Reiter Auftrag</b><ol class="leg"><li>Name der geladenen Datei</li><li>Fortschrittsbalken</li><li>Start</li><li>Rahmen abfahren (Probelauf ohne Fräsen)</li><li>Ab Zeile fortsetzen</li><li>Vorschau der Bahn</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f08.png" target="_blank"><img src="manual/img/{L}/f08.png" loading="lazy" alt="Dateien"></a><figcaption><b>Abb. 30 – Dateien</b><ol class="leg"><li>G-Code hochladen</li><li>Liste der gespeicherten Dateien</li></ol></figcaption></figure>
 
 <h2 id="m10">10. Werkstatt: Werkzeuge und Wartung</h2>
 <ul>
@@ -100,6 +130,10 @@
 <li><b>Wartung &amp; Statistik</b> mit fälligen Aufgaben, <b>Letzte Aufträge</b>.</li>
 <li><b>Hilfe-Assistent</b> unten: Fragen zu Material und Werkzeug (die Wissensbasis ist deutsch).</li>
 </ul>
+<figure><a href="manual/img/{L}/f30.png" target="_blank"><img src="manual/img/{L}/f30.png" loading="lazy" alt="Werkzeugliste"></a><figcaption><b>Abb. 31 – Werkzeugliste</b><ol class="leg"><li>Alle Werkzeuge mit Typ, Durchmesser und Standzeit</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f31.png" target="_blank"><img src="manual/img/{L}/f31.png" loading="lazy" alt="Werkzeug bearbeiten"></a><figcaption><b>Abb. 32 – Werkzeug bearbeiten</b><ol class="leg"><li>Typ</li><li>Durchmesser</li><li>Vorschub</li><li>Speichern</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f32.png" target="_blank"><img src="manual/img/{L}/f32.png" loading="lazy" alt="Werkzeugkatalog"></a><figcaption><b>Abb. 33 – Werkzeugkatalog</b><ol class="leg"><li>Filter</li><li>Katalog (ins Lager übernehmen)</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f33.png" target="_blank"><img src="manual/img/{L}/f33.png" loading="lazy" alt="Wartung und Statistik"></a><figcaption><b>Abb. 34 – Wartung und Statistik</b><ol class="leg"><li>Betriebsstunden und Statistik</li><li>Wartungsliste</li><li>Wartung hinzufügen</li></ol></figcaption></figure>
 
 <h2 id="m11">11. Einstellungen und Maschinenprofil</h2>
 <ul>
@@ -108,12 +142,19 @@
 <li><b>Meldungen:</b> Push, Webhook oder E-Mail bei Auftrag fertig, Alarm, Not-Halt, Wartung.</li>
 <li><b>Kamera, HTTPS, Software-Update</b> (mit Sicherung zum Zurückrollen) und <b>GRBL-Einstellungen ($$)</b> für Admins.</li>
 </ul>
+<figure><a href="manual/img/{L}/f34.png" target="_blank"><img src="manual/img/{L}/f34.png" loading="lazy" alt="Verbindung"></a><figcaption><b>Abb. 35 – Verbindung</b><ol class="leg"><li>Serieller Port</li><li>Protokoll</li><li>Baudrate</li><li>Verbinden</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f35.png" target="_blank"><img src="manual/img/{L}/f35.png" loading="lazy" alt="Maschinenprofil"></a><figcaption><b>Abb. 36 – Maschinenprofil</b><ol class="leg"><li>Name</li><li>Arbeitsbereich (X, Y, Z)</li><li>Eilgang</li><li>Ursprung</li><li>Speichern</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f36.png" target="_blank"><img src="manual/img/{L}/f36.png" loading="lazy" alt="Maschinen-Galerie"></a><figcaption><b>Abb. 37 – Maschinen-Galerie</b><ol class="leg"><li>Maschine antippen übernimmt die Werte</li><li>Info zur gewählten Maschine (Richtwerte)</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f37.png" target="_blank"><img src="manual/img/{L}/f37.png" loading="lazy" alt="Benachrichtigungen"></a><figcaption><b>Abb. 38 – Benachrichtigungen</b><ol class="leg"><li>Benachrichtigungen ein</li><li>ntfy-Dienst</li><li>Server-Adresse</li><li>Test senden</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f38.png" target="_blank"><img src="manual/img/{L}/f38.png" loading="lazy" alt="HTTPS"></a><figcaption><b>Abb. 39 – HTTPS</b><ol class="leg"><li>HTTPS ein</li><li>Domain eintragen</li></ol></figcaption></figure>
+<figure><a href="manual/img/{L}/f39.png" target="_blank"><img src="manual/img/{L}/f39.png" loading="lazy" alt="Update und Backups"></a><figcaption><b>Abb. 40 – Update und Backups</b><ol class="leg"><li>Auf Update prüfen</li><li>Update-Datei hochladen</li><li>Backups verwalten</li></ol></figcaption></figure>
 
 <h2 id="m12">12. Benutzer und Rollen</h2>
 <table><tr><th>Rolle</th><th>Darf</th></tr>
 <tr><td>Betrachter</td><td>nur zusehen</td></tr>
 <tr><td>Bediener</td><td>fräsen, verfahren, CAM, Dateien</td></tr>
 <tr><td>Admin</td><td>zusätzlich Benutzer, Einstellungen, GRBL-Parameter</td></tr></table>
+<figure><a href="manual/img/{L}/f40.png" target="_blank"><img src="manual/img/{L}/f40.png" loading="lazy" alt="Benutzer und Rollen"></a><figcaption><b>Abb. 41 – Benutzer und Rollen</b><ol class="leg"><li>Benutzer anlegen, Rolle wählen (Admin, Bediener, Betrachter), Passwort zurücksetzen</li></ol></figcaption></figure>
 
 <h2 id="m13">13. Touch-Bedienung und Tastatur</h2>
 <ul>

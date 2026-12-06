@@ -365,3 +365,8 @@ img.logo{object-fit:contain}
 .manual .warn{background:#3a2a10;border-left:3px solid #e0a02b;padding:6px 10px;border-radius:4px;margin:8px 0}.manual .tip{background:#12303a;border-left:3px solid #4fd1c5;padding:6px 10px;border-radius:4px;margin:8px 0}
 .manual table{border-collapse:collapse;margin:8px 0;width:100%}.manual td,.manual th{border:1px solid #26333f;padding:4px 8px;text-align:left;vertical-align:top}.manual kbd{background:#26333f;border-radius:3px;padding:0 5px;font-size:.9em}
 @media(max-width:700px){.manual .toc ol{columns:1}}
+
+.manual figure{margin:14px 0;background:#10151b;border:1px solid #26333f;border-radius:8px;padding:8px}.manual figure img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:4px;border:1px solid #26333f}
+.manual figcaption{font-size:.92rem;margin-top:6px}.manual ol.leg{margin:.3em 0 0;padding-left:0;list-style:none;counter-reset:lg;columns:2;column-gap:20px}
+.manual ol.leg li{counter-increment:lg;padding-left:26px;position:relative;margin:.2em 0;break-inside:avoid}.manual ol.leg li::before{content:counter(lg);position:absolute;left:0;top:0;width:19px;height:19px;border-radius:50%;background:#d9342b;color:#fff;font-size:.75rem;text-align:center;line-height:19px;font-weight:700}
+@media(max-width:700px){.manual ol.leg{columns:1}}

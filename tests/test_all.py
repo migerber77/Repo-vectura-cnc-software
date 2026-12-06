@@ -1311,6 +1311,9 @@ def i18n_tests():
         h = open(os.path.join(web, "manual", l + ".html"), encoding="utf-8").read()
         ids[l] = re.findall(r'id="(m\d+)"', h)
         check(len(ids[l]) == 14, "Handbuch %s hat 14 Kapitel" % l)
+        _md = os.path.join(web, "manual"); _h = h
+        _imgs = set(re.findall(r'manual/img/\{L\}/(f\w+)\.png', _h))
+        check(len(_imgs) == 41 and all(os.path.exists(os.path.join(_md, "img", l, i + ".png")) for i in _imgs), "Handbuch %s: 41 Abbildungen vorhanden" % l)
     check(all(ids[l] == ids["de"] for l in ids), "Handbuch: gleiche Kapitel in allen Sprachen")
 
 

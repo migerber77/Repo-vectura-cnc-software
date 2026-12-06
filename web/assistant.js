@@ -62,7 +62,7 @@ async function diag() {
 }
 function open() {
   $('#asPanel').classList.remove('hidden'); $('#asBtn').classList.add('hidden');
-  if (!inited) { inited = true; talk(2500); add('b', '<p>Hallo! Ich bin dein Werkstatt-Helfer. Tippe deine Frage, schon nach dem ersten Buchstaben bekommst du Vorschläge.</p>'); chips(); }
+  if (!inited) { inited = true; talk(2500); add('b', '<p>Hallo! Ich bin dein Werkstatt-Helfer.</p>'); chips(); }
   setTimeout(() => $('#asInput').focus(), 50);
 }
 // Vorschläge beim Tippen: ab dem ersten Buchstaben, Treffer in Titel und Stichwörtern

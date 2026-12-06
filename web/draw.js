@@ -405,14 +405,24 @@ function drawFixtures() {
 function fxRender() {
   const ul = $('#fxList'); ul.innerHTML = '';
   FX.forEach((f, i) => {
-    const li = document.createElement('li'); li.style.flexWrap = 'wrap';
-    const fld = (k, lab, w) => '<label class="inl">' + lab + ' <input data-k="' + k + '" type="' + (k === 'name' ? 'text' : 'number') + '" step="any" value="' + (f[k] != null ? String(f[k]).replace(/"/g, '&quot;') : '') + '" style="width:' + (w || 64) + 'px"></label>';
-    li.innerHTML = fld('name', f.type === 'rect' ? 'Klemme' : 'Schraube', 110) + fld('x', 'X') + fld('y', 'Y') + (f.type === 'rect' ? fld('w', 'Breite') + fld('h', 'Tiefe') : fld('r', 'Radius')) + fld('z', 'Höhe') + fld('d', 'Dicke');
-    li.querySelectorAll('input').forEach(inp => inp.onchange = () => { const k = inp.dataset.k; f[k] = k === 'name' ? inp.value : (parseFloat(inp.value) || 0); D.coll = null; redraw(); });
-    const b = document.createElement('button'); b.textContent = 'Löschen'; b.className = 'b-danger'; b.onclick = () => { FX.splice(i, 1); FXSEL = -1; fxRender(); redraw(); }; li.appendChild(b);
+    const li = document.createElement('li'); li.className = 'fxc' + (i === FXSEL ? ' sel' : '');
+    const num = (k, lab, hint, val) => '<label class="fxf"><span>' + lab + '</span><span class="fxi"><input data-k="' + k + '" type="number" step="any" value="' + (val != null ? val : (f[k] != null ? f[k] : '')) + '"><em>mm</em></span>' + (hint ? '<small>' + hint + '</small>' : '') + '</label>';
+    const rect = f.type === 'rect', z = +f.z || 0, d = +f.d > 0 ? Math.min(+f.d, Math.max(z, 0.1)) : z;
+    const sc = 40 / Math.max(z, 1), svg = '<svg class="fxs" viewBox="0 0 125 64" aria-hidden="true"><line x1="6" y1="52" x2="104" y2="52" stroke="#8aa" stroke-width="1.5"/><text x="8" y="61" font-size="8" fill="#8aa" text-anchor="start">Z0 = Werkstück</text><rect x="30" y="' + (52 - z * sc) + '" width="50" height="' + Math.max(2, d * sc) + '" fill="#e05560" stroke="#ffd166"/><line x1="90" y1="52" x2="90" y2="' + (52 - z * sc) + '" stroke="#ffd166" stroke-width="1"/><text x="93" y="' + (52 - z * sc / 2 + 3) + '" font-size="9" fill="#ffd166">Höhe</text></svg>';
+    li.innerHTML = '<div class="fxh"><b>' + (rect ? '▭ Klemme' : '◯ Schraube') + '</b><input data-k="name" type="text" value="' + String(f.name || '').replace(/"/g, '&quot;') + '" placeholder="Name"><button class="b-danger" type="button">Löschen</button></div>' +
+      '<div class="fxg"><div class="fxgrp"><h5>Position <small>(von der Tischecke)</small></h5>' + num('x', 'X', 'von links') + num('y', 'Y', 'von vorne') + '</div>' +
+      '<div class="fxgrp"><h5>Grösse</h5>' + (rect ? num('w', 'Länge', 'links–rechts (X)') + num('h', 'Breite', 'vorne–hinten (Y)') : num('r', 'Durchmesser', 'rund', r3((+f.r || 0) * 2))) + '</div>' +
+      '<div class="fxgrp"><h5>Höhe</h5>' + num('z', 'Höhe', 'Oberkante über Z0') + num('d', 'Dicke', '0 = bis zum Tisch') + svg + '</div></div>';
+    li.onclick = ev => { if (FXSEL !== i && !ev.target.closest('button')) { FXSEL = i; D.sel = -1; fxRender(); redraw(); } };
+    li.querySelectorAll('input').forEach(inp => inp.onchange = () => {
+      const k = inp.dataset.k; if (k === 'name') f.name = inp.value;
+      else { const v = parseFloat(inp.value) || 0; f[k] = k === 'r' ? Math.max(0.25, v / 2) : (k === 'w' || k === 'h' ? Math.max(1, v) : v); }
+      D.coll = null; fxRender(); redraw();
+    });
+    li.querySelector('button').onclick = () => { FX.splice(i, 1); FXSEL = -1; fxRender(); redraw(); };
     ul.appendChild(li);
   });
-  if (!FX.length) ul.innerHTML = '<li class="muted">Keine Spannmittel eingetragen.</li>';
+  if (!FX.length) ul.innerHTML = '<li class="muted">Keine Spannmittel eingetragen. Oben «Schraube» oder «Klemme» wählen und auf den Tisch tippen.</li>';
 }
 function fxHandles(f) { return f.type === 'rect' ? [['sw', f.x, f.y], ['se', f.x + f.w, f.y], ['ne', f.x + f.w, f.y + f.h], ['nw', f.x, f.y + f.h]] : [['r', f.x + f.r, f.y]]; }
 function fxHit(p, tol) {
@@ -435,7 +445,7 @@ cv.addEventListener('pointerdown', ev => {
   }
   if (!mode) { if (FXSEL >= 0) { FXSEL = -1; redraw(); } return; }
   ev.stopImmediatePropagation(); ev.preventDefault();
-  FXSEL = idx; D.sel = -1; renderProps(); updateButtons();
+  FXSEL = idx; D.sel = -1; renderProps(); updateButtons(); fxRender();
   fxDrag = { idx, mode, p0: p, o: clone(FX[idx]), moved: false };
   try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
   redraw();

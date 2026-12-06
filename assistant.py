@@ -392,7 +392,7 @@ def manual_search(q, web_dir, lang="de", limit=2):
 
 
 def topics():
-    return [{"id": e["id"], "t": e["t"]} for e in KB]
+    return [{"id": e["id"], "t": e["t"], "k": e["k"]} for e in KB]
 
 
 def entry(eid):

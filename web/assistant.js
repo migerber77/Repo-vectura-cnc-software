@@ -4,7 +4,7 @@
 const C = window.CNC, $ = s => document.querySelector(s);
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TABN = { control: 'Steuerung', job: 'Auftrag', draw: 'Fräsen & CAM', cam: 'Fräsen & CAM', console: 'Konsole', shop: 'Werkstatt', settings: 'Einstellungen', manual: 'Handbuch' };
-let hist = [], aiOn = false, lastQ = '', inited = false;
+let topicsAll = [], hist = [], aiOn = false, lastQ = '', inited = false;
 function md(t) {
   const lines = esc(t).split('\n'); let out = '', ul = false;
   const inl = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
@@ -45,7 +45,7 @@ async function ask(q, ai) {
 }
 async function chips() {
   try {
-    const r = await C.api('GET', 'assistant/topics'); aiOn = r.ai; $('#asAi').classList.toggle('hidden', !aiOn);
+    const r = await C.api('GET', 'assistant/topics'); topicsAll = r.topics || []; aiOn = r.ai; $('#asAi').classList.toggle('hidden', !aiOn);
     const box = $('#asChips'); box.innerHTML = '';
     ['alu-gravieren', 'z-null', 'fraeser-bricht', 'vorschub-drehzahl', 'masse', 'alarm', 'sicherheit', 'platine', 'holz', 'spannen'].forEach(id => {
       const t = r.topics.find(x => x.id === id); if (!t) return;
@@ -62,9 +62,37 @@ async function diag() {
 }
 function open() {
   $('#asPanel').classList.remove('hidden'); $('#asBtn').classList.add('hidden');
-  if (!inited) { inited = true; talk(2500); add('b', '<p>Hallo! Ich bin dein Werkstatt-Helfer. Frag mich zum Beispiel: <b>Wie graviere ich Alu?</b>, <b>Mein Fräser bricht</b> oder <b>Alarm 2</b>.</p>'); chips(); }
+  if (!inited) { inited = true; talk(2500); add('b', '<p>Hallo! Ich bin dein Werkstatt-Helfer. Tippe deine Frage, schon nach dem ersten Buchstaben bekommst du Vorschläge.</p>'); chips(); }
   setTimeout(() => $('#asInput').focus(), 50);
 }
+// Vorschläge beim Tippen: ab dem ersten Buchstaben, Treffer in Titel und Stichwörtern
+const fold = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ß/g, 'ss');
+let sugEl = null, sugI = -1;
+function sugHide() { if (sugEl) sugEl.classList.add('hidden'); sugI = -1; }
+function sugShow() {
+  const inp = $('#asInput'); const q = fold(inp.value.trim());
+  if (!sugEl) { sugEl = document.createElement('div'); sugEl.id = 'asSug'; sugEl.className = 'assug hidden'; inp.parentNode.parentNode.insertBefore(sugEl, inp.parentNode); }
+  if (!q) return sugHide();
+  const sc = topicsAll.map(t => {
+    const ti = fold(t.t), words = ti.split(/[^a-z0-9$]+/); let s = 0;
+    if (ti.startsWith(q)) s = 9; else if (words.some(w => w.startsWith(q))) s = 7; else if (ti.includes(q)) s = 4;
+    else if ((t.k || []).some(k => fold(k).startsWith(q))) s = 5; else if ((t.k || []).some(k => fold(k).includes(q))) s = 2;
+    return [s, t];
+  }).filter(x => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 5);
+  sugEl.innerHTML = ''; sugI = -1;
+  if (!sc.length) return sugHide();
+  sc.forEach(([, t]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.t; b.onmousedown = ev => ev.preventDefault(); b.onclick = () => { inp.value = ''; sugHide(); ask(t.t); }; sugEl.appendChild(b); });
+  sugEl.classList.remove('hidden');
+}
+document.addEventListener('input', ev => { if (ev.target && ev.target.id === 'asInput') sugShow(); });
+document.addEventListener('keydown', ev => {
+  if (!ev.target || ev.target.id !== 'asInput' || !sugEl || sugEl.classList.contains('hidden')) return;
+  const bs = [...sugEl.querySelectorAll('button')];
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); sugI = (sugI + (ev.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('on', i === sugI)); }
+  else if (ev.key === 'Enter' && sugI >= 0) { ev.preventDefault(); ev.stopImmediatePropagation(); bs[sugI].click(); }
+  else if (ev.key === 'Escape') sugHide();
+}, true);
+document.addEventListener('click', ev => { if (!ev.target.closest || !ev.target.closest('.asin,#asSug')) sugHide(); });
 function close() { $('#asPanel').classList.add('hidden'); $('#asBtn').classList.remove('hidden'); }
 // Hilfe-Knopf: frei verschiebbar (Position wird gemerkt), damit er keinen Text verdeckt
 (function () {

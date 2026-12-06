@@ -181,6 +181,29 @@ function kidIdx(uid, acc) { acc = acc || []; if (!uid) return acc; D.shapes.forE
 function hostOfSel() { const s = D.shapes[D.sel]; if (!s) return null; return (s.parent && D.shapes.find(h => h.uid === s.parent)) || s; }
 function moveWithKids(s, dx, dy) { moveShape(s, dx, dy); kidIdx(s.uid).forEach(i => { if (D.shapes[i] !== s) moveShape(D.shapes[i], dx, dy); }); }
 const r3 = v => Math.round(v * 1000) / 1000;
+// Mehrfachauswahl und Gruppen: D.multi = gewählte Formen (Objekte), Gruppe = gleiche Kennung «grp»
+const newGrp = () => 'g' + Math.random().toString(36).slice(2, 9);
+function selList() {
+  const m = (D.multi || []).filter(o => D.shapes.includes(o)), cur = D.shapes[D.sel];
+  if (m.length > 1 && cur && m.includes(cur)) return m;
+  return cur ? [cur] : [];
+}
+function setSel(list) {
+  list = list.filter((o, i) => o && D.shapes.includes(o) && list.indexOf(o) === i);
+  D.multi = list.length > 1 ? list : [];
+  D.sel = list.length ? D.shapes.indexOf(list[list.length - 1]) : -1;
+}
+const grpMembers = s => (s.grp ? D.shapes.filter(o => o.grp === s.grp && !o.hidden && !o.locked) : [s]);
+function listBox(list) {
+  const b = [1e9, 1e9, -1e9, -1e9];
+  list.forEach(o => { const q = bbox(o); b[0] = Math.min(b[0], q[0]); b[1] = Math.min(b[1], q[1]); b[2] = Math.max(b[2], q[2]); b[3] = Math.max(b[3], q[3]); });
+  return b;
+}
+function withKids(list) {   // gewählte Formen samt ihren Löchern/Abfräsungen (ohne Doppelte)
+  const out = [...list];
+  list.forEach(o => kidIdx(o.uid).forEach(i => { if (!out.includes(D.shapes[i])) out.push(D.shapes[i]); }));
+  return out;
+}
 
 // ------------------------------------------------------------------ Ansicht
 const FLX = () => (((C.getCfg() || {}).machine || {}).flip_x ? -1 : 1);
@@ -327,7 +350,7 @@ function redraw() {
   drawZone();
   // Formen
   ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 3;   // dunkler Rand, damit Formen auf dem hellen Tisch lesbar bleiben
-  D.shapes.forEach((s, i) => { if (!s.hidden) drawShape(s, i === D.sel, false); });
+  const SS = new Set(selList()); D.shapes.forEach(s => { if (!s.hidden) drawShape(s, SS.has(s), false); });
   ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
   outOfTable().forEach(i => { const b = bbox(D.shapes[i]); ctx.strokeStyle = '#ff4d5a'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]); { const q = RC(b[0], b[1], b[2] - b[0], b[3] - b[1]); ctx.strokeRect(q[0] - 3, q[1] - 3, q[2] + 6, q[3] + 6); } ctx.setLineDash([]); });
   if (D.temp) drawShape(D.temp, false, true);
@@ -342,7 +365,16 @@ function redraw() {
   if (D.path && D.showPath) drawPath();
   drawMachine();
   // Auswahl
-  const s = D.shapes[D.sel];
+  const SL = selList(), s = SL.length === 1 ? SL[0] : null;
+  if (SL.length > 1) {
+    const b = listBox(SL), q = RC(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+    ctx.save(); ctx.strokeStyle = '#3b9eff'; ctx.lineWidth = 1.2; ctx.setLineDash([6, 4]); ctx.strokeRect(q[0] - 4, q[1] - 4, q[2] + 8, q[3] + 8); ctx.setLineDash([]);
+    ctx.fillStyle = '#3b9eff'; ctx.font = '11px sans-serif'; ctx.fillText(SL.length + ' Formen' + (SL.every(o => o.grp && o.grp === SL[0].grp) ? ' (Gruppe)' : ''), q[0] - 4, q[1] - 8); ctx.restore();
+  }
+  if (D.drag && D.drag.mode === 'marquee') {
+    const a = D.drag.a, c = D.drag.b, q = RC(Math.min(a[0], c[0]), Math.min(a[1], c[1]), Math.abs(c[0] - a[0]), Math.abs(c[1] - a[1]));
+    ctx.save(); ctx.fillStyle = 'rgba(59,158,255,0.12)'; ctx.strokeStyle = '#3b9eff'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]); ctx.fillRect(...q); ctx.strokeRect(...q); ctx.restore();
+  }
   if (s) {
     handlesOf(s).forEach(h => { ctx.fillStyle = '#fff'; ctx.strokeStyle = '#3b9eff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.rect(X(h.x) - 5, Y(h.y) - 5, 10, 10); ctx.fill(); ctx.stroke(); });
     if (s.type === 'text') { const b = textBox(s); ctx.strokeStyle = '#3b9eff55'; ctx.strokeRect(...RC(b[0], b[1], b[2] - b[0], b[3] - b[1])); }
@@ -637,11 +669,11 @@ function renderLayers() {
   ul.innerHTML = '';
   if (!D.shapes.length) { ul.innerHTML = '<li class="muted">Noch keine Formen</li>'; return; }
   for (let i = D.shapes.length - 1; i >= 0; i--) {
-    const s = D.shapes[i], li = document.createElement('li'); li.className = 'lay' + (i === D.sel ? ' sel' : '') + (s.hidden ? ' off' : '');
+    const s = D.shapes[i], li = document.createElement('li'); li.className = 'lay' + (selList().includes(s) ? ' sel' : '') + (s.hidden ? ' off' : '');
     const col = OPCOL[s.type === 'drill' ? 'drill' : (s.type === 'solid' ? 'solid' : (s.op || 'on'))] || '#888';
     const mk = (cls, html, title, fn, dis) => { const b = document.createElement('button'); b.className = cls; b.innerHTML = html; b.title = title; if (dis) b.disabled = true; b.onclick = ev => { ev.stopPropagation(); fn(); }; return b; };
     const dot = document.createElement('i'); dot.className = 'ldot'; dot.style.background = col; dot.title = 'Bearbeitung: ' + (OPS.find(o => o[0] === (s.op || 'on')) || ['', s.op])[1];
-    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = layerName(s, i);
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = (s.grp ? '⛓ ' : '') + layerName(s, i); if (s.grp) nm.title = 'Teil einer Gruppe';
     nm.ondblclick = ev => { ev.stopPropagation(); const v = prompt('Name der Ebene (leer = automatisch)', s.name || ''); if (v !== null) { pushUndo(); if (v.trim()) s.name = v.trim(); else delete s.name; changed(); } };
     li.append(
       mk('lb', s.hidden ? LI.eyeOff : LI.eye, s.hidden ? 'Einblenden' : 'Ausblenden (wird nicht gefräst)', () => { pushUndo(); s.hidden = !s.hidden; if (s.hidden && D.sel === i) D.sel = -1; changed(); }),
@@ -650,7 +682,12 @@ function renderLayers() {
       mk('lb', '▲', 'Nach vorne', () => { pushUndo(); [D.shapes[i], D.shapes[i + 1]] = [D.shapes[i + 1], D.shapes[i]]; if (D.sel === i) D.sel = i + 1; else if (D.sel === i + 1) D.sel = i; changed(); }, i === D.shapes.length - 1),
       mk('lb', '▼', 'Nach hinten', () => { pushUndo(); [D.shapes[i], D.shapes[i - 1]] = [D.shapes[i - 1], D.shapes[i]]; if (D.sel === i) D.sel = i - 1; else if (D.sel === i - 1) D.sel = i; changed(); }, i === 0),
       mk('lb', '✕', 'Löschen', () => { pushUndo(); D.shapes.splice(i, 1); D.sel = -1; changed(); }));
-    li.onclick = () => { D.sel = i; renderProps(); updateButtons(); redraw(); renderLayers(); };
+    li.onclick = ev => {
+      const cur = selList(), mem = grpMembers(s).filter(o => o !== s).concat([s]);
+      if (ev.shiftKey || ev.ctrlKey || ev.metaKey || D.multiMode) setSel(cur.includes(s) ? cur.filter(o => !mem.includes(o)) : cur.filter(o => !mem.includes(o)).concat(mem));
+      else setSel(mem);
+      renderProps(); updateButtons(); redraw(); renderLayers();
+    };
     ul.appendChild(li);
   }
 }
@@ -1404,7 +1441,7 @@ function applyTf(s, tf) {
 function cloneGroup(i) {
   const idx = [i, ...kidIdx(D.shapes[i].uid).filter(k => k !== i)], map = {};
   const host = D.shapes[i]; if (!host.uid) host.uid = newUid();
-  const cp = idx.map(k => { const c = clone(D.shapes[k]); if (c.uid) { const nu = newUid(); map[c.uid] = nu; c.uid = nu; } return c; });
+  const cp = idx.map(k => { const c = clone(D.shapes[k]); delete c.grp; if (c.uid) { const nu = newUid(); map[c.uid] = nu; c.uid = nu; } return c; });
   cp.forEach((c, n) => { if (c.parent && map[c.parent]) c.parent = map[c.parent]; else if (n > 0) c.parent = map[host.uid]; });
   if (!cp[0].uid) { cp[0].uid = newUid(); map[host.uid] = cp[0].uid; cp.forEach((c, n) => { if (n > 0) c.parent = cp[0].uid; }); }
   return cp;
@@ -1589,7 +1626,7 @@ function drawPath() {
 // ------------------------------------------------------------------ Änderungen / Undo
 function snapshot() { return JSON.stringify({ shapes: D.shapes, sel: D.sel }); }
 function pushUndo() { D.undo.push(snapshot()); if (D.undo.length > 100) D.undo.shift(); D.redo = []; updateButtons(); }
-function restore(js) { const o = JSON.parse(js); D.shapes = o.shapes; D.sel = o.sel < D.shapes.length ? o.sel : -1; changed(true); }
+function restore(js) { const o = JSON.parse(js); D.shapes = o.shapes; D.sel = o.sel < D.shapes.length ? o.sel : -1; D.multi = []; const c = D.shapes[D.sel]; if (c && c.grp) setSel(grpMembers(c).filter(x => x !== c).concat([c])); changed(true); }
 function undo() { if (!D.undo.length) return; D.redo.push(snapshot()); restore(D.undo.pop()); updateButtons(); }
 function redo() { if (!D.redo.length) return; D.undo.push(snapshot()); restore(D.redo.pop()); updateButtons(); }
 let saveTimer = null;
@@ -1604,6 +1641,7 @@ function changed(keepPath) {
 function updateButtons() {
   $('#dUndo').disabled = !D.undo.length; $('#dRedo').disabled = !D.redo.length;
   $('#dDup').disabled = $('#dDel').disabled = D.sel < 0;
+  { const n = selList().length; $('#dGroup').disabled = n < 2; $('#dMerge').disabled = n < 2; $('#dUngroup').disabled = !selList().some(o => o.grp); $('#dMulti').classList.toggle('on', !!D.multiMode); }
   $('#dCount').textContent = D.shapes.length + ' Form' + (D.shapes.length === 1 ? '' : 'en');
   $('#dFinish').classList.toggle('hidden', !D.poly);
 }
@@ -1639,8 +1677,15 @@ function numInput(label, key, val, step) {
 }
 function renderProps() {
   try { renderLayers(); } catch (e) { /* noch nicht initialisiert */ }
-  const box = $('#dProps'), s = D.shapes[D.sel];
+  const box = $('#dProps'), s = D.shapes[D.sel], SLm = selList();
   box.innerHTML = '';
+  if (SLm.length > 1) {
+    const grouped = SLm.every(o => o.grp && o.grp === SLm[0].grp);
+    box.innerHTML = '<div class="small"><b>' + SLm.length + ' Formen gewählt</b>' + (grouped ? ' (Gruppe)' : '') + '</div><div class="small muted">Verschieben: eine der Formen ziehen. «Gruppieren» hält sie dauerhaft zusammen, «Verschmelzen» macht daraus eine einzige Form (nur Rechtecke, Kreise, Polygone).</div>' +
+      '<div class="row wrap" style="gap:6px;margin-top:6px"><button type="button" data-mg="group">Gruppieren</button><button type="button" data-mg="ungroup">Gruppe lösen</button><button type="button" data-mg="merge" class="b-ok">Verschmelzen</button></div>';
+    box.querySelector('[data-mg=group]').onclick = groupSel; box.querySelector('[data-mg=ungroup]').onclick = ungroupSel; box.querySelector('[data-mg=merge]').onclick = mergeSel;
+    return;
+  }
   if (!s) { box.innerHTML = '<div class="muted small">Keine Form ausgewählt. Wähle eine Form oder zeichne eine neue.</div>'; return; }
   if (s.type === 'text') txSync(s);
   const names = { rect: 'Rechteck', ellipse: 'Kreis / Ellipse', line: 'Linie', polyline: 'Linienzug', polygon: 'Polygon', text: 'Text', drill: 'Bohrung', solid: '3D-Form' };
@@ -1949,7 +1994,7 @@ cv.addEventListener('pointerdown', ev => {
   }
   if (ev.button === 1 || t === 'hand') { D.drag = { mode: 'pan', sx: sp[0], sy: sp[1], ox: D.view.ox, oy: D.view.oy }; cv.style.cursor = 'grabbing'; return; }
   if (t === 'select') {
-    const s = D.shapes[D.sel];
+    const SL0 = selList(), s = SL0.length === 1 ? SL0[0] : null, addMode = ev.shiftKey || ev.ctrlKey || ev.metaKey || D.multiMode;
     if (s && !s.locked && !s.hidden) {
       const h = handlesOf(s).find(h => Math.abs(X(h.x) - sp[0]) <= 9 && Math.abs(Y(h.y) - sp[1]) <= 9);
       if (h) { pushUndo(); D.drag = { mode: 'handle', id: h.id, orig: clone(s) }; return; }
@@ -1957,9 +2002,18 @@ cv.addEventListener('pointerdown', ev => {
     let idx = -1;
     for (let i = D.shapes.length - 1; i >= 0; i--) if (!D.shapes[i].hidden && !D.shapes[i].locked && hit(D.shapes[i], raw, tol)) { idx = i; break; }
     if (idx >= 0) {
-      D.sel = idx; renderProps(); updateButtons();
-      D.drag = { mode: 'move', start: raw, orig: clone(D.shapes[idx]), pushed: false };
-    } else { D.sel = -1; renderProps(); updateButtons(); D.drag = { mode: 'pan', sx: sp[0], sy: sp[1], ox: D.view.ox, oy: D.view.oy }; }
+      const hs = D.shapes[idx], mem = grpMembers(hs).filter(o => o !== hs).concat([hs]), cur = selList();
+      if (addMode) {   // Umschalt/Strg-Klick oder «Mehrfach»: zur Auswahl hinzufügen bzw. entfernen
+        setSel(cur.includes(hs) ? cur.filter(o => !mem.includes(o)) : cur.filter(o => !mem.includes(o)).concat(mem));
+        renderProps(); updateButtons(); redraw(); return;
+      }
+      if (cur.length > 1 && cur.includes(hs)) D.sel = idx; else setSel(mem);
+      renderProps(); updateButtons();
+      const sl = selList();
+      if (sl.length > 1) D.drag = { mode: 'mmove', start: raw, items: withKids(sl).map(o => [o, clone(o)]), pushed: false };
+      else D.drag = { mode: 'move', start: raw, orig: clone(D.shapes[idx]), pushed: false };
+    } else if (addMode) { D.drag = { mode: 'marquee', a: raw, b: raw, base: ev.shiftKey || ev.ctrlKey || ev.metaKey ? SL0 : [] }; }
+    else { setSel([]); renderProps(); updateButtons(); D.drag = { mode: 'pan', sx: sp[0], sy: sp[1], ox: D.view.ox, oy: D.view.oy }; }
     redraw(); return;
   }
   const p = snapPt(raw, -1);
@@ -2004,6 +2058,14 @@ cv.addEventListener('pointermove', ev => {
   const dr = D.drag;
   if (!dr) { if (D.poly || D.tool !== 'select') redraw(); return; }
   if (dr.mode === 'pan') { D.view.ox = dr.ox + sp[0] - dr.sx; D.view.oy = dr.oy + sp[1] - dr.sy; redraw(); return; }
+  if (dr.mode === 'marquee') { dr.b = raw; redraw(); return; }
+  if (dr.mode === 'mmove') {
+    if (!dr.pushed) { pushUndo(); dr.pushed = true; }
+    let dx = raw[0] - dr.start[0], dy = raw[1] - dr.start[1];
+    if (D.snap > 0) { const b = bbox(dr.items[0][1]); dx = Math.round((b[0] + dx) / D.snap) * D.snap - b[0]; dy = Math.round((b[1] + dy) / D.snap) * D.snap - b[1]; }
+    dr.items.forEach(([o, orig]) => { Object.assign(o, clone(orig)); moveShape(o, dx, dy); });
+    D.path = null; redraw(); return;
+  }
   if (dr.mode === 'move') {
     if (!dr.pushed) { pushUndo(); dr.pushed = true; }
     const s = D.shapes[D.sel]; Object.assign(s, clone(dr.orig));
@@ -2070,7 +2132,14 @@ function endDrag(ev) {
       ['x', 'y', 'w', 'h', 'cx', 'cy', 'rx', 'ry'].forEach(k => { if (k in t) t[k] = r3(t[k]); });
       addShape(t);
     } else redraw();
-  } else if (dr.mode === 'move' || dr.mode === 'handle') changed();
+  } else if (dr.mode === 'marquee') {
+    const a = dr.a, c = dr.b, x0 = Math.min(a[0], c[0]), x1 = Math.max(a[0], c[0]), y0 = Math.min(a[1], c[1]), y1 = Math.max(a[1], c[1]);
+    if (ev.type === 'pointerup' && (x1 - x0) * D.view.s > 4 && (y1 - y0) * D.view.s > 4) {
+      let hit = D.shapes.filter(o => { if (o.hidden || o.locked) return false; const b = bbox(o); return b[0] >= x0 && b[2] <= x1 && b[1] >= y0 && b[3] <= y1; });
+      hit.slice().forEach(o => grpMembers(o).forEach(g => { if (!hit.includes(g)) hit.push(g); }));
+      setSel(dr.base.filter(o => !hit.includes(o)).concat(hit)); renderProps(); updateButtons();
+    }
+  } else if (dr.mode === 'move' || dr.mode === 'handle' || dr.mode === 'mmove') changed();
   D.temp = null; redraw();
 }
 cv.addEventListener('contextmenu', ev => ev.preventDefault());
@@ -2111,19 +2180,57 @@ document.addEventListener('keydown', ev => {
   if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 'z') { ev.preventDefault(); ev.shiftKey ? redo() : undo(); return; }
   if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 'y') { ev.preventDefault(); redo(); return; }
   if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 'd') { ev.preventDefault(); dup(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 'a') { ev.preventDefault(); setSel(D.shapes.filter(o => !o.hidden && !o.locked && !o.parent)); renderProps(); updateButtons(); redraw(); return; }
+  if ((ev.ctrlKey || ev.metaKey) && k.toLowerCase() === 'g') { ev.preventDefault(); ev.shiftKey ? ungroupSel() : groupSel(); return; }
   if (k === 'Enter' && D.poly) { finishPoly(); return; }
   if (k === 'Escape') { D.poly = null; D.temp = null; D.drag = null; setTool('select'); return; }
   if ((k === 'Delete' || k === 'Backspace') && D.sel >= 0) { ev.preventDefault(); del(); return; }
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[k];
-  if (arrows && D.sel >= 0 && !keyJogOn()) { ev.preventDefault(); const st = D.snap || 0.1; pushUndo(); moveWithKids(D.shapes[D.sel], arrows[0] * st, arrows[1] * st); changed(); }
+  if (arrows && D.sel >= 0 && !keyJogOn()) { ev.preventDefault(); const st = D.snap || 0.1; pushUndo(); withKids(selList()).forEach(o => moveShape(o, arrows[0] * st, arrows[1] * st)); changed(); }
 });
-function dup() { if (D.sel < 0) return; pushUndo(); const c = clone(D.shapes[D.sel]); delete c.uid; moveShape(c, 5, -5); D.shapes.push(c); D.sel = D.shapes.length - 1; changed(); }
+function dup() {
+  const sl = selList(); if (!sl.length) return; pushUndo();
+  if (sl.length === 1) { const c = clone(sl[0]); delete c.uid; delete c.grp; moveShape(c, 5, -5); D.shapes.push(c); D.sel = D.shapes.length - 1; D.multi = []; changed(); return; }
+  const um = {}, gm = {}, cps = sl.map(o => { const c = clone(o); if (o.uid) { um[o.uid] = c.uid = newUid(); } if (o.grp) c.grp = gm[o.grp] = gm[o.grp] || newGrp(); moveShape(c, 5, -5); return c; });
+  cps.forEach(c => { if (c.parent && um[c.parent]) c.parent = um[c.parent]; else delete c.parent; });
+  cps.forEach(c => D.shapes.push(c)); setSel(cps); changed();
+}
 function del() {
   if (D.sel < 0) return; pushUndo();
-  const rm = new Set([D.sel, ...kidIdx(D.shapes[D.sel].uid)]);
-  D.shapes = D.shapes.filter((_, i) => !rm.has(i)); D.sel = -1; changed();
+  const sl = selList(), rm = new Set();
+  sl.forEach(o => { rm.add(D.shapes.indexOf(o)); kidIdx(o.uid).forEach(i => rm.add(i)); });
+  D.shapes = D.shapes.filter((_, i) => !rm.has(i)); D.sel = -1; D.multi = []; changed();
   if (rm.size > 1) C.toast((rm.size - 1) + ' zugehörige Bohrung(en)/Fräsung(en) mit gelöscht');
 }
+function groupSel() {
+  const sl = selList(); if (sl.length < 2) return C.toast('Zuerst mindestens zwei Formen wählen (Umschalt-Klick oder «Mehrfach»)', true);
+  pushUndo(); const g = newGrp(); sl.forEach(o => { o.grp = g; }); changed(); C.toast(sl.length + ' Formen gruppiert – sie lassen sich jetzt zusammen verschieben');
+}
+function ungroupSel() {
+  const sl = selList().filter(o => o.grp); if (!sl.length) return C.toast('Die Auswahl enthält keine Gruppe', true);
+  pushUndo(); sl.forEach(o => { delete o.grp; }); changed(); C.toast('Gruppe gelöst');
+}
+async function mergeSel() {
+  const sl = selList(); if (sl.length < 2) return C.toast('Zuerst mindestens zwei Formen wählen (Umschalt-Klick oder «Mehrfach»)', true);
+  const ok = sl.filter(o => ['rect', 'ellipse', 'polygon'].includes(o.type));
+  if (ok.length < 2) return C.toast('Verschmelzen geht nur mit Rechteck, Kreis/Ellipse und Polygon (nicht mit Text, Linie oder 3D-Körper)', true);
+  let r; try { r = await C.api('POST', 'geom', { op: 'unionall', polys: ok.map(o => polyOf(o).pts.map(p => [p[0], p[1]])) }); } catch (e) { return C.toast(e.message, true); }
+  if (!r || !r.rings.length) return C.toast('Das Ergebnis ist leer', true);
+  pushUndo();
+  const first0 = D.shapes.filter(o => ok.includes(o))[0], outs = r.rings.filter(g => !g.hole), holes = r.rings.filter(g => g.hole);
+  const res = outs.map(g => { const o = newPoly(first0, g.pts); o.uid = newUid(); return o; });
+  const inPoly = (pt, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  holes.forEach(h => { const o = newPoly(first0, h.pts); o.op = 'inside'; const k = outs.findIndex(g => inPoly(h.pts[0], g.pts)); o.parent = res[k >= 0 ? k : 0].uid; res.push(o); });
+  const kids = withKids(ok).filter(o => !ok.includes(o) && ok.some(p => p.uid && o.parent === p.uid));
+  kids.forEach(k => { k.parent = res[0].uid; });
+  D.shapes = D.shapes.filter(o => !ok.includes(o));
+  if (outs.length > 1) { const g = newGrp(); res.forEach(o => { o.grp = g; }); }
+  res.forEach(o => D.shapes.push(o));
+  setSel(outs.length > 1 ? res : [res[0]]); changed();
+  C.toast(ok.length + ' Formen verschmolzen' + (outs.length > 1 ? ' – ' + outs.length + ' getrennte Teile (als Gruppe)' : '') + (holes.length ? ', ' + holes.length + ' Loch/Löcher als Innenkontur' : '') + (ok.length < sl.length ? ' (' + (sl.length - ok.length) + ' Form(en) ohne Verschmelzen übrig)' : ''));
+}
+$('#dGroup').onclick = groupSel; $('#dUngroup').onclick = ungroupSel; $('#dMerge').onclick = mergeSel;
+$('#dMulti').onclick = () => { D.multiMode = !D.multiMode; updateButtons(); C.toast(D.multiMode ? 'Mehrfach an: Formen antippen zum Hinzufügen/Entfernen, auf leere Fläche ziehen = Rahmen' : 'Mehrfach aus'); };
 $('#dDup').onclick = dup; $('#dDel').onclick = del; $('#dUndo').onclick = undo; $('#dRedo').onclick = redo;
 $('#dFit').onclick = fit;
 $('#dSnap').onchange = () => { D.snap = parseFloat($('#dSnap').value) || 0; C.store('cnc-draw-snap', D.snap); };

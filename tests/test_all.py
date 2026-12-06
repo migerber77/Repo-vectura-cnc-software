@@ -218,6 +218,13 @@ def geom_tests():
     check(abs(tot(geom.boolean(A, sq(10, 0, 10, 10), "union")) - 200) < 1e-3, "Gemeinsame Kante: Vereinigung 200")
     check(abs(tot(geom.boolean(A, [[4, -1], [6, -1], [6, 12], [4, 12]], "diff")) - 80) < 1e-6, "Schnitt durch die Mitte: zwei Teile, Fläche 80")
     check(abs(abs(geom.area(geom.corners(A, 2, "chamfer"))) - 92) < 1e-6, "Fasen: Fläche 92")
+    ua = geom.union_all([sq(0, 0, 10, 10), sq(5, 5, 10, 10), sq(12, 0, 10, 10)])
+    check(len(ua) == 1 and abs(tot(ua) - 260) < 1e-3, "Mehrere Formen verschmelzen: 1 Form, Fläche 260")
+    cc = lambda cx, cy, rr: [[cx + rr * math.cos(2 * math.pi * i / 40), cy + rr * math.sin(2 * math.pi * i / 40)] for i in range(40)]
+    ring = geom.union_all([cc(10, 0, 6), cc(0, 10, 6), cc(-10, 0, 6), cc(0, -10, 6), cc(10, 10, 6), cc(-10, 10, 6), cc(10, -10, 6), cc(-10, -10, 6)])
+    check(sum(1 for q in ring if q["hole"]) == 1 and sum(1 for q in ring if not q["hole"]) == 1, "Kreisring aus 8 Kreisen: Aussenkontur + 1 Loch")
+    check(len(geom.union_all([sq(0, 0, 5, 5), sq(20, 20, 5, 5)])) == 2, "Getrennte Formen bleiben getrennt")
+    check(len(geom.run({"op": "unionall", "polys": [sq(0, 0, 4, 4), sq(2, 2, 4, 4)]})["rings"]) == 1, "unionall über run()")
     check(abs(geom.area(geom.corners(A, 2, "round")) - (100 - (4 - math.pi) * 4)) < 0.3, "Runden: Fläche stimmt")
     check(abs(geom.area(geom.offset(A, 1)) - (144 - (4 - math.pi))) < 0.1, "Versatz +1 mm")
 

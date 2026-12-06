@@ -269,9 +269,58 @@ def corners(pts, r, mode="round"):
     return [list(p) for p in clean(out)]
 
 
+def union_all(polys):
+    """Vereinigt viele geschlossene Formen. Rückgabe: Liste {pts, hole}."""
+    pool = []
+    for p in polys:
+        c = clean(p)
+        if len(c) >= 3 and abs(area(c)) > 1e-9:
+            pool.append(c if area(c) > 0 else c[::-1])
+    if len(pool) < 1:
+        raise ValueError("Zu wenige Formen")
+    orig = [list(p) for p in pool]
+    bbs = lambda r: (min(x for x, _ in r), min(y for _, y in r), max(x for x, _ in r), max(y for _, y in r))
+    holes = []
+    again = True
+    while again and len(pool) > 1:
+        again = False
+        for i in range(len(pool)):
+            bi = bbs(pool[i])
+            for j in range(i + 1, len(pool)):
+                bj = bbs(pool[j])
+                if bi[2] < bj[0] - 1e-6 or bj[2] < bi[0] - 1e-6 or bi[3] < bj[1] - 1e-6 or bj[3] < bi[1] - 1e-6:
+                    continue
+                try:
+                    res = boolean(pool[i], pool[j], "union")
+                except ValueError:
+                    continue
+                outs = [r for r in res if not r["hole"]]
+                if len(outs) == 1:
+                    holes += [r["pts"] for r in res if r["hole"]]
+                    pool[i] = [tuple(q) for q in outs[0]["pts"]]
+                    del pool[j]
+                    again = True
+                    break
+            if again:
+                break
+    keep = []
+    for h in holes:                                          # Löcher, die eine spätere Form wieder zudeckt, entfallen
+        cx = sum(x for x, _ in h) / len(h)
+        cy = sum(y for _, y in h) / len(h)
+        if inside((cx, cy), h) and any(inside((cx, cy), o) for o in orig):
+            continue
+        keep.append(h)
+    return [{"pts": [list(q) for q in r], "hole": False} for r in pool] + [{"pts": [list(q) for q in h], "hole": True} for h in keep]
+
+
 def run(req):
     """Eingang für den Server: {op, a, b, d}."""
     op = req.get("op")
+    if op == "unionall":
+        polys = req.get("polys") or []
+        if len(polys) > 80:
+            raise ValueError("Zu viele Formen (max. 80)")
+        return {"rings": union_all(polys)}
     a = req.get("a") or []
     if op in ("union", "inter", "diff"):
         return {"rings": boolean(a, req.get("b") or [], op)}

@@ -638,4 +638,56 @@ C.onMsg = m => {
   if (m.type === 'heightmap') { hmState = m; renderHm(); if (!m.running) loadHm(); }
   if (m.type === 'job') { updateResumeHint(m); if (['done', 'stopped', 'error'].includes(m.state)) setTimeout(loadShop, 600); }
 };
+
+// ------------------------------------------------------------ Maschinenauswahl (Bilder sind Zeichnungen, keine Fotos)
+const MACHINES = [
+  { id: 'ttc3018', brand: 'Two Trees', name: 'TTC3018 Pro', kind: 'small', col: '#2f6fd0', x: 300, y: 180, z: 45, rapid: 1000, rpm: 10000, spW: '≈ 100–200 W', ctrl: 'GRBL (USB)', note: 'Die Maschine dieser Installation. Typische 3018-Bauweise mit Spindel an einer Säule.' },
+  { id: 'genmitsu3018', brand: 'Genmitsu', name: '3018-PROVer V2', kind: 'small', col: '#e0702b', x: 285, y: 180, z: 40, rapid: 2000, rpm: 10000, spW: '≈ 200 W', ctrl: 'GRBL 1.1 (USB)', note: 'Herstellerangabe 11,2 × 7,1 × 1,6 Zoll. Mit Endschaltern und Not-Aus.' },
+  { id: 'vevor3018', brand: 'VEVOR', name: '3018, 500-W-Spindel', kind: 'small', col: '#d4372c', x: 300, y: 180, z: 80, rapid: 1500, rpm: 12000, spW: '500 W', ctrl: 'GRBL, Offline-Steuerung', note: 'Herstellerangabe 300 × 180 × 80 mm.' },
+  { id: 'twotrees450', brand: 'Two Trees', name: 'TTC450 / TTC450 Pro', kind: 'htype', col: '#3a8f5c', x: 460, y: 460, z: 80, rapid: 800, rpm: 8000, spW: '80 W (500 W optional)', ctrl: 'ESP32/DLC32, GRBL-kompatibel', note: 'Herstellerangabe 460 × 460 × 80 mm, langsam (≈ 800 mm/min).' },
+  { id: 'twotrees6050', brand: 'Two Trees', name: 'TTC6050', kind: 'htype', col: '#3a8f5c', x: 600, y: 500, z: 100, rapid: 1500, rpm: 12000, spW: '500 W', ctrl: 'GRBL-kompatibel', note: 'Herstellerangabe 600 × 500 × 100 mm.' },
+  { id: 'vevor4040', brand: 'VEVOR', name: '4040, 100-W-Spindel', kind: 'htype', col: '#d4372c', x: 400, y: 400, z: 95, rapid: 1500, rpm: 10000, spW: '100 W', ctrl: 'GRBL (USB)', note: 'Herstellerangabe 15,75 × 15,75 × 3,74 Zoll.' },
+  { id: 'prover4030', brand: 'Genmitsu', name: 'PROVerXL 4030 V2', kind: 'router', col: '#e0702b', x: 400, y: 300, z: 110, rapid: 5000, rpm: 10000, spW: '400 W', ctrl: 'GRBL 1.1h (USB)', note: 'Kugelumlaufspindeln, Closed-Loop-Motoren, bis 5000 mm/min.' },
+  { id: 'prover6050', brand: 'Genmitsu', name: 'PROVerXL 6050 Plus', kind: 'router', col: '#e0702b', x: 600, y: 500, z: 115, rapid: 5000, rpm: 10000, spW: '≈ 400 W', ctrl: 'GRBL (USB)', note: 'Herstellerangabe 600 × 500 × 115 mm.' },
+  { id: 'cnc6040', brand: 'China-Standard', name: 'CNC 6040 (800 W wassergekühlt)', kind: 'bridge', col: '#2b7fb8', x: 600, y: 400, z: 75, rapid: 3000, rpm: 24000, spW: '800 W – 2,2 kW (Frequenzumrichter)', ctrl: 'oft Mach3/LPT oder eigene USB-Karte – für diese Software GRBL-Umbau nötig', note: 'Arbeitsbereich je nach Händler 600 × 400 × 65–80 mm (manche geben X und Y vertauscht an: bei Bedarf tauschen).' },
+  { id: 'cnc6040v', brand: 'VEVOR', name: 'CNC 6040, 4-Achs', kind: 'bridge', col: '#d4372c', x: 400, y: 600, z: 75, rapid: 3000, rpm: 24000, spW: '800 W (24000 U/min)', ctrl: 'eigene USB-Steuerkarte – GRBL-Umbau nötig', note: 'Herstellerangabe 395 × 600 × 75 mm.' },
+  { id: 'shapeoko4', brand: 'Carbide 3D', name: 'Shapeoko 4 Standard', kind: 'rail', col: '#c9a227', x: 444.5, y: 444.5, z: 101.6, rapid: 5000, rpm: 24000, spW: 'Trimmfräse (Compact Router)', ctrl: 'Carbide Motion (GRBL-basiert)', note: 'Herstellerangabe 17,5 × 17,5 × 4 Zoll. Die XL-Version hat 838 × 444 mm.' },
+  { id: 'shapeoko4xl', brand: 'Carbide 3D', name: 'Shapeoko 4 XL', kind: 'rail', col: '#c9a227', x: 838.2, y: 444.5, z: 101.6, rapid: 5000, rpm: 24000, spW: 'Trimmfräse', ctrl: 'Carbide Motion (GRBL-basiert)', note: 'Herstellerangabe 33 × 17,5 × 4 Zoll.' },
+  { id: 'workbee1010', brand: 'OpenBuilds', name: 'WorkBee 1010', kind: 'rail', col: '#8a8f98', x: 824, y: 780, z: 122, rapid: 3000, rpm: 24000, spW: 'Trimmfräse oder Spindel (frei wählbar)', ctrl: 'GRBL (xPro/BlackBox)', note: 'Angabe des Händlers: 824 × 780 × 122 mm.' },
+  { id: 'workbee1050', brand: 'OpenBuilds', name: 'WorkBee 1050', kind: 'rail', col: '#8a8f98', x: 317, y: 762, z: 122, rapid: 3000, rpm: 24000, spW: 'Trimmfräse oder Spindel', ctrl: 'GRBL', note: 'Schmale Bauform, 317 × 762 × 122 mm.' }
+];
+function machSvg(m, w) {
+  const f = m.col, d = '#26303b', l = '#aebccb', sw = 3;
+  let b = '<rect x="6" y="94" width="148" height="6" rx="2" fill="#3d4854"/>';                         // Grundplatte
+  b += '<rect x="22" y="84" width="116" height="10" rx="2" fill="#6b7886"/>';                          // Tisch
+  b += '<path d="M34 89h92" stroke="#3d4854" stroke-width="1.5" stroke-dasharray="6 5"/>';           // T-Nuten
+  if (m.kind === 'small') {   // 3018: Säule hinten, Spindel an der Säule
+    b += '<rect x="108" y="24" width="14" height="62" rx="2" fill="' + f + '"/><rect x="92" y="38" width="22" height="30" rx="3" fill="' + d + '"/><rect x="82" y="44" width="14" height="20" rx="3" fill="' + l + '"/><path d="M86 64l3 16 3-16z" fill="' + l + '"/>';
+  } else if (m.kind === 'bridge') {   // 6040: schweres Portal mit grosser, wassergekühlter Spindel
+    b += '<rect x="22" y="30" width="14" height="56" fill="' + f + '"/><rect x="124" y="30" width="14" height="56" fill="' + f + '"/><rect x="22" y="24" width="116" height="14" rx="2" fill="' + f + '"/><rect x="66" y="38" width="28" height="22" rx="2" fill="' + d + '"/><rect x="68" y="50" width="24" height="26" rx="5" fill="#4aa3d6"/><rect x="74" y="76" width="12" height="6" fill="' + l + '"/><path d="M78 82l2 6 2-6z" fill="' + l + '"/>';
+  } else if (m.kind === 'rail') {   // Shapeoko/WorkBee: offener Rahmen, Portal auf Schienen, Trimmfräse
+    b += '<rect x="14" y="76" width="132" height="6" fill="' + f + '"/><rect x="22" y="40" width="10" height="38" fill="' + f + '"/><rect x="128" y="40" width="10" height="38" fill="' + f + '"/><rect x="22" y="36" width="116" height="10" rx="2" fill="' + f + '"/><rect x="68" y="44" width="24" height="14" fill="' + d + '"/><rect x="70" y="56" width="20" height="20" rx="4" fill="#d84b3a"/><rect x="76" y="76" width="8" height="6" fill="' + l + '"/><path d="M78 82l2 6 2-6z" fill="' + l + '"/>';
+  } else {   // htype (Two Trees / VEVOR): Portal mit dicker Querstrebe, Display
+    b += '<rect x="26" y="32" width="12" height="54" fill="' + f + '"/><rect x="122" y="32" width="12" height="54" fill="' + f + '"/><rect x="26" y="28" width="108" height="12" rx="2" fill="' + f + '"/><rect x="70" y="40" width="22" height="18" rx="2" fill="' + d + '"/><rect x="72" y="54" width="18" height="20" rx="5" fill="' + l + '"/><path d="M78 74l3 12 3-12z" fill="' + l + '"/><rect x="40" y="12" width="20" height="13" rx="2" fill="#10151b" stroke="' + f + '"/>';
+  }
+  return '<svg viewBox="0 0 160 106" width="' + (w || 96) + '" height="' + Math.round((w || 96) * 106 / 160) + '" aria-hidden="true">' + b + '</svg>';
+}
+(function () {
+  const grid = $('#mGrid'); if (!grid) return;
+  const info = $('#mInfo');
+  const sizeTxt = m => m.x + ' × ' + m.y + ' × ' + m.z + ' mm';
+  MACHINES.forEach(m => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'sg'; b.dataset.id = m.id; b.title = m.brand + ' ' + m.name;
+    b.innerHTML = machSvg(m, 96) + '<b>' + esc(m.name) + '</b><span class="muted">' + esc(m.brand) + '</span><span class="muted">' + sizeTxt(m) + '</span>';
+    b.onclick = () => {
+      grid.querySelectorAll('.sg').forEach(e => e.classList.toggle('on', e === b));
+      info.innerHTML = '<div class="mach-info">' + machSvg(m, 150) + '<div><b>' + esc(m.brand + ' ' + m.name) + '</b><br>Arbeitsbereich: ' + sizeTxt(m) + '<br>Spindel: ' + esc(m.spW) + ', ' + m.rpm + ' U/min<br>Steuerung: ' + esc(m.ctrl) + '<br><span class="muted small">' + esc(m.note) + '</span></div></div>' +
+        '<div class="row"><button type="button" id="mUse" class="b-ok">In Felder übernehmen</button><button type="button" id="mUseSave">Übernehmen und speichern</button></div>';
+      const fill = () => { $('#mName').value = m.brand === 'China-Standard' ? m.name : m.brand + ' ' + m.name; $('#mX').value = m.x; $('#mY').value = m.y; $('#mZ').value = m.z; $('#mRapid').value = m.rapid; $('#mRpm').value = m.rpm; };
+      $('#mUse').onclick = () => { fill(); C.toast('Werte eingetragen – unten «Speichern» drücken'); };
+      $('#mUseSave').onclick = () => { fill(); $('#saveProfile').click(); };
+    };
+    grid.appendChild(b);
+  });
+})();
 })();

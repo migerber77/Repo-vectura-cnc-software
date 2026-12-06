@@ -357,3 +357,4 @@ img.logo{object-fit:contain}
 #dMtGrid{max-height:420px;overflow:auto}
 
 .foldh{cursor:pointer;user-select:none}.foldh::after{content:'▾';float:right;opacity:.6}.card.folded>.foldh::after{content:'▸'}.card.folded>:not(h3){display:none!important}
+.mgrid{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}.mgrid .sg b{font-weight:600}.mach-info{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.mach-info svg{flex:0 0 auto;background:#10151b;border-radius:8px;padding:4px}

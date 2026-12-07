@@ -642,6 +642,24 @@ function speedLabels() {
 }
 ['#jogXY', '#jogZ'].forEach(id => { const s = load(id, null); if (s) $(id).value = s; $(id).oninput = speedLabels; });
 speedLabels();
+// Schnellwahl: Spindeldrehzahl (Prozent der max. Drehzahl) und Verfahrgeschwindigkeit
+function smaxV() { return +((cfg.machine || {}).spindle_max) || 1000; }
+$$('.presets[data-sp]').forEach(row => {
+  [['25 %', .25], ['50 %', .5], ['75 %', .75], ['Max', 1]].forEach(([t, f]) => {
+    const b = document.createElement('button'); b.textContent = t; b.className = 'small';
+    b.onclick = () => { const inp = $('#' + row.dataset.sp); inp.value = Math.round(smaxV() * f); inp.dispatchEvent(new Event('input')); $$('.presets[data-sp]').forEach(r => { const o = $('#' + r.dataset.sp); if (o !== inp) o.value = inp.value; }); };
+    row.appendChild(b);
+  });
+});
+[['#jogXY', 1500], ['#jogZ', 500]].forEach(([id]) => {
+  const r = $(id).closest('.slrow'), row = document.createElement('div'); row.className = 'row presets';
+  [['Langsam', .05], ['Mittel', .25], ['Schnell', .6], ['Max', 1]].forEach(([t, f]) => {
+    const b = document.createElement('button'); b.textContent = (window.CNC_I18N ? window.CNC_I18N.t(t) : t); b.className = 'small'; b.dataset.i18n = t;
+    b.onclick = () => { const e = $(id), st = +e.step || 1, v = Math.round((+e.max) * f / st) * st; e.value = Math.max(+e.min, v); speedLabels(); };
+    row.appendChild(b);
+  });
+  r.after(row);
+});
 function jogMove(dirs) {   // dirs: ['X+','Y-',...]
   const axes = {}; let hasZ = false;
   dirs.forEach(d => {

@@ -156,7 +156,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.31.5). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.31.6). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -391,6 +391,10 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.31.6
+
+- **Drehzahl-Tasten rechnen mit 8000 U/min:** Ein älterer gespeicherter Wert (10000) bei der TTC3018 Pro wird beim Start automatisch auf 8000 gesetzt. Die Tasten zeigen jetzt die Drehzahl direkt an (z. B. «25 % · 2000», «Max · 8000»).
 
 ## Neu in 4.31.5
 

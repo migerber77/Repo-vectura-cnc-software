@@ -101,6 +101,9 @@ def load_config(path):
         except Exception as e:
             print("config.json fehlerhaft, Standardwerte werden verwendet:", e, file=sys.stderr)
     cfg.pop("auth", None)     # alter Basic-Auth-Eintrag, ersetzt durch Benutzerverwaltung
+    m = cfg.get("machine", {})
+    if m.get("name") == "TTC3018 Pro" and m.get("rpm_max") == 10000:
+        m["rpm_max"] = 8000   # alter Vorgabewert, die TTC3018 Pro dreht maximal 8000 U/min
     return cfg
 
 

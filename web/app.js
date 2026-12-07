@@ -646,11 +646,20 @@ speedLabels();
 function rpmMax() { return +((cfg.machine || {}).rpm_max) || 8000; }
 function rpmToS(r) { return Math.round(Math.min(Math.max(r, 0), rpmMax()) * smaxV() / rpmMax()); }
 function smaxV() { return +((cfg.machine || {}).spindle_max) || 1000; }
+let spBase = 0;   // Bezugsdrehzahl: die zuletzt von Hand eingegebene Zahl; die Tasten nehmen davon 25/50/75/100 %
+const spBaseV = () => spBase || +$('#spindleS').value || rpmMax();
 $$('.presets[data-sp]').forEach(row => {
-  [['25 %', .25], ['50 %', .5], ['75 %', .75], ['Max', 1]].forEach(([t, f]) => {
-    const b = document.createElement('button'); b.textContent = t; b.className = 'small'; b.onmouseenter = b.onfocus = () => { b.title = '≈ ' + Math.round(((cfg.machine || {}).rpm_max || 8000) * f) + ' U/min'; };
-    const lab = () => { const r = Math.round(((cfg.machine || {}).rpm_max || 8000) * f); b.textContent = (f === 1 ? 'Max' : t) + ' · ' + r; }; lab(); setInterval(lab, 3000);
-    b.onclick = () => { const inp = $('#' + row.dataset.sp); inp.value = Math.round(rpmMax() * f); inp.dispatchEvent(new Event('input')); $$('.presets[data-sp]').forEach(r => { const o = $('#' + r.dataset.sp); if (o !== inp) o.value = inp.value; }); };
+  const inp = $('#' + row.dataset.sp);
+  inp.addEventListener('input', ev => {
+    if (!ev.isTrusted) return;
+    const v = +inp.value; if (v > 0) spBase = v;
+    $$('.presets[data-sp]').forEach(r => { const o = $('#' + r.dataset.sp); if (o !== inp) o.value = inp.value; });
+    $$('.presets button').forEach(b => b.lab && b.lab());
+  });
+  [['25 %', .25], ['50 %', .5], ['75 %', .75], ['100 %', 1]].forEach(([t, f]) => {
+    const b = document.createElement('button'); b.className = 'small';
+    b.lab = () => { b.textContent = t + ' · ' + Math.round(spBaseV() * f); }; b.lab();
+    b.onclick = () => { const v = Math.round(spBaseV() * f); $$('.presets[data-sp]').forEach(r => { $('#' + r.dataset.sp).value = v; }); };
     row.appendChild(b);
   });
 });

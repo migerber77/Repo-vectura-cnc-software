@@ -7,6 +7,7 @@ import base64
 import glob
 import io
 import math
+import gcode_utils
 import os
 import re
 import xml.etree.ElementTree as ET
@@ -92,15 +93,21 @@ class GB:
         if self.spindle > 0:
                     soft = p.f("softstart", 4.0, 0, 60)   # Sanftanlauf: Drehzahl in Stufen hochfahren, schont das Netzteil (Steuerung resettet sonst)
                     if soft > 0.05 and self.spindle > 100:
-                        n = 5
-                        for i in range(1, n + 1):
-                            self.g("M3 S%s" % fmt(round(self.spindle * i / n)))
-                            if i < n:
-                                self.g("G4 P%s" % fmt(round(soft / (n - 1), 2)))
+                        for ln in gcode_utils.spindle_ramp(self.spindle, soft, True, fmt):
+                            self.g(ln)
                         self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
                     else:
                         self.g("M3 S%s" % fmt(self.spindle))
                         self.g("G4 P%s" % fmt(p.f("spinup", 2.0, 0, 30)))
+
+    def spindle_off(self):
+        """Spindel aus: bei Sanftanlauf auch stufenlos herunterfahren, sonst sofort M5."""
+        soft = self.p.f("softstart", 4.0, 0, 60)
+        if soft > 0.05 and self.spindle > 100:
+            for ln in gcode_utils.spindle_ramp(self.spindle, soft, False, fmt):
+                self.g(ln)
+        else:
+            self.g("M5")
 
     def tool_change(self, name, p):
         """Werkzeugwechsel: hochfahren, Spindel aus, Pause (Weiter-Knopf), danach Spindel wieder an."""
@@ -110,7 +117,7 @@ class GB:
         self.g("G0 Z%s" % fmt(self.safe))
         self.z = self.safe
         if self.spindle > 0:
-            self.g("M5")
+            self.spindle_off()
         safe_name = "".join(ch for ch in name if ch.isalnum() or ch in " -_.")[:40]
         self.g("(MSG,Werkzeugwechsel: %s - wechseln und Z neu nullen, dann Weiter)" % safe_name)
         self.g("M0")
@@ -131,7 +138,7 @@ class GB:
         else:
             self.g("G0 Z%s" % fmt(self.safe))
             if self.spindle > 0:
-                self.g("M5")
+                self.spindle_off()
         mode = int(self.p.f("end_pos", 0, 0, 2))   # 0 = X0 Y0, 1 = stehen bleiben (nur hochfahren), 2 = zurück zum Start der Fräsbahn
         if mode == 0:
             self.g("G0 X0 Y0")

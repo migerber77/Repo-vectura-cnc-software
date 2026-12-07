@@ -1253,16 +1253,22 @@ async def command(app, m, client):
         need_idle(g, "Spindel")
         if m.get("on"):
             sv = fnum(m.get("s", 1000), 0, 100000); soft = fnum(m.get("soft", 4), 0, 60)
-            if soft > 0.05 and sv > 100 and g.proto != "marlin":   # Sanftanlauf in 5 Stufen
-                for i in range(1, 6):
-                    g.send("M3 S%g" % round(sv * i / 5))
-                    if i < 5:
-                        g.send("G4 P%g" % round(soft / 4, 2))
+            if soft > 0.05 and sv > 100 and g.proto != "marlin":   # Sanftanlauf: fein gestuft hochfahren
+                for ln in gcode_utils.spindle_ramp(sv, soft, True, lambda v: "%g" % v):
+                    g.send(ln)
             else:
                 g.send("M3 S%g" % sv)
+            g.spindle_s = sv
             A(who, "Spindel ein")
         else:
-            g.send("M5")
+            soft = fnum(m.get("soft", 4), 0, 60)
+            cur = max(float((g.status or {}).get("spindle") or 0), 0.0) or float(getattr(g, "spindle_s", 0) or 0)
+            if soft > 0.05 and cur > 100 and g.proto != "marlin":   # Sanftauslauf
+                for ln in gcode_utils.spindle_ramp(cur, soft, False, lambda v: "%g" % v):
+                    g.send(ln)
+            else:
+                g.send("M5")
+            g.spindle_s = 0
             A(who, "Spindel aus")
     elif cmd == "override":
         what, act = m.get("what"), m.get("action")

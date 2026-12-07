@@ -616,9 +616,9 @@ $$('[data-zero]').forEach(b => b.onclick = () => send({ cmd: 'zero', axes: b.dat
 $$('[data-ov]').forEach(b => b.onclick = () => { const [w, a] = b.dataset.ov.split(':'); send({ cmd: 'override', what: w, action: a }); });
 const softV = () => { const e = document.querySelector('#ds_softstart'); return e && e.value !== '' ? +e.value : 4; };
 $('#spOn').onclick = () => send({ cmd: 'spindle', on: true, s: +$('#spindleS').value, soft: softV() });
-$('#spOff').onclick = () => send({ cmd: 'spindle', on: false });
+$('#spOff').onclick = () => send({ cmd: 'spindle', on: false, soft: softV() });
 $('#dSpOn').onclick = () => send({ cmd: 'spindle', on: true, s: +$('#dSpS').value, soft: softV() });
-$('#dSpOff').onclick = () => send({ cmd: 'spindle', on: false });
+$('#dSpOff').onclick = () => send({ cmd: 'spindle', on: false, soft: softV() });
 function safeZ() { return +((cfg.cam_defaults || {}).safe_z || 5); }
 $('#gotoSafe').onclick = () => send({ cmd: 'goto', z: safeZ() });
 $('#gotoZero').onclick = $('#dGotoZero').onclick = () => { send({ cmd: 'goto', z: safeZ() }); send({ cmd: 'goto', x: 0, y: 0 }); };

@@ -557,7 +557,7 @@
         <label class="mill">Am Ende <select id="ds_end_pos"><option value="0">Zu X0 Y0 fahren</option><option value="1">Stehen bleiben (nur hochfahren)</option><option value="2">Zum Start der Fräsbahn</option></select></label>
         <label class="mill">Vor dem ersten Schnitt <select id="ds_pause_first"><option value="1">Pausieren (Weiter-Knopf)</option><option value="0">Nicht pausieren</option></select></label>
         <label class="mill">Spindel S <input id="ds_spindle" type="number" step="50" min="0"></label>
-        <label class="mill">Sanftanlauf s <input id="ds_softstart" type="number" step="1" min="0" max="60" title="Zeit, in der die Drehzahl in 5 Stufen hochfährt. 0 = sofort volle Drehzahl"></label>
+        <label class="mill">Sanftanlauf/-auslauf s <input id="ds_softstart" type="number" step="1" min="0" max="60" title="Zeit, in der die Drehzahl fein gestuft hoch- und wieder heruntergefahren wird (am Ende des Auftrags und bei «Spindel aus»). 0 = sofort"></label>
         <label class="mill nodrill">Überlappung % <input id="ds_stepover" type="number" step="5" min="5" max="100"></label>
         <label class="mill nodrill">Haltestege (Anzahl) <input id="ds_tabs" type="number" step="1" min="0" max="50"></label>
         <label class="mill nodrill">Steg-Breite mm <input id="ds_tab_width" type="number" step="0.5" min="0.5"></label>

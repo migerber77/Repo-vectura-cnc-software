@@ -197,3 +197,22 @@ def analyze(lines, rapid=1500.0, max_segs=120000):
         "cum": cum,
         "warn_nofeed": warn_nofeed and not cut_seen,
     }
+
+
+def spindle_ramp(top, secs, up=True, fmt=lambda v: ("%g" % v)):
+    """Drehzahl fein gestuft hoch- bzw. herunterfahren (ca. 4 Stufen pro Sekunde, 5 bis 40 Stufen).
+    Gibt G-Code-Zeilen zurück. Herunterfahren endet mit M5."""
+    n = max(5, min(40, int(round(secs * 4))))
+    dt = round(secs / (n - 1), 2)
+    out = []
+    if up:
+        for i in range(1, n + 1):
+            out.append("M3 S%s" % fmt(round(top * i / n)))
+            if i < n:
+                out.append("G4 P%s" % fmt(dt))
+    else:
+        for i in range(n - 1, 0, -1):
+            out.append("M3 S%s" % fmt(round(top * i / n)))
+            out.append("G4 P%s" % fmt(dt))
+        out.append("M5")
+    return out

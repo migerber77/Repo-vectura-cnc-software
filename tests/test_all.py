@@ -148,7 +148,9 @@ def text_style_tests():
     def spin(ss):
         r = shapes.generate({"shapes": [{"type": "rect", "x": 50, "y": 40, "w": 20, "h": 10, "op": "on", "depth": 0.3}]}, _cam.P({"softstart": ss, "tool_dia": 1, "depth": 0.3, "safe_z": 3, "feed": 300, "plunge": 100, "pass_depth": 0.3, "spindle": 1000}), [])
         return [l for l in r.splitlines() if l.startswith("M3")]
-    check("G-Code: Sanftanlauf in 5 Stufen bis zur Solldrehzahl", spin(4) == ["M3 S200", "M3 S400", "M3 S600", "M3 S800", "M3 S1000"] and spin(0) == ["M3 S1000"])
+    _u = [l for l in shapes.generate({"shapes": [{"type": "rect", "x": 50, "y": 40, "w": 20, "h": 10, "op": "on", "depth": 0.3}]}, _cam.P({"softstart": 4, "tool_dia": 1, "depth": 0.3, "safe_z": 3, "feed": 300, "plunge": 100, "pass_depth": 0.3, "spindle": 1000}), []).splitlines()]
+    _v = [float(l.split("S")[1]) for l in _u if l.startswith("M3 S")]; _k = _v.index(1000.0)
+    check("G-Code: Sanftanlauf/-auslauf fein gestuft (16 Stufen hoch, danach stufenweise runter, dann M5)", _k == 15 and _v[:16] == sorted(_v[:16]) and _v[16:] == sorted(_v[16:], reverse=True) and len(_v) == 31 and _u[-4:-3] != ["M5"] and _u.count("M5") == 1 and spin(0) == ["M3 S1000"])
     def pz(v):
         r = shapes.generate({"shapes": [{"type": "rect", "x": 50, "y": 40, "w": 20, "h": 10, "op": "on", "depth": 0.3}]}, _cam.P({"pause_first": v, "tool_dia": 1, "depth": 0.3, "safe_z": 3, "feed": 300, "plunge": 100, "pass_depth": 0.3, "spindle": 1000}), [])
         return r.splitlines()

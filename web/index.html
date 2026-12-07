@@ -113,7 +113,7 @@
       </div>
       <h3 class="mt">Spindel / Laser</h3>
       <div class="row">
-        <label>S <input id="spindleS" type="number" value="1000" min="0" step="50"></label>
+        <label>U/min <input id="spindleS" type="number" value="8000" min="0" step="100" title="Drehzahl in U/min. Wird automatisch in den S-Wert der Steuerung umgerechnet."></label>
         <button id="spOn" class="b-ok">Ein (M3)</button>
         <button id="spOff">Aus (M5)</button>
       </div>
@@ -481,7 +481,7 @@
       <details class="dfold" id="dSpFold" open>
         <summary>Spindel und Nullpunkt (ein-/ausblenden)</summary>
         <div class="row wrap">
-          <label class="inl">S <input id="dSpS" type="number" value="1000" min="0" step="50" style="width:5.5em"></label>
+          <label class="inl">U/min <input id="dSpS" type="number" value="8000" min="0" step="100" style="width:6em" title="Drehzahl in U/min. Wird automatisch in den S-Wert der Steuerung umgerechnet."></label>
           <button id="dSpOn" class="b-ok">Spindel ein (M3)</button>
           <button id="dSpOff">Spindel aus (M5)</button>
         </div>

@@ -13,6 +13,8 @@ import re
 import termios
 import time
 
+_M0 = re.compile(r"M0*(?!\d)")
+
 RX_BUFFER = 127
 SAFE_RX = 120  # kleine Reserve
 
@@ -551,6 +553,17 @@ class Grbl:
                 text, kind, idx, src = self.job.lines[self.job.next], "j", self.job.next, "j"
             else:
                 break
+            if src == "j" and _M0.match(text):
+                # Programm-Pause (M0): nicht an GRBL senden, sondern selbst warten, bis die Maschine
+                # alles abgearbeitet hat und steht. «Fortsetzen» sendet dann einfach die nächsten Zeilen.
+                if self.sent or not self.status["state"].startswith("Idle"):
+                    break
+                self.job.next += 1
+                self.job.acked = max(self.job.acked, idx + 1)
+                self.job.state = "paused"
+                self.job.msg = "Pause (M0): Maschine steht. Prüfen, dann «Fortsetzen» drücken."
+                self.emit("job", **self.job.summary())
+                break
             n = len(text) + 1
             if self.sent and self.buffer_used + n > SAFE_RX:
                 break
@@ -568,6 +581,10 @@ class Grbl:
         if not job or job.state != "running":
             return
         st = self.status["state"]
+        if job.next < job.total and _M0.match(job.lines[job.next]):
+            self._pump()          # wartet auf M0: sobald die Maschine steht, pausieren
+            if job.state != "running":
+                return
         if st == "Alarm":
             job.state = "error"
             job.msg = "Alarm während des Auftrags"

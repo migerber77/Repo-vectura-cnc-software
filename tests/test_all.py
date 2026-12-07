@@ -154,6 +154,15 @@ def text_style_tests():
         return r.splitlines()
     pl = pz(1); i0 = pl.index("M0") if "M0" in pl else -1
     check("G-Code: Sicherheits-Pause (M0) genau einmal, vor dem ersten Eintauchen", pl.count("M0") == 1 and i0 > 0 and pl[i0 - 2] == "G0 Z0.5" and pl[i0 + 1].startswith("G1 Z") and "M0" not in pz(0))
+    import asyncio as _aio, grbl as _grbl
+    _g = _grbl.Grbl(_aio.new_event_loop(), lambda *a, **k: None); _o = []
+    _g.fd = 1; _g.ready = True; _g._write = lambda b: _o.append(b.decode().strip()); _g.realtime = lambda c: _o.append("RT")
+    _g.status["state"] = "Idle"
+    _g.job = _grbl.Job("t", ["G0 Z0.5", "M0", "G1 Z-0.3 F100", "G1 X5", "M2"], [0] * 6, {}); _g.job_start()
+    while _g.sent: _g._on_ok()
+    _g._pump(); _st = _g.job.state; _before = list(_o)
+    _g.job_resume()
+    check("Job: Pause (M0) wartet, «Fortsetzen» sendet danach das Eintauchen (G1 Z) und den Rest", _st == "paused" and "M0" not in _o and "G1 Z-0.3 F100" not in _before and _o[-3:] == ["G1 Z-0.3 F100", "G1 X5", "M2"])
     def clipq(c):
         r = shapes.generate({"shapes": [{"type": "line", "pts": [[-5, 5], [15, 5]], "op": "on", "depth": 0.3}], "clip": c}, _cam.P({"tool_dia": 1, "depth": 0.3, "safe_z": 3, "feed": 300, "plunge": 100, "pass_depth": 0.3, "spindle": 1000}), [])
         xs = [float(w[1:]) for l in r.splitlines() if l.startswith("G1 X") for w in l.split() if w.startswith("X")]

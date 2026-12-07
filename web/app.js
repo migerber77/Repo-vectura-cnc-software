@@ -352,10 +352,19 @@ function camUpdate() {
     }
   });
 }
+function toggleCamBig(card) {
+  const on = !card.classList.contains('big');
+  $$('.camCard.big').forEach(c => c.classList.remove('big'));
+  card.classList.toggle('big', on);
+  document.body.classList.toggle('camBigOpen', on);
+  const b = card.querySelector('.camBig'); if (b) b.textContent = (window.CNC_I18N ? window.CNC_I18N.t : x => x)(on ? 'Bild verkleinern' : 'Bild vergrössern');
+}
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { const c = document.querySelector('.camCard.big'); if (c) toggleCamBig(c); } });
 document.addEventListener('click', ev => {
   const card = ev.target.closest('.camCard');
   if (!card) return;
   if (ev.target.classList.contains('camCross')) card.querySelector('.cross').classList.toggle('hidden');
+  if (ev.target.classList.contains('camBig')) toggleCamBig(card);
   if (ev.target.classList.contains('camSnap')) {
     const a = document.createElement('a'); a.href = '/camera/snapshot.jpg'; a.download = 'kamera-' + Date.now() + '.jpg'; a.click();
   }

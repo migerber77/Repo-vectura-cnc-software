@@ -981,7 +981,7 @@ const MOT = [
   ['fisch', 'Fisch', [0, 25, 100, 78], [['+', ['e', 42, 50, 40, 22, 0]], ['+', ['p', [[70, 50], [100, 76], [100, 24]]]], ['-', ['c', 22, 56, 3.5]]]],
   ['schmetterling', 'Schmetterling', [0, 5, 100, 100], [['+', ['e', 27, 66, 25, 20, 28]], ['+', ['e', 73, 66, 25, 20, -28]], ['+', ['e', 32, 33, 17, 13, -28]], ['+', ['e', 68, 33, 17, 13, 28]], ['+', ['e', 50, 48, 4, 28, 0]], ['-', ['c', 27, 66, 8]], ['-', ['c', 73, 66, 8]]], [[[50, 74], [38, 96]], [[50, 74], [62, 96]]]],
   ['eule', 'Eule', [0, 0, 100, 100], [['+', ['e', 50, 44, 34, 44, 0]], ['+', ['p', [[20, 66], [24, 98], [44, 84]]]], ['+', ['p', [[80, 66], [76, 98], [56, 84]]]], ['-', ['c', 36, 60, 12]], ['+', ['c', 36, 60, 5]], ['-', ['c', 64, 60, 12]], ['+', ['c', 64, 60, 5]], ['+', ['p', [[50, 52], [44, 42], [56, 42]]]]]],
-  ['haus', 'Haus', [5, 5, 95, 100], [['+', ['p', [[10, 10], [90, 10], [90, 52], [50, 90], [10, 52]]]], ['+', ['r', 76, 80, 10, 22, 0]], ['-', ['r', 50, 26, 16, 32, 0]], ['-', ['r', 26, 56, 12, 12, 0]], ['-', ['r', 74, 56, 12, 12, 0]]]],
+  ['haus', 'Haus', [0, 8, 100, 100], [['+', ['r', 50, 36, 64, 46, 0]], ['+', ['p', [[4, 57], [50, 98], [96, 57]]]], ['+', ['r', 76, 84, 10, 24, 0]], ['+', ['r', 50, 10.5, 96, 5, 0]], ['-', ['r', 50, 24, 16, 22, 0]], ['-', ['c', 50, 35, 8]], ['+', ['c', 55, 24, 1.8]], ['-', ['r', 26, 42, 14, 14, 0]], ['-', ['r', 74, 42, 14, 14, 0]], ['+', ['r', 26, 42, 2, 14, 0]], ['+', ['r', 26, 42, 14, 2, 0]], ['+', ['r', 74, 42, 2, 14, 0]], ['+', ['r', 74, 42, 14, 2, 0]], ['-', ['c', 50, 68, 7]], ['+', ['r', 50, 68, 2, 14, 0]], ['+', ['r', 50, 68, 14, 2, 0]]]],
   ['tanne', 'Tannenbaum', [0, 0, 100, 100], [['+', ['p', [[50, 100], [28, 70], [72, 70]]]], ['+', ['p', [[50, 82], [20, 48], [80, 48]]]], ['+', ['p', [[50, 62], [10, 22], [90, 22]]]], ['+', ['r', 50, 11, 14, 22, 0]]]],
   ['laubbaum', 'Laubbaum', [0, 0, 100, 100], [['+', ['c', 50, 70, 26]], ['+', ['c', 30, 58, 20]], ['+', ['c', 70, 58, 20]], ['+', ['p', [[44, 10], [56, 10], [54, 52], [46, 52]]]], ['+', ['p', [[36, 4], [64, 4], [60, 14], [40, 14]]]]]],
   ['schneemann', 'Schneemann', [0, 0, 100, 106], [['+', ['c', 50, 20, 20]], ['+', ['c', 50, 51, 15]], ['+', ['c', 50, 75, 11]], ['+', ['r', 50, 89, 24, 3.5, 0]], ['+', ['r', 50, 98, 14, 14, 0]], ['-', ['c', 46, 77, 1.6]], ['-', ['c', 54, 77, 1.6]], ['-', ['c', 50, 56, 2]], ['-', ['c', 50, 49, 2]], ['-', ['c', 50, 42, 2]]], [[[50, 74], [64, 72.5], [50, 71.5]], [[37, 54], [14, 66], [10, 74]], [[63, 54], [86, 66], [90, 74]]]],
@@ -1068,6 +1068,21 @@ const MOT = [
   ['smilyz', 'Smiley Zunge', [0, 0, 100, 100], FACE.concat([['-', ['e', 36, 62, 5, 8, 0]], ['-', ['e', 64, 62, 5, 8, 0]], ['-', ['p', ARC(50, 46, 28, 24, 180, 360)]], ['+', ['e', 54, 30, 9, 12, 0]]])],
   ['smilyh', 'Smiley verliebt', [0, 0, 100, 100], FACE.concat(HEARTP(33, 62, 1), HEARTP(67, 62, 1), [['-', ['p', CRES(50, 50, 28, 24, 200, 340, 5)]]])],
   ['smilyk', 'Smiley schlafend', [0, 0, 100, 100], FACE.concat([['-', ['p', CRES(35, 66, 10, 6, 200, 340, 3.5)]], ['-', ['p', CRES(65, 66, 10, 6, 200, 340, 3.5)]], ['-', ['e', 50, 30, 6, 4.5, 0]]])],
+  ['maennlein', 'Männlein', [0, 0, 100, 100], [['+', ['c', 50, 90, 9]], ['+', ['r', 50, 66, 44, 34, 0]], ['-', ['r', 37, 62, 2, 26, 0]], ['-', ['r', 63, 62, 2, 26, 0]], ['+', ['r', 43, 25, 11, 48, 0]], ['+', ['r', 57, 25, 11, 48, 0]]]],
+  ['weiblein', 'Weiblein', [0, 0, 100, 100], [['+', ['c', 50, 90, 9]], ['+', ['p', [[30, 82], [70, 82], [70, 72], [64, 62], [84, 28], [16, 28], [36, 62], [30, 72]]]], ['+', ['r', 43, 14, 8, 26, 0]], ['+', ['r', 57, 14, 8, 26, 0]]]],
+  ['kind', 'Kind', [0, 0, 100, 100], [['+', ['c', 50, 76, 11]], ['+', ['r', 50, 52, 30, 28, 0]], ['-', ['r', 38.5, 49, 2, 22, 0]], ['-', ['r', 61.5, 49, 2, 22, 0]], ['+', ['r', 44, 19, 9, 38, 0]], ['+', ['r', 56, 19, 9, 38, 0]]]],
+];
+const MOT_CAT = [
+  ['Smileys', ['smiley', 'smilyl', 'smilyw', 'smilyc', 'smilys', 'smilyo', 'smilyz', 'smilyh', 'smilyk']],
+  ['Menschen', ['maennlein', 'weiblein', 'kind']],
+  ['Tiere', ['pfote', 'katze', 'hund', 'hase', 'baer', 'fuchs', 'schaf', 'fisch', 'wal', 'pinguin', 'eule', 'ente', 'schmetterling', 'biene', 'marienkaefer', 'raupe', 'schildkroete']],
+  ['Pflanzen und Natur', ['blume', 'rose', 'tulpe', 'sonnenblume', 'ringelblume', 'kleeblatt', 'blatt', 'ahorn', 'laubbaum', 'tanne', 'kaktus', 'pilz', 'tropfen', 'flamme', 'blitz', 'sonne', 'mond', 'wolke', 'berge']],
+  ['Weihnachten und Ostern', ['schneemann', 'schneestern', 'schneeflocke', 'stern8', 'glocke', 'geschenk', 'lebkuchen', 'kerze', 'kugel', 'zuckerstange', 'stiefel', 'osterei']],
+  ['Halloween und Totenkopf', ['kuerbis', 'geist', 'fledermaus', 'spinne', 'spinnennetz', 'calavera', 'totenkopf', 'piraten', 'knochen']],
+  ['Technik und Fahrzeuge', ['zahnrad', 'schluessel', 'hammer', 'uhr', 'auto', 'fahrrad', 'flugzeug', 'rakete', 'segelboot', 'anker']],
+  ['Gebäude', ['haus', 'burg', 'leuchtturm']],
+  ['Sport und Musik', ['fussball', 'basketball', 'trophae', 'gitarre', 'noten']],
+  ['Symbole und Sonstiges', ['herz', 'krone', 'kreuz', 'sprechblase', 'peace', 'stern5', 'diamant', 'mandala', 'regenschirm', 'tasse', 'apfel']],
 ];
 const MOT_CACHE = {};
 function motField(ops, x, y) {
@@ -1122,8 +1137,15 @@ function motSvg(key) {
 let motKind = 'pfote', motBuilt = false;
 function motBuild() {
   if (motBuilt) return; motBuilt = true; const g = $('#dMtGrid');
-  MOT.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sg'; b.dataset.k = m[0]; b.title = m[1]; b.innerHTML = motSvg(m[0]) + m[1];
-    b.onclick = () => { motKind = m[0]; $$('#dMtGrid .sg').forEach(x => x.classList.toggle('on', x === b)); $('#dMtAdd').textContent = m[1] + ' einfügen'; }; if (m[0] === motKind) b.classList.add('on'); g.appendChild(b); });
+  const inCat = new Set(); MOT_CAT.forEach(c => c[1].forEach(k => inCat.add(k)));
+  const rest = MOT.filter(m => !inCat.has(m[0])).map(m => m[0]);
+  const cats = MOT_CAT.map(c => [c[0], c[1]]); if (rest.length) cats.push(['Symbole und Sonstiges', rest]);
+  const add = m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sg'; b.dataset.k = m[0]; b.title = m[1]; b.innerHTML = motSvg(m[0]) + m[1];
+    b.onclick = () => { motKind = m[0]; $$('#dMtGrid .sg').forEach(x => x.classList.toggle('on', x === b)); $('#dMtAdd').textContent = m[1] + ' einfügen'; }; if (m[0] === motKind) b.classList.add('on'); g.appendChild(b); };
+  cats.forEach(([name, keys]) => {
+    const list = keys.map(k => MOT.find(m => m[0] === k)).filter(Boolean); if (!list.length) return;
+    const h = document.createElement('div'); h.className = 'mcat'; h.textContent = name; g.appendChild(h); list.forEach(add);
+  });
 }
 $('#dMtAdd').onclick = () => {
   motBuild(); const g = motGeom(motKind), [x0, y0, x1, y1] = g.box, W = Math.max(2, +$('#dMtW').value || 40), s = W / (x1 - x0), rot = (+$('#dMtR').value || 0) * Math.PI / 180, op = $('#dMtOp').value, depthIn = +$('#dMtD').value || 0, mir = $('#dMtMir').checked, m = mach();

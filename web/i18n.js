@@ -47,7 +47,8 @@
   function walk(root) {
     if (!root || inManual(root)) return;
     if (root.nodeType === 3) { doText(root); return; }
-    if (root.nodeType !== 1 || SKIP[root.tagName]) return;
+    if (root.nodeType !== 1) return;
+    if (SKIP[root.tagName]) { if (root.tagName === 'TEXTAREA') doAttrs(root); return; }
     doAttrs(root);
     for (let c = root.firstChild; c; c = c.nextSibling) walk(c);
   }

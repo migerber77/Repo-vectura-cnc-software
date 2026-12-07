@@ -156,7 +156,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.30.2). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.31.0). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -391,6 +391,12 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.31.0
+
+- **Motive nach Gruppen sortiert:** Smileys, Menschen, Tiere, Pflanzen und Natur, Weihnachten und Ostern, Halloween und Totenkopf, Technik und Fahrzeuge, Gebäude, Sport und Musik, Symbole und Sonstiges (mit Überschriften in der Galerie).
+- **Neue Motive:** Männlein, Weiblein, Kind. Das Haus ist neu gezeichnet (Satteldach, Kamin, Tür mit Rundbogen, Sprossenfenster, Dachfenster, Bodenlinie).
+- **Übersetzungen:** Alle Motivnamen, die Gruppenüberschriften und weitere bisher deutsch gebliebene Texte sind jetzt in EN/FR/IT/ES übersetzt.
 
 ## Neu in 4.30.2
 

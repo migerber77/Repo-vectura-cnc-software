@@ -53,7 +53,7 @@ DEFAULT_CONFIG = {
         "x": 300, "y": 180, "z": 45,
         "rapid": 1000,
         "spindle_max": 1000,
-        "rpm_max": 10000,
+        "rpm_max": 8000,
         "jog_feed": 800,
         "origin": "free",
     },

@@ -641,7 +641,7 @@ C.onMsg = m => {
 
 // ------------------------------------------------------------ Maschinenauswahl (Bilder sind Zeichnungen, keine Fotos)
 const MACHINES = [
-  { id: 'ttc3018', brand: 'Two Trees', name: 'TTC3018 Pro', kind: 'small', col: '#2f6fd0', x: 300, y: 180, z: 45, rapid: 1000, rpm: 10000, spW: '≈ 100–200 W', ctrl: 'GRBL (USB)', note: 'Die Maschine dieser Installation. Typische 3018-Bauweise mit Spindel an einer Säule.' },
+  { id: 'ttc3018', brand: 'Two Trees', name: 'TTC3018 Pro', kind: 'small', col: '#2f6fd0', x: 300, y: 180, z: 45, rapid: 1000, rpm: 8000, spW: '≈ 100–200 W', ctrl: 'GRBL (USB)', note: 'Die Maschine dieser Installation. Typische 3018-Bauweise mit Spindel an einer Säule.' },
   { id: 'genmitsu3018', brand: 'Genmitsu', name: '3018-PROVer V2', kind: 'small', col: '#e0702b', x: 285, y: 180, z: 40, rapid: 2000, rpm: 10000, spW: '≈ 200 W', ctrl: 'GRBL 1.1 (USB)', note: 'Herstellerangabe 11,2 × 7,1 × 1,6 Zoll. Mit Endschaltern und Not-Aus.' },
   { id: 'vevor3018', brand: 'VEVOR', name: '3018, 500-W-Spindel', kind: 'small', col: '#d4372c', x: 300, y: 180, z: 80, rapid: 1500, rpm: 12000, spW: '500 W', ctrl: 'GRBL, Offline-Steuerung', note: 'Herstellerangabe 300 × 180 × 80 mm.' },
   { id: 'twotrees450', brand: 'Two Trees', name: 'TTC450 / TTC450 Pro', kind: 'htype', col: '#3a8f5c', x: 460, y: 460, z: 80, rapid: 800, rpm: 8000, spW: '80 W (500 W optional)', ctrl: 'ESP32/DLC32, GRBL-kompatibel', note: 'Herstellerangabe 460 × 460 × 80 mm, langsam (≈ 800 mm/min).' },

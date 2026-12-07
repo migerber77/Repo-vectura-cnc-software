@@ -646,7 +646,7 @@ speedLabels();
 function smaxV() { return +((cfg.machine || {}).spindle_max) || 1000; }
 $$('.presets[data-sp]').forEach(row => {
   [['25 %', .25], ['50 %', .5], ['75 %', .75], ['Max', 1]].forEach(([t, f]) => {
-    const b = document.createElement('button'); b.textContent = t; b.className = 'small';
+    const b = document.createElement('button'); b.textContent = t; b.className = 'small'; b.onmouseenter = b.onfocus = () => { b.title = '≈ ' + Math.round(((cfg.machine || {}).rpm_max || 8000) * f) + ' U/min'; };
     b.onclick = () => { const inp = $('#' + row.dataset.sp); inp.value = Math.round(smaxV() * f); inp.dispatchEvent(new Event('input')); $$('.presets[data-sp]').forEach(r => { const o = $('#' + r.dataset.sp); if (o !== inp) o.value = inp.value; }); };
     row.appendChild(b);
   });

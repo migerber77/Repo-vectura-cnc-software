@@ -511,6 +511,13 @@ async def api(app, method, p, body, user, ip):
     g = app.grbl
     loop = asyncio.get_running_loop()
 
+    # Status für das kleine Fräsen-Display (tools/status_display.py): nur vom Gerät selbst, ohne Anmeldung
+    if p == "display" and method == "GET" and ip in ("127.0.0.1", "::1"):
+        st = g.status or {}
+        return jresp({"version": updater.current_version(), "conn": g.public_state(), "state": st.get("state", ""),
+                      "wpos": st.get("wpos"), "mpos": st.get("mpos"), "feed": st.get("feed"), "spindle": st.get("spindle"),
+                      "job": g.job.summary() if g.job else None})
+
     # ---------------------------------------------------------- Anmeldung
     if p == "auth/state":
         return jresp({"setup_needed": app.users.empty, "user": whoami(user)})

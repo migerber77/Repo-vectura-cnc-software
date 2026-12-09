@@ -5,7 +5,7 @@
 <li><a href="#m1">Getting started</a></li><li><a href="#m2">Control tab</a></li><li><a href="#m3">Zero point and Z probe</a></li><li><a href="#m4">Milling &amp; CAM tab</a></li>
 <li><a href="#m5">Shapes, text and motifs</a></li><li><a href="#m6">Edit: groups, align, boolean operations</a></li><li><a href="#m7">Tool, depth and settings</a></li><li><a href="#m8">Calculate and mill</a></li>
 <li><a href="#m9">Job tab</a></li><li><a href="#m10">Workshop: tools and maintenance</a></li><li><a href="#m11">Settings and machine profile</a></li><li><a href="#m12">Users and roles</a></li>
-<li><a href="#m13">Touch operation and keyboard</a></li><li><a href="#m14">Troubleshooting</a></li></ol></div>
+<li><a href="#m13">Touch operation and keyboard</a></li><li><a href="#m14">Troubleshooting</a></li><li><a href="#m15">Status display (optional)</a></li></ol></div>
 
 <h2 id="m1">1. Getting started</h2>
 <ol>
@@ -172,4 +172,23 @@
 <tr><td>Job does not start</td><td>Check collision warnings or objects outside the table.</td></tr>
 <tr><td>Cutter breaks or burns</td><td>Lower feed, speed and step down according to the catalog, remove chips.</td></tr>
 </table>
+<h2 id="m15">15. Status display (optional)</h2>
+<p>A small SPI display (Joy-IT <b>RB-TFT1.8</b>, ST7735, 160×128) on the mill shows the state, X/Y/Z, spindle, job progress with remaining time and the Pi's IP address. It needs no monitor and no login.</p>
+<p>Wiring (power the Pi off; only the 7 right-hand pins of the display; leave the four SD pins on the left unconnected):</p>
+<table>
+<tr><th>Display</th><th>Pi pin</th><th>Meaning</th></tr>
+<tr><td>VCC</td><td>1</td><td>3.3 V (never 5 V)</td></tr>
+<tr><td>GND</td><td>6</td><td>Ground</td></tr>
+<tr><td>SCL</td><td>23</td><td>GPIO 11 (SCLK)</td></tr>
+<tr><td>SDA</td><td>19</td><td>GPIO 10 (MOSI)</td></tr>
+<tr><td>CS (5th from the left, next to RES)</td><td>24</td><td>GPIO 8 (CE0)</td></tr>
+<tr><td>RS/DC</td><td>22</td><td>GPIO 25</td></tr>
+<tr><td>RES</td><td>18</td><td>GPIO 24</td></tr>
+</table>
+<ol>
+<li>Enable SPI: add the line <code>dtparam=spi=on</code> to <code>/boot/firmware/config.txt</code> and reboot. <code>ls /dev/spidev0.0</code> must show the file.</li>
+<li>Set up: <code>bash tools/display-setup.sh</code>. The normal installation (<code>install.sh</code>) does this automatically when SPI is on. Skip it with <code>VECTURA_NO_DISPLAY=1 bash install.sh</code>.</li>
+<li>Options: colours swapped → <code>bash tools/display-setup.sh --bgr</code>; image upside down → <code>--rotate 2</code>; other pins → <code>--dc</code> and <code>--rst</code>. The options are stored in <code>/etc/vectura-display.conf</code> and survive updates.</li>
+</ol>
+<p>No picture? Check the wiring first (most common mistakes: wrong CS pin, swapped wires). Check the service: <code>systemctl status vectura-display</code>, log: <code>journalctl -u vectura-display -e</code>. Test without a display: <code>python3 tools/status_display.py --png test.png</code>.</p>
 <p class="muted small">Version and manufacturer: see menu «About Vectura CNC Software». © Gerber Backoffice Solutions.</p>

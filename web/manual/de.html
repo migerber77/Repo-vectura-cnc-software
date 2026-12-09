@@ -5,7 +5,7 @@
 <li><a href="#m1">Erste Schritte</a></li><li><a href="#m2">Reiter Steuerung</a></li><li><a href="#m3">Nullpunkt und Z-Sonde</a></li><li><a href="#m4">Reiter Fräsen &amp; CAM</a></li>
 <li><a href="#m5">Formen, Text und Motive</a></li><li><a href="#m6">Bearbeiten: Gruppen, Ausrichten, Boolesche Operationen</a></li><li><a href="#m7">Werkzeug, Tiefe und Einstellungen</a></li><li><a href="#m8">Berechnen und Fräsen</a></li>
 <li><a href="#m9">Reiter Auftrag</a></li><li><a href="#m10">Werkstatt: Werkzeuge und Wartung</a></li><li><a href="#m11">Einstellungen und Maschinenprofil</a></li><li><a href="#m12">Benutzer und Rollen</a></li>
-<li><a href="#m13">Touch-Bedienung und Tastatur</a></li><li><a href="#m14">Problemlösung</a></li></ol></div>
+<li><a href="#m13">Touch-Bedienung und Tastatur</a></li><li><a href="#m14">Problemlösung</a></li><li><a href="#m15">Status-Display (optional)</a></li></ol></div>
 
 <h2 id="m1">1. Erste Schritte</h2>
 <ol>
@@ -172,4 +172,23 @@
 <tr><td>Auftrag startet nicht</td><td>Kollisionswarnung oder Objekte ausserhalb des Tisches prüfen.</td></tr>
 <tr><td>Fräser bricht oder brennt</td><td>Vorschub, Drehzahl und Zustellung nach Katalog senken, Späne absaugen.</td></tr>
 </table>
+<h2 id="m15">15. Status-Display (optional)</h2>
+<p>Ein kleines SPI-Display (Joy-IT <b>RB-TFT1.8</b>, ST7735, 160×128) an der Fräse zeigt Zustand, X/Y/Z, Spindel, Auftragsfortschritt mit Restzeit und die IP-Adresse des Pi. Es braucht keinen Bildschirm und keine Anmeldung.</p>
+<p>Verkabelung (Pi ausschalten, nur die 7 rechten Pins des Displays; die vier SD-Pins links bleiben frei):</p>
+<table>
+<tr><th>Display</th><th>Pi-Pin</th><th>Bedeutung</th></tr>
+<tr><td>VCC</td><td>1</td><td>3.3 V (nie 5 V)</td></tr>
+<tr><td>GND</td><td>6</td><td>Masse</td></tr>
+<tr><td>SCL</td><td>23</td><td>GPIO 11 (SCLK)</td></tr>
+<tr><td>SDA</td><td>19</td><td>GPIO 10 (MOSI)</td></tr>
+<tr><td>CS (der 5. von links, neben RES)</td><td>24</td><td>GPIO 8 (CE0)</td></tr>
+<tr><td>RS/DC</td><td>22</td><td>GPIO 25</td></tr>
+<tr><td>RES</td><td>18</td><td>GPIO 24</td></tr>
+</table>
+<ol>
+<li>SPI aktivieren: in <code>/boot/firmware/config.txt</code> die Zeile <code>dtparam=spi=on</code> eintragen, neu starten. <code>ls /dev/spidev0.0</code> muss die Datei zeigen.</li>
+<li>Einrichten: <code>bash tools/display-setup.sh</code>. Die normale Installation (<code>install.sh</code>) macht das automatisch, wenn SPI aktiv ist. Überspringen: <code>VECTURA_NO_DISPLAY=1 bash install.sh</code>.</li>
+<li>Optionen: Farben vertauscht → <code>bash tools/display-setup.sh --bgr</code>; Bild auf dem Kopf → <code>--rotate 2</code>; andere Pins → <code>--dc</code> und <code>--rst</code>. Die Optionen stehen in <code>/etc/vectura-display.conf</code> und bleiben bei Updates erhalten.</li>
+</ol>
+<p>Kein Bild? Zuerst die Verkabelung prüfen (häufigster Fehler: falscher CS-Pin, vertauschte Leitungen). Dienst prüfen: <code>systemctl status vectura-display</code>, Log: <code>journalctl -u vectura-display -e</code>. Test ohne Display: <code>python3 tools/status_display.py --png test.png</code>.</p>
 <p class="muted small">Version und Hersteller: siehe Menü «Über Vectura CNC Software». © Gerber Backoffice Solutions.</p>

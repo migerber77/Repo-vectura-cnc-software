@@ -5,7 +5,7 @@
 <li><a href="#m1">Primeros pasos</a></li><li><a href="#m2">Pestaña Control</a></li><li><a href="#m3">Punto cero y sonda Z</a></li><li><a href="#m4">Pestaña Fresado y CAM</a></li>
 <li><a href="#m5">Formas, texto y motivos</a></li><li><a href="#m6">Editar: grupos, alinear, operaciones booleanas</a></li><li><a href="#m7">Herramienta, profundidad y ajustes</a></li><li><a href="#m8">Calcular y fresar</a></li>
 <li><a href="#m9">Pestaña Trabajo</a></li><li><a href="#m10">Taller: herramientas y mantenimiento</a></li><li><a href="#m11">Ajustes y perfil de máquina</a></li><li><a href="#m12">Usuarios y roles</a></li>
-<li><a href="#m13">Uso táctil y teclado</a></li><li><a href="#m14">Solución de problemas</a></li></ol></div>
+<li><a href="#m13">Uso táctil y teclado</a></li><li><a href="#m14">Solución de problemas</a></li><li><a href="#m15">Pantalla de estado (opcional)</a></li></ol></div>
 
 <h2 id="m1">1. Primeros pasos</h2>
 <ol>
@@ -172,4 +172,23 @@
 <tr><td>El trabajo no arranca</td><td>Comprobar avisos de colisión u objetos fuera de la mesa.</td></tr>
 <tr><td>La fresa se rompe o quema</td><td>Reducir avance, velocidad y pasada según el catálogo, aspirar las virutas.</td></tr>
 </table>
+<h2 id="m15">15. Pantalla de estado (opcional)</h2>
+<p>Una pequeña pantalla SPI (Joy-IT <b>RB-TFT1.8</b>, ST7735, 160×128) en la fresadora muestra el estado, X/Y/Z, el husillo, el avance del trabajo con el tiempo restante y la dirección IP de la Pi. No necesita monitor ni inicio de sesión.</p>
+<p>Conexión (Pi apagada; solo los 7 pines de la derecha de la pantalla; los cuatro pines SD de la izquierda quedan libres):</p>
+<table>
+<tr><th>Pantalla</th><th>Pin Pi</th><th>Significado</th></tr>
+<tr><td>VCC</td><td>1</td><td>3,3 V (nunca 5 V)</td></tr>
+<tr><td>GND</td><td>6</td><td>Masa</td></tr>
+<tr><td>SCL</td><td>23</td><td>GPIO 11 (SCLK)</td></tr>
+<tr><td>SDA</td><td>19</td><td>GPIO 10 (MOSI)</td></tr>
+<tr><td>CS (el 5.º desde la izquierda, junto a RES)</td><td>24</td><td>GPIO 8 (CE0)</td></tr>
+<tr><td>RS/DC</td><td>22</td><td>GPIO 25</td></tr>
+<tr><td>RES</td><td>18</td><td>GPIO 24</td></tr>
+</table>
+<ol>
+<li>Activar SPI: añadir la línea <code>dtparam=spi=on</code> en <code>/boot/firmware/config.txt</code> y reiniciar. <code>ls /dev/spidev0.0</code> debe mostrar el archivo.</li>
+<li>Configurar: <code>bash tools/display-setup.sh</code>. La instalación normal (<code>install.sh</code>) lo hace automáticamente si SPI está activo. Para omitirlo: <code>VECTURA_NO_DISPLAY=1 bash install.sh</code>.</li>
+<li>Opciones: colores invertidos → <code>bash tools/display-setup.sh --bgr</code>; imagen del revés → <code>--rotate 2</code>; otros pines → <code>--dc</code> y <code>--rst</code>. Las opciones se guardan en <code>/etc/vectura-display.conf</code> y se conservan al actualizar.</li>
+</ol>
+<p>¿Sin imagen? Comprueba primero el cableado (errores habituales: pin CS equivocado, cables cruzados). Comprueba el servicio: <code>systemctl status vectura-display</code>, registro: <code>journalctl -u vectura-display -e</code>. Prueba sin pantalla: <code>python3 tools/status_display.py --png test.png</code>.</p>
 <p class="muted small">Versión y fabricante: véase el menú «Acerca de Vectura CNC Software». © Gerber Backoffice Solutions.</p>

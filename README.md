@@ -87,6 +87,10 @@ Beim ersten Aufruf im Browser legst du den Admin an. Danach braucht jeder Zugrif
 Braucht `ffmpeg` (macht `install.sh`). Die Kamera startet nur, solange jemand zuschaut, und stoppt 5 Sekunden danach. Bei MJPEG-Kameras wird das Bild ohne Umrechnung durchgereicht (kaum Last auf dem Pi 3B), sonst rechnet ffmpeg um (dann besser 320x240 oder 640x480 bei 10 fps).
 Anzeige im Reiter Steuerung und Auftrag, mit Fadenkreuz und Foto-Download. «Werkzeug verfolgen» (Klick auf die Werkzeugspitze) und «Farbmarke» (Klick auf einen farbigen Punkt) verfolgen das Werkzeug im Bild mit Spur und Abstand zur Bildmitte; das rechnet der Browser, nicht der Pi. Einstellungen (Gerät, Auflösung, Bilder/s) als Admin unter Einstellungen. Läuft nichts, steht der Grund im Kamerafeld. Der Benutzer braucht die Gruppe `video` (macht `install.sh`, danach neu starten).
 
+## Status-Display (optional)
+
+Ein kleines SPI-Display (Joy-IT RB-TFT1.8, ST7735, 160x128) zeigt an der Fräse Zustand, X/Y/Z, Spindel, Auftragsfortschritt mit Restzeit und die IP-Adresse. Verkabelung (Pi aus, nur die 7 rechten Display-Pins; die vier SD-Pins links frei): VCC an Pin 1 (3.3 V), GND an Pin 6, SCL an Pin 23 (GPIO 11), SDA an Pin 19 (GPIO 10), CS (5. Pin von links) an Pin 24 (GPIO 8), RS/DC an Pin 22 (GPIO 25), RES an Pin 18 (GPIO 24). SPI aktivieren (`dtparam=spi=on` in `/boot/firmware/config.txt`, neu starten), dann `bash tools/display-setup.sh` (macht `install.sh` automatisch, wenn `/dev/spidev0.0` da ist; überspringen mit `VECTURA_NO_DISPLAY=1`). Optionen: `--bgr` (Farben vertauscht), `--rotate 2` (180 Grad), `--dc`/`--rst` (andere Pins); sie stehen in `/etc/vectura-display.conf`. Log: `journalctl -u vectura-display -e`. Test ohne Display: `python3 tools/status_display.py --png test.png`. Ausführlich im Handbuch, Kapitel 15.
+
 ## Software-Update
 
 Als Admin unter **Einstellungen > Software-Update**:
@@ -156,7 +160,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.32.3). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.32.4). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -391,6 +395,10 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.32.4
+
+- **Status-Display in README und Handbuch:** Neuer Abschnitt «Status-Display (optional)» in der README und neues Kapitel 15 im Handbuch (Deutsch, Englisch, Französisch, Italienisch, Spanisch) mit Verkabelungstabelle, Einrichtung, Optionen und Fehlersuche. Der Werkstatt-Assistent findet es bei der Handbuch-Suche.
 
 ## Neu in 4.32.3
 

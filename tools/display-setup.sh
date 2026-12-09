@@ -15,7 +15,6 @@ echo "==> Python-Umgebung (/opt/vectura-display)"
 sudo python3 -m venv --system-site-packages /opt/vectura-display
 sudo /opt/vectura-display/bin/pip install -q luma.lcd
 [ -c /dev/spidev0.0 ] || echo "!! /dev/spidev0.0 fehlt: in /boot/firmware/config.txt 'dtparam=spi=on' eintragen und neu starten."
-sudo usermod -aG spi,gpio "$RUN_USER" 2>/dev/null || true
 echo "==> Dienst einrichten"
 sudo tee /etc/systemd/system/vectura-display.service >/dev/null <<UNIT
 [Unit]
@@ -24,8 +23,7 @@ After=network.target cnc-station.service
 
 [Service]
 Type=simple
-User=$RUN_USER
-SupplementaryGroups=spi gpio
+User=root
 ExecStart=/opt/vectura-display/bin/python $DIR/tools/status_display.py --port $PORT $EXTRA
 Restart=always
 RestartSec=5

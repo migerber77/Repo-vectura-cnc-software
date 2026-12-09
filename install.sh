@@ -61,6 +61,12 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now cnc-station
 sleep 1
 IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+# Status-Display (Joy-IT RB-TFT1.8) automatisch einrichten, wenn SPI aktiv ist oder ein Dienst schon besteht.
+# Überspringen mit:  VECTURA_NO_DISPLAY=1 bash install.sh
+if [ -z "$VECTURA_NO_DISPLAY" ] && { [ -c /dev/spidev0.0 ] || [ -f /etc/systemd/system/vectura-display.service ]; }; then
+  echo "==> Status-Display einrichten"
+  bash "$DIR/tools/display-setup.sh" || echo '!! Status-Display konnte nicht eingerichtet werden (später: bash tools/display-setup.sh).'
+fi
 echo
 echo "Fertig. Öffnen im Browser:  http://${IP:-<IP-des-Rechners>}:8080"
 echo "Status:  sudo systemctl status cnc-station     Log:  journalctl -u cnc-station -f"

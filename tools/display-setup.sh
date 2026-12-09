@@ -6,7 +6,13 @@ set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUN_USER="${SUDO_USER:-$USER}"
 PORT=$(python3 -c "import json;print(json.load(open('$DIR/config.json')).get('port',8080))" 2>/dev/null || echo 8080)
-EXTRA="${*:-}"     # z. B. --bgr --rotate 2 --dc 25 --rst 24
+CONF=/etc/vectura-display.conf
+if [ $# -gt 0 ]; then
+  echo "OPTS=\"$*\"" | sudo tee "$CONF" >/dev/null        # z. B. --bgr --rotate 2 --dc 25 --rst 24
+elif [ ! -f "$CONF" ]; then
+  OLD=$(grep -o 'status_display.py --port [0-9]* .*' /etc/systemd/system/vectura-display.service 2>/dev/null | sed 's/status_display.py --port [0-9]* *//')
+  echo "OPTS=\"$OLD\"" | sudo tee "$CONF" >/dev/null     # bisherige Optionen (z. B. --rotate 2) übernehmen
+fi
 echo "==> Pakete"
 sudo apt-get update -qq
 sudo apt-get install -y python3-venv python3-pil python3-spidev python3-lgpio fonts-dejavu-core >/dev/null
@@ -24,7 +30,8 @@ After=network.target cnc-station.service
 [Service]
 Type=simple
 User=root
-ExecStart=/opt/vectura-display/bin/python $DIR/tools/status_display.py --port $PORT $EXTRA
+EnvironmentFile=-/etc/vectura-display.conf
+ExecStart=/opt/vectura-display/bin/python $DIR/tools/status_display.py --port $PORT \$OPTS
 Restart=always
 RestartSec=5
 
@@ -32,5 +39,6 @@ RestartSec=5
 WantedBy=multi-user.target
 UNIT
 sudo systemctl daemon-reload
-sudo systemctl enable --now vectura-display
+sudo systemctl enable vectura-display
+sudo systemctl restart vectura-display
 echo "Fertig. Status:  systemctl status vectura-display   (Log: journalctl -u vectura-display -e)"

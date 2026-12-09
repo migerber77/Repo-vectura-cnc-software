@@ -156,7 +156,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.32.2). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.32.3). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -391,6 +391,10 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.32.3
+
+- **Status-Display wird bei der Installation automatisch eingerichtet:** `install.sh` ruft `tools/display-setup.sh` auf, wenn SPI aktiv ist (`/dev/spidev0.0`) oder der Dienst schon besteht. Überspringen mit `VECTURA_NO_DISPLAY=1 bash install.sh`. Die Display-Optionen (z. B. `--rotate 2`, `--bgr`) stehen jetzt in `/etc/vectura-display.conf` und bleiben bei Neuinstallation erhalten; bestehende Optionen werden automatisch übernommen. Ändern: `bash tools/display-setup.sh --rotate 2`.
 
 ## Neu in 4.32.2
 

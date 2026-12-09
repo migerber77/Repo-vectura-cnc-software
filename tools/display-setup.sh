@@ -6,7 +6,7 @@ set -e
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUN_USER="${SUDO_USER:-$USER}"
 PORT=$(python3 -c "import json;print(json.load(open('$DIR/config.json')).get('port',8080))" 2>/dev/null || echo 8080)
-EXTRA="${*:-}"     # z. B. --bgr --rotate 3 --dc 25 --rst 24
+EXTRA="${*:-}"     # z. B. --bgr --rotate 2 --dc 25 --rst 24
 echo "==> Pakete"
 sudo apt-get update -qq
 sudo apt-get install -y python3-venv python3-pil python3-spidev python3-lgpio fonts-dejavu-core >/dev/null

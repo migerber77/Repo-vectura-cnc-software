@@ -93,7 +93,7 @@ def open_device(a):
     from luma.core.interface.serial import spi
     from luma.lcd.device import st7735
     serial = spi(port=0, device=a.cs, gpio_DC=a.dc, gpio_RST=a.rst, bus_speed_hz=16000000)
-    return st7735(serial, width=W if a.rotate % 2 == 0 else H, height=H if a.rotate % 2 == 0 else W, rotate=a.rotate,
+    return st7735(serial, width=W, height=H, rotate=a.rotate,
                   bgr=a.bgr, h_offset=a.h_offset, v_offset=a.v_offset)
 
 
@@ -103,7 +103,7 @@ def main():
     ap.add_argument("--dc", type=int, default=25, help="GPIO für RS/DC")
     ap.add_argument("--rst", type=int, default=24, help="GPIO für RES")
     ap.add_argument("--cs", type=int, default=0, help="SPI-Chip-Select (0 = CE0)")
-    ap.add_argument("--rotate", type=int, default=1, help="Drehung 0-3 (1 = quer)")
+    ap.add_argument("--rotate", type=int, default=0, choices=[0, 2], help="Drehung: 0 oder 2 (um 180 Grad)")
     ap.add_argument("--bgr", action="store_true", help="Farben vertauscht (rot/blau)? Dann diese Option setzen")
     ap.add_argument("--h-offset", type=int, default=0, dest="h_offset")
     ap.add_argument("--v-offset", type=int, default=0, dest="v_offset")

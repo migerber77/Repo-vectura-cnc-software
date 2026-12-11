@@ -1,5 +1,7 @@
 # Vectura CNC Software
 
+[English version](README.en.md)
+
 Web-Steuerung für **GRBL-Fräsen** mit eingebautem CAM, für kleine und mittlere CNC-Maschinen verschiedener Hersteller
 (z. B. 3018, 4040, 6040, Genmitsu, Two Trees, VEVOR, Shapeoko, WorkBee). Entwickelt und getestet mit der TTC3018 Pro.
 Der Arbeitsbereich ist im Maschinenprofil frei einstellbar, eine Liste beliebter Maschinen füllt die Werte automatisch.

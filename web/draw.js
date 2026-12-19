@@ -32,7 +32,7 @@ const OPCOL = { solid: '#4fd1c5', on: '#7cc0ff', outside: '#ffb454', inside: '#5
 const TOOLHINT = {
   area: 'Fläche ausfräsen: Rechteck aufziehen. Es wird komplett ausgeräumt, die Fräsbahn rechnet die Software gleich aus.',
   areapoly: 'Freie Fläche ausfräsen: Eckpunkte antippen, Doppeltippen oder Enter schliesst die Fläche. Sie wird komplett ausgeräumt.',
-  measure: 'Messen: zwei Punkte antippen (rastet auf Ecken, Mitten, Bohrlöchern, Fräsbereich-Rand und Tischrand ein). Ein dritter Tipp startet neu.',
+  measure: 'Messen: zwei Punkte antippen, es wird genau dort gemessen, wo du klickst. Haken «Messen frei» weg = rastet auf Ecken, Mitten, Bohrlöcher und Ränder ein. Ein dritter Tipp startet neu.',
   select: 'Form antippen = auswählen und ziehen. Leere Fläche ziehen = verschieben, zwei Finger / Mausrad = zoomen.',
   hand: 'Ziehen = Ansicht verschieben, zwei Finger / Mausrad = zoomen.',
   rect: 'Ziehen: Rechteck aufziehen.', circle: 'Ziehen: von der Mitte nach aussen (Kreis).', ellipse: 'Ziehen: Rahmen der Ellipse aufziehen.',
@@ -2058,6 +2058,7 @@ function snapCands(s) {
   return out;
 }
 function snapPt(p, skip) {
+  if (D.tool === 'measure' && D.mfree) { D.hoverKind = ''; return p; }   // Messen frei: genau der geklickte Punkt
   const tol = 10 / D.view.s;
   let best = null, bd = tol; D.hoverKind = '';
   if (D.osnap) {
@@ -2086,7 +2087,7 @@ function snapPt(p, skip) {
     const m = mach(); if (m && m.x && m.y) rectSnap([0, 0, m.x, m.y], 'Tisch');
   }
   if (best) { D.hoverKind = best[2]; return [best[0], best[1]]; }
-  if (D.snap > 0) return [Math.round(p[0] / D.snap) * D.snap, Math.round(p[1] / D.snap) * D.snap];
+  if (D.snap > 0 && D.tool !== 'measure') return [Math.round(p[0] / D.snap) * D.snap, Math.round(p[1] / D.snap) * D.snap];
   return p;
 }
 function evPt(ev) { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; }
@@ -2594,6 +2595,7 @@ $('#dSvgOut').onclick = () => {
 };
 
 $('#dOsnap').checked = D.osnap; $('#dOsnap').onchange = () => { D.osnap = $('#dOsnap').checked; C.store('cnc-draw-osnap', D.osnap); };
+D.mfree = C.load('cnc-draw-mfree', true) !== false; $('#dMfree').checked = D.mfree; $('#dMfree').onchange = () => { D.mfree = $('#dMfree').checked; C.store('cnc-draw-mfree', D.mfree); };
 $('#dDims').onchange = () => { D.dims = $('#dDims').checked; redraw(); };
 // DXF-Export (ASCII, Millimeter): Konturen als Polylinien, Kreise und Bohrungen als Kreise, Schrift als Umrisse
 function dxfText() {

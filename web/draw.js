@@ -32,7 +32,7 @@ const OPCOL = { solid: '#4fd1c5', on: '#7cc0ff', outside: '#ffb454', inside: '#5
 const TOOLHINT = {
   area: 'Fläche ausfräsen: Rechteck aufziehen. Es wird komplett ausgeräumt, die Fräsbahn rechnet die Software gleich aus.',
   areapoly: 'Freie Fläche ausfräsen: Eckpunkte antippen, Doppeltippen oder Enter schliesst die Fläche. Sie wird komplett ausgeräumt.',
-  measure: 'Messen: zwei Punkte antippen (rastet auf Ecken, Mitten und Kanten ein). Ein dritter Tipp startet neu.',
+  measure: 'Messen: zwei Punkte antippen (rastet auf Ecken, Mitten, Bohrlöchern, Fräsbereich-Rand und Tischrand ein). Ein dritter Tipp startet neu.',
   select: 'Form antippen = auswählen und ziehen. Leere Fläche ziehen = verschieben, zwei Finger / Mausrad = zoomen.',
   hand: 'Ziehen = Ansicht verschieben, zwei Finger / Mausrad = zoomen.',
   rect: 'Ziehen: Rechteck aufziehen.', circle: 'Ziehen: von der Mitte nach aussen (Kreis).', ellipse: 'Ziehen: Rahmen der Ellipse aufziehen.',
@@ -403,6 +403,14 @@ function redraw() {
       ctx.save(); ctx.strokeStyle = '#ffd166'; ctx.fillStyle = '#ffd166'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(bb[0]), Y(bb[1])); ctx.stroke(); ctx.setLineDash([]);
       [a, bb].forEach(q => { ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 4, 0, 7); ctx.fill(); });
+      if (Math.abs(dx) > 0.005 && Math.abs(dy) > 0.005) {   // Katheten ΔX / ΔY
+        ctx.save(); ctx.globalAlpha = 0.55; ctx.setLineDash([2, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(bb[0]), Y(a[1])); ctx.lineTo(X(bb[0]), Y(bb[1])); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(r3(Math.abs(dx)), (X(a[0]) + X(bb[0])) / 2, Y(a[1]) + (dy > 0 ? -5 : 13));
+        ctx.textAlign = bb[0] > a[0] ? 'left' : 'right'; ctx.fillText(r3(Math.abs(dy)), X(bb[0]) + (bb[0] > a[0] ? 5 : -5), (Y(a[1]) + Y(bb[1])) / 2);
+        ctx.restore();
+      }
       const txt = r3(dist) + ' mm   ΔX ' + r3(dx) + '   ΔY ' + r3(dy) + '   ' + r3(ang) + '°';
       ctx.font = '12px sans-serif'; const w = ctx.measureText(txt).width + 10, mx = (X(a[0]) + X(bb[0])) / 2, my = (Y(a[1]) + Y(bb[1])) / 2 - 12;
       ctx.fillStyle = '#0d1014'; ctx.fillRect(mx - w / 2, my - 12, w, 17); ctx.fillStyle = '#ffd166'; ctx.textAlign = 'center'; ctx.fillText(txt, mx, my + 1);
@@ -2058,6 +2066,24 @@ function snapPt(p, skip) {
       if (i === skip || s.hidden) return;
       snapCands(s).forEach(q => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]) + (rank[q[2]] || 0) / D.view.s; if (d < bd) { bd = d; best = q; } });
     });
+  }
+  if (D.tool === 'measure' && D.osnap) {   // Messen: zusätzlich an Fräsbereich und Tisch (Ecken, Mitten, Rand) einrasten
+    const cand = (x, y, kind, pen) => { const d = Math.hypot(x - p[0], y - p[1]) + pen / D.view.s; if (d < bd) { bd = d; best = [x, y, kind]; } };
+    const rectSnap = (b, name) => {
+      [[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]].forEach(q => cand(q[0], q[1], name + '-Ecke', 0));
+      [[(b[0] + b[2]) / 2, b[1]], [(b[0] + b[2]) / 2, b[3]], [b[0], (b[1] + b[3]) / 2], [b[2], (b[1] + b[3]) / 2]].forEach(q => cand(q[0], q[1], name + '-Mitte', 0.3));
+      const x = Math.min(Math.max(p[0], b[0]), b[2]), y = Math.min(Math.max(p[1], b[1]), b[3]);   // nächster Punkt auf dem Rand
+      const pts = [[x, b[1]], [x, b[3]], [b[0], y], [b[2], y]];
+      let bp = null, bdd = 1e9; pts.forEach(q => { const dd = Math.hypot(q[0] - p[0], q[1] - p[1]); if (dd < bdd) { bdd = dd; bp = q; } });
+      if (bp) cand(bp[0], bp[1], name + 'rand', 0.8);
+    };
+    const z = D.zone && D.zone.kind ? D.zone : null;
+    if (z && z.kind === 'circle') {
+      cand(z.x, z.y, 'Fräsbereich-Mitte', 0);
+      [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([u, v]) => cand(z.x + u * z.w / 2, z.y + v * z.w / 2, 'Fräsrand', 0.3));
+      const dd = Math.hypot(p[0] - z.x, p[1] - z.y); if (dd > 1e-6) cand(z.x + (p[0] - z.x) / dd * z.w / 2, z.y + (p[1] - z.y) / dd * z.w / 2, 'Fräsrand', 0.8);
+    } else if (z) rectSnap(zoneBox(z), 'Fräs');
+    const m = mach(); if (m && m.x && m.y) rectSnap([0, 0, m.x, m.y], 'Tisch');
   }
   if (best) { D.hoverKind = best[2]; return [best[0], best[1]]; }
   if (D.snap > 0) return [Math.round(p[0] / D.snap) * D.snap, Math.round(p[1] / D.snap) * D.snap];

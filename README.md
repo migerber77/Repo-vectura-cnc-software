@@ -1,7 +1,5 @@
 # Vectura CNC Software
 
-[English version](README.en.md)
-
 Web-Steuerung für **GRBL-Fräsen** mit eingebautem CAM, für kleine und mittlere CNC-Maschinen verschiedener Hersteller
 (z. B. 3018, 4040, 6040, Genmitsu, Two Trees, VEVOR, Shapeoko, WorkBee). Entwickelt und getestet mit der TTC3018 Pro.
 Der Arbeitsbereich ist im Maschinenprofil frei einstellbar, eine Liste beliebter Maschinen füllt die Werte automatisch.
@@ -162,7 +160,7 @@ Grenzen: Baudrate 250000 wird nicht unterstützt (Marlin auf 115200 stellen oder
 
 
 ## Prüfen, ob das Update wirklich läuft
-Die Version steht im Menü unter «Über Vectura CNC Software» (4.32.5). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
+Die Version steht im Menü unter «Über Vectura CNC Software» (4.32.6). Zeigt sie noch 3.0.0 oder heisst der Reiter noch «Zeichnen», läuft die alte Version noch:
 1. ZIP entpacken und den Ordner `cnc-station` über den bestehenden Ordner kopieren (`config.json` und `data/` bleiben unangetastet).
 2. Dienst neu starten: `sudo systemctl restart cnc-station`
 3. Im Browser hart neu laden (Strg+F5, am Handy: Seite schliessen und neu öffnen).
@@ -397,6 +395,10 @@ In Einstellungen > HTTPS kannst du HTTPS ein- und ausschalten, den Port ändern 
 
 ## Neu in 4.11.3
 - Das Material, das du im Reiter Fräsen mit «Material wählen → Werkzeug vorschlagen» auswählst (z. B. Aluminium, Messing, Hartholz), färbt jetzt auch die Formen in 2D und 3D in der Farbe dieses Materials. Es erscheint in der Auswahl «Material» der Werkzeugleiste als «Fräsen: Name». Die eigenen Farben der Auswahl bleiben als Alternative.
+
+## Neu in 4.32.6
+
+- **Messen mit der Maus** (Werkzeug «Messen» im Reiter Fräsen): rastet jetzt auch auf Fräsbereich und Tisch ein (Ecken, Mitten und der Rand an jeder Stelle), zusätzlich zu Bohrlöchern, Ecken und Kantenmitten. Beispiel: Fräsrand antippen, dann die Bohrungsmitte antippen. Angezeigt werden Abstand, ΔX, ΔY, Winkel und die beiden Katheten.
 
 ## Neu in 4.32.5
 
